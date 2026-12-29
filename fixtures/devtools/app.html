@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Orders</title>
+<div id="app">Loading</div>
+<script>
+  setTimeout(() => {
+    document.querySelector("#app").innerHTML =
+      '<main><h1>Orders</h1><form id="find" role="search"><input name="q" type="search" aria-label="Find an order">' +
+      "<button>Search</button></form><table><tr><th>Order</th><th>Total</th></tr>" +
+      "<tr><td>1041</td><td>£18.00</td></tr><tr><td>1042</td><td>£24.50</td></tr></table>" +
+      '<button id="export">Export orders</button></main>';
+  }, 300);
+</script>
+</html>

@@ -1,6 +1,7 @@
 //! The `aether` command.
 
 mod bench;
+mod cdp;
 mod fetch;
 mod robots;
 mod store;
@@ -48,6 +49,9 @@ enum Command {
         /// Remember templates here; later pages of a known template print only their data
         #[arg(long, value_name = "FILE")]
         site_cache: Option<PathBuf>,
+        /// Read the page from this tab of a running browser, for pages that scripts build
+        #[arg(long, value_name = "WS_URL")]
+        cdp: Option<String>,
     },
     /// Print the intent graph of a saved page
     File {
@@ -132,8 +136,17 @@ fn run(command: Command) -> Result<ExitCode, String> {
             url,
             view,
             site_cache,
+            cdp,
         } => {
-            let page = fetch::Fetcher::new(fetch::Limits::default())?.get(&url)?;
+            let limits = fetch::Limits::default();
+            let mut fetcher = fetch::Fetcher::new(limits)?;
+            let page = match cdp {
+                Some(endpoint) => {
+                    fetcher.check(&url)?;
+                    cdp::read(&endpoint, &url, limits)?
+                }
+                None => fetcher.get(&url)?,
+            };
             show(&page.html, &page.url, &view, site_cache.as_deref())?;
         }
         Command::File {

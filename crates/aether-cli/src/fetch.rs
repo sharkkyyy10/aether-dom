@@ -71,13 +71,7 @@ impl Fetcher {
         let deadline = Instant::now() + self.limits.timeout;
         let mut url = parse(address)?;
         for _ in 0..=MAX_REDIRECTS {
-            if !self.allowed(&url, deadline)? {
-                return Err(format!(
-                    "robots.txt of {} does not allow {}",
-                    origin(&url),
-                    url.path()
-                ));
-            }
+            self.permit(&url, deadline)?;
             let res = self.send(&url, deadline)?;
             if res.status().is_redirection()
                 && let Some(to) = res.headers().get(LOCATION).and_then(|v| v.to_str().ok())
@@ -111,6 +105,22 @@ impl Fetcher {
             });
         }
         Err(format!("more than {MAX_REDIRECTS} redirects"))
+    }
+
+    /// Fails when the address is not a web page address or `robots.txt` does not allow it.
+    pub fn check(&mut self, address: &str) -> Result<(), String> {
+        self.permit(&parse(address)?, Instant::now() + self.limits.timeout)
+    }
+
+    fn permit(&mut self, url: &Url, deadline: Instant) -> Result<(), String> {
+        if self.allowed(url, deadline)? {
+            return Ok(());
+        }
+        Err(format!(
+            "robots.txt of {} does not allow {}",
+            origin(url),
+            url.path()
+        ))
     }
 
     fn send(&self, url: &Url, deadline: Instant) -> Result<Response, String> {
