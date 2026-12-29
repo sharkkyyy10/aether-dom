@@ -14,7 +14,10 @@ use aether_core::budget::{MAX_LEVEL, MIN_BUDGET, expand, render};
 use aether_core::extract::Doc;
 use aether_core::graph::IntentGraph;
 use aether_core::intents::graph;
+use aether_core::seal::terms;
 use aether_core::signature::Sites;
+use aether_core::terms::{Reader, Values};
+use aether_core::witness::{Outcome, mirror, settle};
 use clap::{Args, Parser, Subcommand};
 use serde_json::{Value, json};
 use std::io::Write;
@@ -175,6 +178,24 @@ enum Command {
         /// Read the page from this tab of a running browser
         #[arg(long, value_name = "WS_URL")]
         cdp: Option<String>,
+    },
+    /// Compare the page an approved action led to with the approval
+    Settle {
+        seal: PathBuf,
+        /// The confirmation page: a saved page or an address
+        source: String,
+        /// Read the page from this tab of a running browser
+        #[arg(long, value_name = "WS_URL")]
+        cdp: Option<String>,
+    },
+    /// Compare the amounts of an action between two copies of a page, such as signed in and signed out
+    Mirror {
+        yours: PathBuf,
+        others: PathBuf,
+        #[arg(long = "fn", value_name = "NAME")]
+        function: String,
+        #[arg(long = "arg", value_name = "NAME=VALUE", value_parser = seal::argument)]
+        args: Vec<(String, String)>,
     },
     /// Check that no receipt of a ledger was changed or removed
     Audit {
@@ -390,6 +411,32 @@ fn run(command: Command) -> Result<ExitCode, String> {
             value["receipt"] = json!(head);
             print(&value);
             if !verdict.ok {
+                return Ok(ExitCode::FAILURE);
+            }
+        }
+        Command::Settle { seal, source, cdp } => {
+            let approval = seal::load(&seal)?;
+            let page = seal::page(&source, "", cdp.as_deref())?;
+            let result = settle(&approval, &page);
+            print(&json!(result));
+            // Only a page that agrees counts as success.
+            if result.outcome != Outcome::Confirmed {
+                return Ok(ExitCode::FAILURE);
+            }
+        }
+        Command::Mirror {
+            yours,
+            others,
+            function,
+            args,
+        } => {
+            let args = args.into_iter().collect();
+            // One address for both, because saved pages do not know theirs.
+            let read = |p: &Path| Ok::<_, String>(Reader::new(&store::read_text(p)?, ""));
+            let mine = terms(&read(&yours)?, &function, &args, Values::FromPage)?.terms;
+            let result = mirror(&mine, &args, &read(&others)?);
+            print(&json!(result));
+            if !result.gaps.is_empty() {
                 return Ok(ExitCode::FAILURE);
             }
         }

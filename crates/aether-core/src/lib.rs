@@ -21,6 +21,7 @@ pub mod signature;
 pub mod terms;
 pub mod text;
 pub mod webmcp;
+pub mod witness;
 
 /// Version of the engine and of every document it writes.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

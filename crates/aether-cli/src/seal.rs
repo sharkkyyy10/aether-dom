@@ -323,11 +323,11 @@ pub fn audit(path: &Path, head: Option<&str>) -> Result<Value, String> {
             "the receipt with that hash is not in this ledger; it was rewritten or cut".into(),
         );
     }
-    let used = receipts.iter().filter(|r| r.outcome == "used").count();
+    let count = |is: fn(&str) -> bool| receipts.iter().filter(|r| is(&r.outcome)).count();
     Ok(json!({
         "receipts": receipts.len(),
-        "used": used,
-        "stopped": receipts.len() - used,
+        "used": count(|o| o == "used"),
+        "stopped": count(|o| o == "stopped" || o == "declined" || o.starts_with("refused")),
         "head": now,
     }))
 }

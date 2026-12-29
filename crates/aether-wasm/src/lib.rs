@@ -5,11 +5,12 @@ use aether_core::contract::{Contract, build};
 use aether_core::drill::{CASES, apply};
 use aether_core::graph::{IntentGraph, Kind};
 use aether_core::migrate::migrations;
-use aether_core::seal::{Seal, check, find, sign, terms, unhex};
+use aether_core::seal::{Seal, check, find, prepare, sign, terms, unhex};
 use aether_core::semver::compare;
 use aether_core::serialize::signature;
 use aether_core::terms::{Args, Reader, Values};
 use aether_core::webmcp::candidates;
+use aether_core::witness::{mirror, settle};
 use serde_json::{Value, json};
 use wasm_bindgen::prelude::wasm_bindgen;
 
@@ -106,6 +107,69 @@ pub fn seal_terms(
     let f = find(&reader, function)?;
     let times = (issued.into(), expires.into());
     Ok(json!(sign(&reading, f, &args, id, times, &secret)?).to_string())
+}
+
+/// A seal without its signature: the text to sign after `aether-seal-v1` and a line break. `key` is the
+/// public key of the person who will sign on another device.
+///
+/// # Errors
+/// When the terms cannot be read or the key is not valid.
+#[wasm_bindgen]
+#[allow(clippy::too_many_arguments)] // Only plain values cross the border.
+pub fn prepare_seal(
+    html: &str,
+    url: &str,
+    function: &str,
+    args: &str,
+    live: bool,
+    key: &str,
+    id: &str,
+    issued: u32,
+    expires: u32,
+) -> Result<String, String> {
+    let key = unhex::<32>(key).ok_or("the key is not valid")?;
+    let id = unhex::<16>(id).ok_or("the id is not valid")?;
+    let (reader, args) = (Reader::new(html, url), arguments(args)?);
+    let reading = terms(&reader, function, &args, values(live))?;
+    let f = find(&reader, function)?;
+    let times = (issued.into(), expires.into());
+    Ok(json!(prepare(&reading, f, &args, id, times, key)?).to_string())
+}
+
+/// The function that sending or pressing an element would call: name, arguments and side effect.
+#[wasm_bindgen]
+#[must_use]
+pub fn locate(html: &str, url: &str, css: &str) -> Option<String> {
+    let reader = Reader::new(html, url);
+    let (f, args) = reader.locate(css)?;
+    Some(json!({ "fn": f.name, "args": args, "effect": f.effect }).to_string())
+}
+
+/// Compares the page an action led to with the approval.
+///
+/// # Errors
+/// When the document is not a seal.
+#[wasm_bindgen]
+pub fn settle_seal(seal: &str, html: &str, url: &str) -> Result<String, String> {
+    let seal: Seal = serde_json::from_str(seal).map_err(|e| format!("this is not a seal: {e}"))?;
+    Ok(json!(settle(&seal, &Reader::new(html, url))).to_string())
+}
+
+/// Compares the amounts of an action with the same page as another visitor gets it.
+///
+/// # Errors
+/// When the terms of the first page cannot be read.
+#[wasm_bindgen]
+pub fn mirror_page(
+    html: &str,
+    others: &str,
+    url: &str,
+    function: &str,
+    args: &str,
+) -> Result<String, String> {
+    let args = arguments(args)?;
+    let yours = terms(&Reader::new(html, url), function, &args, Values::FromPage)?.terms;
+    Ok(json!(mirror(&yours, &args, &Reader::new(others, url))).to_string())
 }
 
 /// Checks a seal against a page: the verdict with every change and, when it holds, the steps.

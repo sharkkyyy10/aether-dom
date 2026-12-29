@@ -76,7 +76,11 @@ pub fn public_key(secret: &[u8; 32]) -> String {
 }
 
 impl Seal {
-    fn bytes(&self) -> Result<Vec<u8>, String> {
+    /// The bytes a signature covers.
+    ///
+    /// # Errors
+    /// Never for a seal that was read from JSON.
+    pub fn bytes(&self) -> Result<Vec<u8>, String> {
         let mut unsigned = self.clone();
         unsigned.sig.clear();
         let mut out = DOMAIN.to_vec();
@@ -156,13 +160,31 @@ pub fn sign(
     function: &Function,
     args: &Args,
     id: [u8; 16],
-    (issued, expires): (u64, u64),
+    times: (u64, u64),
     secret: &[u8; 32],
+) -> Result<Seal, String> {
+    let key = SigningKey::from_bytes(secret);
+    let public = *key.verifying_key().as_bytes();
+    let mut seal = prepare(reading, function, args, id, times, public)?;
+    seal.sig = hex(&key.sign(&seal.bytes()?).to_bytes());
+    Ok(seal)
+}
+
+/// A seal without its signature, for a key that lives on another device.
+///
+/// # Errors
+/// When the lifetime is empty.
+pub fn prepare(
+    reading: &Reading,
+    function: &Function,
+    args: &Args,
+    id: [u8; 16],
+    (issued, expires): (u64, u64),
+    key: [u8; 32],
 ) -> Result<Seal, String> {
     if expires <= issued {
         return Err("an approval has to last for some time".into());
     }
-    let key = SigningKey::from_bytes(secret);
     let args = args
         .iter()
         .map(|(k, v)| {
@@ -174,18 +196,16 @@ pub fn sign(
             (k.clone(), v)
         })
         .collect();
-    let mut seal = Seal {
+    Ok(Seal {
         aether_seal: FORMAT,
         id: hex(&id),
         issued,
         expires,
         args,
         terms: reading.terms.clone(),
-        key: hex(key.verifying_key().as_bytes()),
+        key: hex(&key),
         sig: String::new(),
-    };
-    seal.sig = hex(&key.sign(&seal.bytes()?).to_bytes());
-    Ok(seal)
+    })
 }
 
 /// The answer to "may this run now?".

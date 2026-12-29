@@ -465,6 +465,21 @@ fn an_approval_is_asked_for_checked_and_used_once() {
     });
     assert_eq!(wins, 1);
 
+    // The confirmation page has to agree with the approval.
+    let done = temp.path("done.html");
+    std::fs::write(&done, "<main><h1>Thanks</h1><p>Total: £142.00</p></main>").unwrap();
+    assert_eq!(ok(&["settle", &seal, &done])["outcome"], "confirmed");
+    std::fs::write(&done, "<main><h1>Thanks</h1><p>Total: £162.00</p></main>").unwrap();
+    let out = aether(&["settle", &seal, &done]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("the page says GBP 162.00"));
+    let mirror = |other: &str| aether(&["mirror", &page, other, "--fn", "place_order"]);
+    assert_eq!(mirror(&page).status.code(), Some(0));
+    std::fs::write(&changed, html.replace("£142.00", "£129.00")).unwrap();
+    let out = mirror(&changed);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("£129.00"));
+
     let report = ok(&["audit", &ledger]);
     assert_eq!(
         (&report["receipts"], &report["used"]),

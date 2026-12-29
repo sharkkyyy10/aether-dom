@@ -536,9 +536,77 @@ impl Reader {
     }
 
     fn facts(&self, target: &Target) -> Vec<Fact> {
-        let Some((region, anchor)) = self.region(target) else {
-            return Vec::new();
-        };
+        self.region(target)
+            .map(|(region, anchor)| self.facts_in(region, Some(anchor)))
+            .unwrap_or_default()
+    }
+
+    /// Everything the main part of the page states, whatever can be done there.
+    #[must_use]
+    pub fn statements(&self) -> Vec<Fact> {
+        let nodes = &self.doc.nodes;
+        nodes
+            .iter()
+            .find(|n| n.role == "main")
+            .or_else(|| nodes.iter().find(|n| n.is("body")))
+            .map(|n| self.facts_in(n.id, None))
+            .unwrap_or_default()
+    }
+
+    /// The text of the main part of the page, in one line.
+    #[must_use]
+    pub fn text(&self) -> String {
+        let nodes = &self.doc.nodes;
+        let main = nodes.iter().find(|n| n.role == "main");
+        main.or_else(|| nodes.iter().find(|n| n.is("body")))
+            .map(|n| visible(&self.doc.text(n.id)))
+            .unwrap_or_default()
+    }
+
+    /// The function that pressing or sending an element would call, with the arguments that pick it out.
+    #[must_use]
+    pub fn locate(&self, css: &str) -> Option<(&Function, Args)> {
+        /// Entries of a list tried by name.
+        const MOST_NAMES: usize = 200;
+        let wanted = self.select(css)?;
+        let hit = |t: &Target| t.form == Some(wanted) || t.button == Some(wanted);
+        for f in &self.graph.functions {
+            let step = f.steps.last()?;
+            let (Op::ClickInItem, Some(param)) = (step.op, &step.param) else {
+                if step.op != Op::ClickText && hit(&self.target(f, &Args::new(), &mut Vec::new())) {
+                    return Some((f, Args::new()));
+                }
+                continue;
+            };
+            // Only the entry around the element can be meant, so its own texts are the candidates.
+            let Some(holder) = self.select(step.selector()).and_then(|n| self.at.get(&n)) else {
+                continue;
+            };
+            let within = |c: &&Node| {
+                let tree = self.doc.html.tree.get(wanted);
+                tree.is_some_and(|w| w.id() == c.dom || w.ancestors().any(|a| a.id() == c.dom))
+            };
+            let Some(entry) = self.doc.children(*holder).find(within) else {
+                continue;
+            };
+            let mut names: Vec<&Node> = self.doc.under(entry.id).collect();
+            names.sort_by_key(|n| (n.role != "heading", n.role != "link"));
+            for n in names.into_iter().take(MOST_NAMES) {
+                let name = self.doc.short(n.id, 120);
+                if name.is_empty() || n.role == "button" {
+                    continue;
+                }
+                let args = Args::from([(param.clone(), name)]);
+                let mut problems = Vec::new();
+                if hit(&self.target(f, &args, &mut problems)) && problems.is_empty() {
+                    return Some((f, args));
+                }
+            }
+        }
+        None
+    }
+
+    fn facts_in(&self, region: usize, anchor: Option<usize>) -> Vec<Fact> {
         let doc = &self.doc;
         let mut out = Vec::new();
         let mut i = region;
@@ -549,8 +617,8 @@ impl Reader {
         let mut aside: Option<u8> = None;
         while i < doc.nodes[region].end {
             let n = &doc.nodes[i];
-            let around = doc.within(anchor, i);
-            let inside = doc.within(i, anchor) && doc.nodes[anchor].is("form");
+            let around = anchor.is_some_and(|a| doc.within(a, i));
+            let inside = anchor.is_some_and(|a| doc.within(i, a) && doc.nodes[a].is("form"));
             let level = heading_level(n);
             if let Some(l) = level {
                 if aside.is_some_and(|a| l <= a) {
@@ -559,7 +627,7 @@ impl Reader {
                 if !inside && has_any(&words(&doc.short(i, 80)), &RELATED) {
                     aside = Some(l);
                     if let Some(p) = n.parent
-                        && !doc.within(anchor, p)
+                        && !anchor.is_some_and(|a| doc.within(a, p))
                         && p != region
                     {
                         aside = None;
