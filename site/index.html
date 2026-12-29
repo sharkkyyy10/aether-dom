@@ -32,6 +32,7 @@
       <nav aria-label="Main">
         <a href="#playground">Playground</a>
         <a href="#how">How it works</a>
+        <a href="#contract">Contracts</a>
         <a href="#numbers">Numbers</a>
         <a href="#install">Install</a>
         <a href="https://github.com/sharkkyyy10/aether-dom">GitHub</a>
@@ -118,6 +119,32 @@
             </p>
           </div>
         </div>
+      </section>
+
+      <section id="contract" aria-labelledby="contract-title">
+        <h2 id="contract-title">Contracts for your own site</h2>
+        <p>
+          <code>aether annotate dist</code> writes a patch that describes your forms to agents with WebMCP attributes.
+          <code>aether contract dist</code> lists every tool, its types and its side effect.
+          <code>aether diff-contract</code> then fails a build that would break agents without a major version. Edit
+          either page to try the check.
+        </p>
+        <div class="versions">
+          <div>
+            <label for="old-page">Published page, version 1.1.0</label>
+            <textarea id="old-page" rows="16" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <label for="new-page">Your change</label>
+            <textarea id="new-page" rows="16" spellcheck="false"></textarea>
+          </div>
+        </div>
+        <div class="controls">
+          <label for="new-version">Version you want to publish</label>
+          <input id="new-version" value="1.2.0" size="8" spellcheck="false" autocomplete="off" />
+        </div>
+        <div id="verdict" class="verdict" aria-live="polite"></div>
+        <div id="timeline"></div>
       </section>
 
       <section id="numbers" aria-labelledby="numbers-title">

@@ -101,3 +101,25 @@ test("nothing is wider than a small phone", async ({ page }) => {
   await start(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test("the contract check judges the two sample versions and follows edits", async ({ page }) => {
+  await start(page);
+  const verdict = page.locator("#verdict");
+  await expect(verdict).toContainText("Fails: this needs version 2.0.0");
+  await expect(verdict).toContainText("legacy_cart was removed");
+  await expect(verdict).toContainText("Call search instead of search_v1.");
+  await page.getByLabel("Version you want to publish").fill("2.0.0");
+  await expect(verdict).toContainText("Passes: 2.0.0 is enough");
+  await page.getByLabel("Version you want to publish").fill("two");
+  await expect(verdict).toContainText("No verdict");
+  await page.getByLabel("Version you want to publish").fill("1.1.0");
+  await page.getByLabel("Your change").fill(await page.getByLabel("Published page").inputValue());
+  await expect(verdict).toContainText("Passes: nothing changed");
+});
+
+test("the timeline shows five versions with their migrations", async ({ page }) => {
+  await start(page);
+  const timeline = page.locator("#timeline");
+  await expect(timeline.locator("svg .moved")).toHaveCount(2);
+  await expect(timeline.locator("li").first()).toContainText("2.0.0: Call search instead of search_v1.");
+});

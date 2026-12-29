@@ -4,8 +4,10 @@ import "@fontsource/space-grotesk/latin-600.css";
 import "./style.css";
 import live from "../../results/live.json";
 import { startChart } from "./chart.ts";
+import { startContract } from "./contract.ts";
 import { loadEngine } from "./engine.ts";
 import { byId, startPlayground } from "./playground.ts";
+import { startTimeline } from "./timeline.ts";
 
 async function json(path: string) {
   const res = await fetch(path);
@@ -20,7 +22,9 @@ async function start() {
     json("/samples/bench.json"),
   ]);
   startPlayground(engine, samples);
+  startContract(engine);
   startChart(live, bench);
+  if (__MOONSHOT__) startTimeline(await json("/samples/northkiln/.well-known/agent-contract.json"));
   document.documentElement.dataset.ready = "true";
 }
 

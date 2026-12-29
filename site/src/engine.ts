@@ -19,6 +19,8 @@ export interface Page {
 export interface Engine {
   Page: new (html: string, url: string) => Page;
   estimate_tokens(text: string): number;
+  /** Throws a sentence when a version number is wrong. */
+  compare_pages(before: string, beforeVersion: string, after: string, afterVersion: string): string;
 }
 
 export async function loadEngine(): Promise<Engine> {

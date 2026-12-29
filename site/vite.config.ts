@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 const FRAME_HEADERS = { "Content-Security-Policy": "frame-ancestors 'none'", "X-Frame-Options": "DENY" };
 
 export default defineConfig({
-  define: { __MOONSHOT__: JSON.stringify(process.env.MOONSHOT === "1") },
+  define: { __MOONSHOT__: JSON.stringify(process.env.MOONSHOT !== "0") },
   build: { target: "es2022", assetsInlineLimit: 0, sourcemap: false },
   preview: { headers: FRAME_HEADERS },
   test: { include: ["test/**/*.test.ts"] },

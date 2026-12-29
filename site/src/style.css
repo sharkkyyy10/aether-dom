@@ -95,8 +95,10 @@ pre code {
 
 button,
 select,
+input:not([type]),
 textarea {
   font: inherit;
+  font-variant-ligatures: none;
   font-size: 0.8rem;
   color: var(--ink);
   background: var(--panel);
@@ -364,6 +366,96 @@ main > section {
 
 .steps p {
   margin: 8px 0 0;
+}
+
+.versions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.versions textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  resize: vertical;
+}
+
+.verdict {
+  border: 1px solid var(--line-strong);
+  padding: 24px;
+}
+
+.verdict h3 {
+  font-size: 1.25rem;
+}
+
+.verdict[data-ok="false"] {
+  border-color: var(--amber);
+}
+
+.verdict ul {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.verdict li {
+  display: grid;
+  grid-template-columns: 7ch minmax(0, 1fr);
+  gap: 16px;
+  padding: 4px 0;
+}
+
+.verdict .major {
+  color: var(--amber);
+}
+
+.timeline {
+  margin: 48px 0 0;
+}
+
+.timeline svg {
+  display: block;
+  min-width: 860px;
+  width: 100%;
+  font:
+    0.8rem "JetBrains Mono",
+    monospace;
+}
+
+.timeline text {
+  fill: var(--soft);
+}
+
+.timeline .name {
+  fill: var(--ink);
+}
+
+.timeline .lane {
+  stroke: var(--line-strong);
+}
+
+.timeline .dot {
+  fill: var(--cyan);
+  stroke: var(--ground);
+  stroke-width: 2;
+}
+
+.timeline .moved {
+  stroke: var(--amber);
+  stroke-width: 2;
+  marker-end: url("#arrow");
+}
+
+.timeline .head {
+  fill: var(--amber);
+}
+
+.timeline .end {
+  stroke: var(--amber);
+  stroke-width: 2;
 }
 
 .split {
