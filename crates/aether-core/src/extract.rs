@@ -5,7 +5,7 @@
 //! `i + 1..end`, so every later stage is a plain loop and deep nesting cannot overflow the stack.
 
 use crate::selector::SelectorIndex;
-use crate::text::{NAME_CHARS, clip, squeeze, words};
+use crate::text::{NAME_CHARS, clip, squeeze, squeeze_clip, words};
 use crate::{clean, prescan};
 use ego_tree::{NodeId, NodeRef, iter::Edge};
 use scraper::{Html, Node as Dom, node::Element};
@@ -154,6 +154,12 @@ impl Doc {
         squeeze(&self.text[self.nodes[i].text.clone()])
     }
 
+    /// The start of the text under a node, at most `max` characters.
+    #[must_use]
+    pub fn short(&self, i: usize, max: usize) -> String {
+        squeeze_clip(&self.text[self.nodes[i].text.clone()], max)
+    }
+
     /// Accessible name: `aria-label`, `aria-labelledby`, `<label for>`, wrapping label, `placeholder`,
     /// `title`, then text, cut to 80 characters.
     #[must_use]
@@ -170,7 +176,7 @@ impl Doc {
                 },
                 "img" => squeeze(n.attr("alt")),
                 _ => {
-                    let text = self.text(i);
+                    let text = self.short(i, NAME_CHARS);
                     if text.is_empty() {
                         self.alt_under(i)
                     } else {
@@ -194,7 +200,7 @@ impl Doc {
                 .attr("aria-labelledby")
                 .split_whitespace()
                 .filter_map(|id| self.ids.get(id))
-                .map(|&at| self.text(at))
+                .map(|&at| self.short(at, NAME_CHARS))
                 .collect();
             name = squeeze(&parts.join(" "));
         }
@@ -202,12 +208,14 @@ impl Doc {
             name = self
                 .labels
                 .get(n.attr("id"))
-                .map(|&at| self.text(at))
+                .map(|&at| self.short(at, NAME_CHARS))
                 .unwrap_or_default();
         }
         if name.is_empty() && is_control(n) {
             let label = self.above(i).find(|a| a.is("label")).map(|a| a.id);
-            name = label.map(|at| self.text(at)).unwrap_or_default();
+            name = label
+                .map(|at| self.short(at, NAME_CHARS))
+                .unwrap_or_default();
         }
         if name.is_empty() {
             name = squeeze(n.attr("placeholder"));
@@ -230,8 +238,14 @@ impl Doc {
     pub fn heading(&self, i: usize) -> String {
         self.under(i)
             .find(|n| n.role == "heading" || n.is("legend") || n.is("caption"))
-            .map(|n| clip(&self.text(n.id), NAME_CHARS))
+            .map(|n| self.short(n.id, NAME_CHARS))
             .unwrap_or_default()
+    }
+
+    /// Number of elements a selector matches in the original page; 0 for an invalid selector.
+    #[must_use]
+    pub fn count(&self, css: &str) -> usize {
+        scraper::Selector::parse(css).map_or(0, |s| self.html.select(&s).count())
     }
 
     /// A CSS selector that matches only this element.
@@ -248,6 +262,11 @@ impl Doc {
 /// True for elements a person can change.
 #[must_use]
 pub fn is_control(n: &Node) -> bool {
+    // A checkbox that says it opens a menu is a styling trick, not a choice.
+    let trick = n.has("aria-haspopup") || n.has("aria-expanded") || n.role == "button";
+    if trick && n.attr("type") == "checkbox" {
+        return false;
+    }
     match n.tag.as_str() {
         "select" | "textarea" => true,
         "input" => !matches!(
@@ -582,7 +601,7 @@ mod tests {
     fn very_deep_pages_are_fine() {
         let html = "<div>".repeat(200_000);
         let doc = Doc::parse(&html);
-        assert!(doc.nodes.len() > 1000);
+        assert!(doc.nodes.len() > 500);
         assert!(!doc.selector(doc.nodes.len() - 1).is_empty());
     }
 

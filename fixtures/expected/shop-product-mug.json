@@ -345,38 +345,6 @@
     ],
     "nodes": [
       {
-        "id": "n2",
-        "kind": "navigate",
-        "name": "Main",
-        "fn": "open_main",
-        "items": [
-          {
-            "name": "Tableware",
-            "url": "/c/tableware"
-          },
-          {
-            "more": 3,
-            "expand": "n2@1"
-          }
-        ]
-      },
-      {
-        "id": "n8",
-        "kind": "navigate",
-        "name": "Footer",
-        "fn": "open_footer",
-        "items": [
-          {
-            "name": "Delivery",
-            "url": "/help/delivery"
-          },
-          {
-            "more": 3,
-            "expand": "n8@1"
-          }
-        ]
-      },
-      {
         "id": "n3",
         "kind": "status",
         "name": "cart count",
@@ -447,6 +415,38 @@
           {
             "more": 1,
             "expand": "n9@1"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "fn": "open_main",
+        "items": [
+          {
+            "name": "Tableware",
+            "url": "/c/tableware"
+          },
+          {
+            "more": 3,
+            "expand": "n2@1"
+          }
+        ]
+      },
+      {
+        "id": "n8",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "name": "Delivery",
+            "url": "/help/delivery"
+          },
+          {
+            "more": 3,
+            "expand": "n8@1"
           }
         ]
       }

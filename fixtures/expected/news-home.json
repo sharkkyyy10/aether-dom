@@ -161,54 +161,6 @@
     "fns": [],
     "nodes": [
       {
-        "id": "n1",
-        "kind": "navigate",
-        "name": "Sections",
-        "fn": "open_sections",
-        "items": [
-          {
-            "name": "Local",
-            "url": "/local"
-          },
-          {
-            "name": "Business",
-            "url": "/business"
-          },
-          {
-            "name": "Sport",
-            "url": "/sport"
-          },
-          {
-            "name": "Culture",
-            "url": "/culture"
-          },
-          {
-            "name": "Weather",
-            "url": "/weather"
-          }
-        ]
-      },
-      {
-        "id": "n3",
-        "kind": "navigate",
-        "name": "Footer",
-        "fn": "open_footer",
-        "items": [
-          {
-            "name": "About",
-            "url": "/about"
-          },
-          {
-            "name": "Corrections",
-            "url": "/corrections"
-          },
-          {
-            "name": "Jobs",
-            "url": "/jobs"
-          }
-        ]
-      },
-      {
         "id": "n2",
         "kind": "list",
         "count": 4,
@@ -253,6 +205,54 @@
           {
             "name": "The Estuary Post home",
             "url": "/"
+          }
+        ]
+      },
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Sections",
+        "fn": "open_sections",
+        "items": [
+          {
+            "name": "Local",
+            "url": "/local"
+          },
+          {
+            "name": "Business",
+            "url": "/business"
+          },
+          {
+            "name": "Sport",
+            "url": "/sport"
+          },
+          {
+            "name": "Culture",
+            "url": "/culture"
+          },
+          {
+            "name": "Weather",
+            "url": "/weather"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "name": "About",
+            "url": "/about"
+          },
+          {
+            "name": "Corrections",
+            "url": "/corrections"
+          },
+          {
+            "name": "Jobs",
+            "url": "/jobs"
           }
         ]
       }

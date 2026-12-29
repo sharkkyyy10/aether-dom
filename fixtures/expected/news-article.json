@@ -250,38 +250,6 @@
     ],
     "nodes": [
       {
-        "id": "n1",
-        "kind": "navigate",
-        "name": "Sections",
-        "fn": "open_sections",
-        "items": [
-          {
-            "name": "Local",
-            "url": "/local"
-          },
-          {
-            "more": 4,
-            "expand": "n1@1"
-          }
-        ]
-      },
-      {
-        "id": "n5",
-        "kind": "navigate",
-        "name": "Footer",
-        "fn": "open_footer",
-        "items": [
-          {
-            "name": "About",
-            "url": "/about"
-          },
-          {
-            "more": 2,
-            "expand": "n5@1"
-          }
-        ]
-      },
-      {
         "id": "n2",
         "kind": "content",
         "title": "Ferry returns after nine years",
@@ -317,8 +285,7 @@
         "kind": "media",
         "items": [
           {
-            "more": 1,
-            "expand": "n3"
+            "image": "Passengers board the ferry at dawn"
           }
         ]
       },
@@ -330,6 +297,34 @@
           {
             "more": 1,
             "expand": "n6"
+          }
+        ]
+      },
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Sections",
+        "fn": "open_sections",
+        "items": [
+          {
+            "name": "Local",
+            "url": "/local"
+          },
+          {
+            "more": 4,
+            "expand": "n1@1"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "more": 3,
+            "expand": "n5"
           }
         ]
       }

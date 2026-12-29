@@ -136,6 +136,9 @@ impl Walk {
                 if let Some(id) = m.get("expand").and_then(Value::as_str) {
                     todo.push(id.to_owned());
                 }
+                if let Some(sig) = m.get("sig").and_then(Value::as_str) {
+                    todo.push(sig.split('(').next().unwrap().to_owned());
+                }
                 if let Some(id) = m.get("id").and_then(Value::as_str) {
                     let set = self.items.entry(id.to_owned()).or_default();
                     for i in m
@@ -366,4 +369,32 @@ fn equal_pages_have_no_changes_and_swapping_reverses_them() {
     let (there, back) = (diff(&a, &b), diff(&b, &a));
     assert_eq!(count(&there, "added"), count(&back, "removed"));
     assert_eq!(count(&there, "changed"), count(&back, "changed"));
+}
+
+/// Shapes that once took quadratic time. At this size a linear engine needs well under a second each in
+/// a debug build, and a quadratic one needs minutes.
+#[test]
+fn hostile_shapes_take_linear_time() {
+    let shapes = [
+        "<ul><li>x y",
+        "<a href=/x>go</a> ",
+        "<div role=status>x</div>",
+        "<div><a href=/n>next</a></div>",
+        "<div><input name=a><button>x</button></div>",
+        "<input type=radio name=r value=1 aria-label=a>",
+        "<form><input name=q><button>Add to cart</button></form>",
+    ];
+    std::thread::scope(|scope| {
+        for shape in shapes {
+            scope.spawn(move || {
+                let html = shape.repeat(400_000 / shape.len());
+                let start = std::time::Instant::now();
+                let graph = aether_core::analyze(&html, "");
+                let view = aether_core::budget::render(&graph, 500, 3);
+                assert!(view.is_object());
+                let took = start.elapsed().as_secs();
+                assert!(took < 20, "{shape} took {took} s");
+            });
+        }
+    });
 }

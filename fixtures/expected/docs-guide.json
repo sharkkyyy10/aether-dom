@@ -232,34 +232,6 @@
     ],
     "nodes": [
       {
-        "id": "n2",
-        "kind": "navigate",
-        "name": "Docs",
-        "fn": "open_docs",
-        "items": [
-          {
-            "name": "Installation",
-            "url": "/docs/install"
-          },
-          {
-            "name": "Your first job",
-            "url": "/docs/first-job"
-          },
-          {
-            "name": "Retries",
-            "url": "/docs/retries"
-          },
-          {
-            "name": "Schedules",
-            "url": "/docs/schedules"
-          },
-          {
-            "name": "Deploying",
-            "url": "/docs/deploy"
-          }
-        ]
-      },
-      {
         "id": "n3",
         "kind": "content",
         "title": "Installation",
@@ -302,6 +274,34 @@
           {
             "name": "Ferrous Queue",
             "url": "/"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Docs",
+        "fn": "open_docs",
+        "items": [
+          {
+            "name": "Installation",
+            "url": "/docs/install"
+          },
+          {
+            "name": "Your first job",
+            "url": "/docs/first-job"
+          },
+          {
+            "name": "Retries",
+            "url": "/docs/retries"
+          },
+          {
+            "name": "Schedules",
+            "url": "/docs/schedules"
+          },
+          {
+            "name": "Deploying",
+            "url": "/docs/deploy"
           }
         ]
       }

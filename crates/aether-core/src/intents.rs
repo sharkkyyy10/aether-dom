@@ -7,7 +7,7 @@ use crate::extract::{Doc, Node, is_button, is_control};
 use crate::graph::{Effect, Function, Intent, IntentGraph, Kind, Op, Param, ParamType, Step};
 use crate::schema::{self, Group};
 use crate::text::{clip, fold, has_any, is_date, is_money, is_number, snake, squeeze, words};
-use indexmap::IndexMap;
+use indexmap::{IndexMap, IndexSet};
 use serde_json::{Map, Value, json};
 use std::collections::{HashMap, HashSet};
 
@@ -37,6 +37,14 @@ impl Found {
 }
 
 struct Finder<'a> {
+    /// Nodes that became menus.
+    menus: HashSet<usize>,
+    /// Links of every menu, to recognise the same menu again.
+    menu_items: HashSet<String>,
+    /// Address and parameters of every search, to recognise the same search again.
+    searches: HashSet<String>,
+    /// Controls and buttons that name their form with a `form` attribute.
+    members: HashMap<&'a str, Vec<usize>>,
     doc: &'a Doc,
     claimed: Vec<bool>,
     found: Vec<Found>,
@@ -45,8 +53,16 @@ struct Finder<'a> {
 /// Builds the graph of a parsed page.
 #[must_use]
 pub fn graph(doc: &Doc, url: &str) -> IntentGraph {
+    let mut members: HashMap<&str, Vec<usize>> = HashMap::new();
+    for n in doc.nodes.iter().filter(|n| !n.attr("form").is_empty()) {
+        members.entry(n.attr("form")).or_default().push(n.id);
+    }
     let mut f = Finder {
         doc,
+        menus: HashSet::new(),
+        menu_items: HashSet::new(),
+        searches: HashSet::new(),
+        members,
         claimed: vec![false; doc.nodes.len()],
         found: Vec::new(),
     };
@@ -139,7 +155,9 @@ impl Finder<'_> {
                 }
             };
             let is_search = n.role == "search";
-            if let Some(group) = self.form_group(at) {
+            // A form that is only a button is handled with the buttons, where a list can fold twenty
+            // "Add to cart" forms into one function.
+            if let Some(group) = self.form_group(at).filter(|g| !g.controls.is_empty()) {
                 self.add_group(&group, is_search);
                 self.claim(i);
             }
@@ -150,10 +168,13 @@ impl Finder<'_> {
         let doc = self.doc;
         let form = &doc.nodes[at];
         let id = form.attr("id");
-        let outside = doc
-            .nodes
-            .iter()
-            .filter(|n| !id.is_empty() && n.attr("form") == id && !doc.within(n.id, at));
+        let outside = self
+            .members
+            .get(id)
+            .into_iter()
+            .flatten()
+            .filter(|&&n| !doc.within(n, at))
+            .map(|&n| &doc.nodes[n]);
         let members: Vec<&Node> = doc.under(at).chain(outside).collect();
         let controls: Vec<usize> = members
             .iter()
@@ -186,6 +207,9 @@ impl Finder<'_> {
     /// showing or hiding something.
     fn submit_like(&self, buttons: &[usize]) -> Option<usize> {
         let named = |&&b: &&usize| {
+            if is_toggle(&self.doc.nodes[b]) {
+                return false;
+            }
             let w = words(&self.doc.name(b));
             !w.is_empty()
                 && !has_any(
@@ -216,8 +240,18 @@ impl Finder<'_> {
                 }
             }
         };
+        let function = schema::function(doc, kind, group);
+        // Many pages carry the same search box twice, for narrow and for wide screens.
+        let action = doc.nodes[group.at].attr("action");
+        if kind == Kind::Search
+            && !self
+                .searches
+                .insert(format!("{action} {:?}", function.params))
+        {
+            return;
+        }
         let mut found = Found::new(group.at, kind, name);
-        found.functions.push(schema::function(doc, kind, group));
+        found.functions.push(function);
         self.found.push(found);
     }
 
@@ -286,6 +320,12 @@ impl Finder<'_> {
                 && controls
                     .iter()
                     .any(|n| schema::is_text_input(n) && schema::names_a_search(n)));
+        let says_search = has_any(
+            &submit,
+            &["search", "find", "rechercher", "chercher", "recherche"],
+        );
+        let searches =
+            searches || (says_search && method != "post" && text_like == 1 && controls.len() <= 3);
         if searches && text_like > 0 {
             return Kind::Search;
         }
@@ -313,30 +353,45 @@ impl Finder<'_> {
                 is_control(&doc.nodes[i])
                     && is_enabled(&doc.nodes[i])
                     && doc.nodes[i].attr("form").is_empty()
+                    // Unnamed boxes and radio buttons drive carousels and menus.
+                    && !(matches!(doc.nodes[i].attr("type"), "checkbox" | "radio")
+                        && doc.given_name(i).is_empty())
             })
             .collect();
+        // Claims only grow, so both answers below stay valid once found.
+        let mut next_button: HashMap<usize, usize> = HashMap::new();
+        let mut taken: HashSet<usize> = HashSet::new();
+        let mut wide: HashMap<usize, bool> = HashMap::new();
         for &c in &loose {
             if self.claimed[c] {
                 continue;
             }
             // Climb to the smallest box that also holds a button, but never to a whole page region.
-            let mut at = doc.nodes[c].parent.unwrap_or(c);
+            let mut at = doc.nodes[c]
+                .parent
+                .filter(|&p| !is_region(&doc.nodes[p]))
+                .unwrap_or(c);
             for a in doc.above(c) {
-                if matches!(
-                    a.tag.as_str(),
-                    "main" | "body" | "html" | "section" | "article" | "tr" | "li"
-                ) {
+                let whole = *wide.entry(a.id).or_insert_with(|| is_wide(doc, a.id));
+                if is_region(a) || matches!(a.tag.as_str(), "tr" | "li") || whole {
                     break;
                 }
                 at = a.id;
-                if doc
-                    .under(a.id)
-                    .any(|n| is_button(n) && is_enabled(n) && !self.claimed[n.id])
-                {
+                let next = next_button.entry(a.id).or_insert(a.id + 1);
+                while *next < a.end {
+                    let n = &doc.nodes[*next];
+                    if is_button(n) && is_enabled(n) && !self.claimed[n.id] {
+                        break;
+                    }
+                    *next += 1;
+                }
+                if *next < a.end {
                     break;
                 }
             }
-            if self.claimed[at] || doc.under(at).any(|n| self.claimed[n.id]) {
+            if self.claimed[at] || taken.contains(&at) || doc.under(at).any(|n| self.claimed[n.id])
+            {
+                taken.insert(at);
                 at = c;
             }
             let mut group = self.form_group(at).unwrap_or(Group {
@@ -348,8 +403,20 @@ impl Finder<'_> {
             if group.controls.is_empty() {
                 group.controls.push(c);
             }
+            if at == c && group.submit.is_none() {
+                // Without a box of its own, the control goes with the button right after it.
+                group.submit = doc
+                    .nodes
+                    .get(doc.nodes[c].end)
+                    .filter(|b| b.parent == doc.nodes[c].parent && is_button(b) && is_enabled(b))
+                    .filter(|b| !is_toggle(b) && !self.claimed[b.id])
+                    .map(|b| b.id);
+            }
             self.add_group(&group, false);
             self.claim(at);
+            if let Some(b) = group.submit {
+                self.claim(b);
+            }
         }
     }
 
@@ -357,6 +424,8 @@ impl Finder<'_> {
 
     fn pagination(&mut self) {
         let doc = self.doc;
+        let mut only_turns: HashMap<usize, bool> = HashMap::new();
+        let mut taken: HashSet<usize> = HashSet::new();
         for i in self.free() {
             let n = &doc.nodes[i];
             if self.claimed[i] || !is_pressable(n) || page_turn(doc, n).is_none() {
@@ -371,12 +440,17 @@ impl Finder<'_> {
             });
             let parent = doc.above(i).next().filter(|p| {
                 !matches!(p.tag.as_str(), "body" | "main" | "section" | "article")
-                    && doc.under(p.id).filter(|x| is_pressable(x)).all(|x| {
-                        page_turn(doc, x).is_some() || is_number(&doc.name(x.id)) || !is_enabled(x)
+                    && *only_turns.entry(p.id).or_insert_with(|| {
+                        doc.under(p.id).filter(|x| is_pressable(x)).all(|x| {
+                            page_turn(doc, x).is_some()
+                                || is_number(&doc.name(x.id))
+                                || !is_enabled(x)
+                        })
                     })
             });
             let at = marked.or(parent).map_or(i, |a| a.id);
-            if doc.under(at).any(|x| self.claimed[x.id]) {
+            if taken.contains(&at) || doc.under(at).any(|x| self.claimed[x.id]) {
+                taken.insert(at);
                 continue;
             }
             self.add_pager(at);
@@ -402,20 +476,17 @@ impl Finder<'_> {
                 .functions
                 .push(press(turn, Effect::Read, &doc.selector(n.id)));
         }
-        let mut pages: Vec<String> = Vec::new();
+        let mut pages: IndexSet<String> = IndexSet::new();
         for n in &presses {
             let name = doc.name(n.id);
-            if name.bytes().all(|b| b.is_ascii_digit())
-                && !name.is_empty()
-                && !pages.contains(&name)
-            {
-                pages.push(name);
+            if name.bytes().all(|b| b.is_ascii_digit()) && !name.is_empty() {
+                pages.insert(name);
             }
         }
         if pages.len() > 1 {
             let mut page = Param::new(ParamType::Enum);
             page.required = true;
-            page.options = pages;
+            page.options = pages.into_iter().collect();
             found.functions.push(Function {
                 name: "go_to_page".into(),
                 node: String::new(),
@@ -424,7 +495,9 @@ impl Finder<'_> {
                 steps: vec![Step::new(Op::ClickText, &doc.selector(at)).with_param("page")],
             });
         }
-        self.found.push(found);
+        if !found.functions.is_empty() {
+            self.found.push(found);
+        }
     }
 
     fn navigation(&mut self) {
@@ -444,10 +517,8 @@ impl Finder<'_> {
                     .above(i)
                     .any(|a| matches!(a.tag.as_str(), "article" | "main" | "section"));
             let looks = matches!(n.tag.as_str(), "div" | "ul")
-                && has_any(
-                    &n.tokens(),
-                    &["nav", "navbar", "navigation", "menu", "footer", "header"],
-                );
+                && looks_like_menu(n)
+                && self.mostly_links(i);
             if !(landmark || looks) || self.claimed[i] || doc.under(i).any(|x| self.is_menu(x.id)) {
                 continue;
             }
@@ -455,10 +526,19 @@ impl Finder<'_> {
         }
     }
 
+    /// True when most of the text under a node is link text.
+    fn mostly_links(&self, i: usize) -> bool {
+        let doc = self.doc;
+        let links: usize = doc
+            .under(i)
+            .filter(|n| is_link(n))
+            .map(|n| doc.text(n.id).chars().count())
+            .sum();
+        links * 10 >= doc.text(i).chars().count() * 6
+    }
+
     fn is_menu(&self, i: usize) -> bool {
-        self.found
-            .iter()
-            .any(|f| f.kind == Kind::Navigate && f.at == i)
+        self.menus.contains(&i)
     }
 
     fn add_menu(&mut self, at: usize, least: usize) {
@@ -471,7 +551,16 @@ impl Finder<'_> {
                 items.push(json!({ "name": name, "url": n.attr("href") }));
             }
         }
-        if items.len() < least {
+        let back_to_top = |i: &Value| i["url"].as_str().is_some_and(|u| u.starts_with('#'));
+        if items.len() < least || (items.len() == 1 && back_to_top(&items[0])) {
+            return;
+        }
+        if !self
+            .menu_items
+            .insert(Value::from(items.clone()).to_string())
+        {
+            // The same menu again, for another screen width.
+            self.claim(at);
             return;
         }
         let n = &doc.nodes[at];
@@ -483,8 +572,9 @@ impl Finder<'_> {
             match n.tag.as_str() {
                 "header" => "Header".into(),
                 "footer" => "Footer".into(),
-                _ => id
-                    .filter(|v| !v.is_empty())
+                _ => Some(doc.heading(at))
+                    .filter(|h| !h.is_empty())
+                    .or_else(|| id.filter(|v| !v.is_empty()))
                     .unwrap_or_else(|| "Menu".into()),
             }
         } else {
@@ -514,6 +604,7 @@ impl Finder<'_> {
             self.claimed[x] = true;
         }
         self.claimed[at] = true;
+        self.menus.insert(at);
     }
 
     // ---- tables and lists --------------------------------------------------------------------------
@@ -539,17 +630,24 @@ impl Finder<'_> {
                 })
                 .filter(|cells: &Vec<&Node>| !cells.is_empty())
                 .collect();
-            let Some((head, body)) = rows.split_first() else {
-                continue;
+            let cell = |c: &&Node| doc.short(c.id, FIELD_CHARS);
+            let pairs = rows.len() > 1
+                && rows
+                    .iter()
+                    .all(|r| r.len() == 2 && r[0].is("th") && r[1].is("td"));
+            let (titles, body): (Vec<String>, &[Vec<&Node>]) = if pairs {
+                // Every row is a fact: a heading and its value.
+                (vec!["Name".into(), "Value".into()], &rows)
+            } else {
+                let Some((head, body)) = rows.split_first() else {
+                    continue;
+                };
+                let labelled = head.iter().all(|c| c.is("th") || in_thead(doc, c));
+                if head.len() < 2 || body.is_empty() || !labelled {
+                    continue;
+                }
+                (head.iter().map(cell).collect(), body)
             };
-            if head.len() < 2
-                || body.is_empty()
-                || !head.iter().all(|c| c.is("th") || in_thead(doc, c))
-            {
-                continue;
-            }
-            let cell = |c: &&Node| clip(&doc.text(c.id), FIELD_CHARS);
-            let titles: Vec<String> = head.iter().map(cell).collect();
             let body: Vec<Vec<String>> =
                 body.iter().map(|r| r.iter().map(cell).collect()).collect();
             let mut columns = Map::new();
@@ -587,7 +685,7 @@ impl Finder<'_> {
             if self.claimed[i]
                 || matches!(
                     c.tag.as_str(),
-                    "html" | "p" | "table" | "tbody" | "tr" | "select" | "svg" | "dl"
+                    "html" | "p" | "table" | "tr" | "select" | "svg"
                 )
             {
                 continue;
@@ -599,20 +697,33 @@ impl Finder<'_> {
             let Some(items) = self.repeated(i) else {
                 continue;
             };
+            // Long entries are sections of an article. Counting stops as soon as that is clear.
+            let most = 600 * items.len() + items.len();
+            let chars = items
+                .iter()
+                .scan(0, |sum, &n| {
+                    (*sum <= most).then(|| {
+                        *sum += doc.short(n, most).chars().count();
+                        *sum
+                    })
+                })
+                .last()
+                .unwrap_or(0);
+            if chars >= most {
+                continue;
+            }
             let entries: Vec<Map<String, Value>> = items.iter().map(|&n| self.entry(n)).collect();
             let rich = entries.iter().filter(|e| e.len() >= 2).count();
-            let average = items
-                .iter()
-                .map(|&n| doc.text(n).chars().count())
-                .sum::<usize>()
-                / items.len();
+
             // Bare links side by side say no more than the link list does.
-            let bare = !matches!(c.role, "list" | "feed")
-                && items
-                    .iter()
-                    .zip(&entries)
-                    .all(|(&n, e)| is_link(&doc.nodes[n]) && e.len() <= 2);
-            if rich * 2 < items.len() || average > 600 || bare {
+            let only_links = entries
+                .iter()
+                .all(|e| e.len() <= 2 && e.contains_key("url"));
+            let bare = only_links
+                && (items.len() < 5
+                    || (!matches!(c.role, "list" | "feed")
+                        && items.iter().all(|&n| is_link(&doc.nodes[n]))));
+            if rich * 2 < items.len() || bare {
                 continue;
             }
             let mut fields: IndexMap<String, Vec<&str>> = IndexMap::new();
@@ -701,6 +812,15 @@ impl Finder<'_> {
     fn repeated(&self, i: usize) -> Option<Vec<usize>> {
         let doc = self.doc;
         let mut groups: IndexMap<String, Vec<usize>> = IndexMap::new();
+        if doc.nodes[i].is("dl") {
+            // Terms are read together with their descriptions.
+            let entries: Vec<usize> = doc
+                .children(i)
+                .filter(|c| c.is("dd"))
+                .map(|c| c.id)
+                .collect();
+            return (entries.len() >= 3).then_some(entries);
+        }
         for c in doc.children(i) {
             let skip = matches!(
                 c.tag.as_str(),
@@ -735,7 +855,6 @@ impl Finder<'_> {
                     | "code"
                     | "td"
                     | "th"
-                    | "tr"
                     | "svg"
                     | "source"
                     | "small"
@@ -743,7 +862,8 @@ impl Finder<'_> {
                     | "blockquote"
                     | "figure"
                     | "video"
-            ) || (c.is("section") && c.attr("class").is_empty());
+            ) || (matches!(c.tag.as_str(), "section" | "tr")
+                && c.attr("class").is_empty());
             if skip || self.claimed[c.id] {
                 continue;
             }
@@ -786,11 +906,35 @@ impl Finder<'_> {
     fn entry(&self, item: usize) -> Map<String, Value> {
         let doc = self.doc;
         let mut out = Map::new();
-        let url = std::iter::once(&doc.nodes[item])
-            .chain(doc.under(item))
-            .find(|n| is_link(n))
+        let links = || {
+            std::iter::once(&doc.nodes[item])
+                .chain(doc.under(item))
+                .filter(|n| is_link(n))
+        };
+        // The first link that says something. A bare icon, such as a vote arrow, comes last.
+        let url = links()
+            .find(|n| doc.name(n.id).chars().any(char::is_alphabetic))
+            .or_else(|| links().next())
             .map(|n| n.attr("href").trim().to_owned());
         let mut first_key = None;
+        if doc.nodes[item].is("dd") {
+            // The nearest term before this description. Looking back a little is enough: a term with dozens
+            // of descriptions is not a list of facts.
+            let parent = doc.nodes[item].parent;
+            let before = |i: usize| {
+                let last = &doc.nodes[i.checked_sub(1)?];
+                std::iter::once(last)
+                    .chain(doc.above(last.id))
+                    .find(|n| n.parent == parent)
+            };
+            let term = std::iter::successors(before(item), |n| before(n.id))
+                .take(64)
+                .find(|n| n.is("dt"));
+            if let Some(term) = term {
+                out.insert("title".into(), json!(doc.short(term.id, FIELD_CHARS)));
+            }
+        }
+        let mut has_text = None;
         let mut i = item;
         while i < doc.nodes[item].end {
             let n = &doc.nodes[i];
@@ -800,7 +944,7 @@ impl Finder<'_> {
             }
             if n.is("img")
                 && !n.attr("alt").trim().is_empty()
-                && !doc.under(item).any(|t| t.own_text > 0)
+                && !*has_text.get_or_insert_with(|| doc.under(item).any(|t| t.own_text > 0))
             {
                 out.entry("title")
                     .or_insert_with(|| json!(clip(&squeeze(n.attr("alt")), FIELD_CHARS)));
@@ -809,7 +953,7 @@ impl Finder<'_> {
                 i += 1;
                 continue;
             }
-            let text = clip(&doc.text(i), FIELD_CHARS);
+            let text = doc.short(i, FIELD_CHARS);
             i = n.end;
             if text.is_empty() || out.len() >= 8 {
                 continue;
@@ -819,7 +963,9 @@ impl Finder<'_> {
                 continue;
             }
             let key = schema::unique(&key, |k| out.contains_key(k));
-            first_key.get_or_insert_with(|| key.clone());
+            if text.chars().any(char::is_alphabetic) {
+                first_key.get_or_insert_with(|| key.clone());
+            }
             out.insert(key, json!(text));
         }
         // Every entry gets a title, because functions address entries by title.
@@ -842,9 +988,12 @@ impl Finder<'_> {
         let doc = self.doc;
         let mut seen: IndexMap<String, Vec<(usize, usize)>> = IndexMap::new();
         for &item in items {
-            for b in doc.under(item).filter(|n| is_button(n) && is_enabled(n)) {
+            for b in doc
+                .under(item)
+                .filter(|n| is_button(n) && is_enabled(n) && !is_toggle(n))
+            {
                 let name = doc.name(b.id);
-                if !name.is_empty() {
+                if !name.is_empty() && !is_chrome(&words(&name)) {
                     seen.entry(name).or_default().push((item, b.id));
                 }
             }
@@ -894,47 +1043,54 @@ impl Finder<'_> {
         let doc = self.doc;
         for i in self.free() {
             let n = &doc.nodes[i];
-            if self.claimed[i] || !is_enabled(n) {
+            if self.claimed[i] || !is_enabled(n) || !(is_button(n) || is_link(n)) {
                 continue;
             }
             let name = doc.name(i);
             let own = words(&format!("{} {}", n.attr("id"), n.attr("data-testid")));
             let cart = is_cart(&words(&name), &[], &own);
             // A toggle opens a menu; it does nothing an agent could call.
-            let toggle = n.has("aria-expanded")
-                || n.has("aria-haspopup")
-                || n.role == "tab"
-                || n.is("summary");
-            if name.is_empty() || toggle || !(is_button(n) || (cart && is_link(n))) {
+            let toggle =
+                is_toggle(n) || n.role == "tab" || n.is("summary") || is_chrome(&words(&name));
+            // A headline inside a button is text, not the name of an action.
+            let wordy = words(&name).len() > 6;
+            if name.is_empty() || (!cart && (toggle || wordy)) || !(is_button(n) || cart) {
                 continue;
             }
+            // Inside a form that has nothing else, pressing the button submits the form.
+            let form = doc
+                .above(i)
+                .find(|a| a.is("form"))
+                .filter(|_| n.attr("type") != "button");
             let group = Group {
-                at: i,
+                at: form.map_or(i, |f| f.id),
                 controls: Vec::new(),
                 submit: Some(i),
-                is_form: false,
+                is_form: form.is_some(),
             };
             let kind = if cart { Kind::AddToCart } else { Kind::Action };
-            let mut found = Found::new(i, kind, name);
+            let mut found = Found::new(group.at, kind, name);
             found.functions.push(schema::function(doc, kind, &group));
             self.found.push(found);
-            self.claim(i);
+            self.claim(group.at);
         }
     }
 
     fn status(&mut self) {
         let doc = self.doc;
+        let mut told: HashSet<usize> = self
+            .found
+            .iter()
+            .filter(|f| !matches!(f.kind, Kind::Navigate | Kind::FormGeneric))
+            .map(|f| f.at)
+            .collect();
         for i in 0..doc.nodes.len() {
             let n = &doc.nodes[i];
             let live = matches!(n.role, "status" | "alert")
                 || matches!(n.attr("aria-live"), "polite" | "assertive");
-            let inside = doc.above(i).any(|a| {
-                self.found
-                    .iter()
-                    .any(|f| f.at == a.id && !matches!(f.kind, Kind::Navigate | Kind::FormGeneric))
-            });
+            let inside = live && doc.above(i).any(|a| told.contains(&a.id));
             let text = if live && !inside {
-                clip(&doc.text(i), FIELD_CHARS)
+                doc.short(i, FIELD_CHARS)
             } else {
                 String::new()
             };
@@ -953,6 +1109,7 @@ impl Finder<'_> {
             let mut found = Found::new(i, Kind::Status, name);
             found.info.insert("text".into(), json!(text));
             self.found.push(found);
+            told.insert(i);
             self.claim(i);
         }
     }
@@ -965,7 +1122,8 @@ impl Finder<'_> {
         while i < doc.nodes[region].end {
             let n = &doc.nodes[i];
             let form = self.claimed[i] && !is_link(n);
-            if form || is_button(n) || is_control(n) {
+            let pressed = is_button(n) && words(&doc.name(i)).len() <= 6;
+            if form || pressed || is_control(n) {
                 // Menus claim themselves and their links but leave the rest open.
                 i = if self.is_menu(i) { i + 1 } else { n.end };
                 continue;
@@ -1038,8 +1196,8 @@ impl Finder<'_> {
         let outline: Vec<String> = blocks
             .iter()
             .filter(|(i, k, t)| *k == "h" && !doc.nodes[*i].is("h1") && *t != title)
-            .take(20)
-            .map(|b| clip(&b.2, 80))
+            .take(8)
+            .map(|b| clip(&b.2, 60))
             .collect();
         if !outline.is_empty() {
             info.insert("outline".into(), json!(outline));
@@ -1105,17 +1263,17 @@ impl Finder<'_> {
             .iter()
             .filter(|n| doc.within(n.id, region) && !self.claimed[n.id])
         {
+            let (key, text) = match n.tag.as_str() {
+                "img" => ("image", squeeze(n.attr("alt"))),
+                "video" | "audio" => ("video", doc.given_name(n.id)),
+                _ => continue,
+            };
             if doc
                 .above(n.id)
                 .any(|a| self.claimed[a.id] || matches!(a.tag.as_str(), "header" | "footer"))
             {
                 continue;
             }
-            let (key, text) = match n.tag.as_str() {
-                "img" => ("image", squeeze(n.attr("alt"))),
-                "video" | "audio" => ("video", doc.given_name(n.id)),
-                _ => continue,
-            };
             if !text.is_empty() {
                 items.push(json!({ key: clip(&text, FIELD_CHARS) }));
                 at.push(n.id);
@@ -1134,16 +1292,32 @@ impl Finder<'_> {
     /// Every link that is not part of a menu, a pager or a list entry, so that none is lost.
     fn links(&mut self) {
         let doc = self.doc;
+        let mut told = vec![false; doc.nodes.len()];
+        let mut end = 0;
+        let mut regions: Vec<usize> = self
+            .found
+            .iter()
+            .filter(|f| {
+                matches!(
+                    f.kind,
+                    Kind::Navigate | Kind::Paginate | Kind::List | Kind::AddToCart
+                )
+            })
+            .map(|f| f.at)
+            .collect();
+        regions.sort_unstable();
+        for at in regions {
+            // Regions nest or stay apart, so only the part after the last one is new.
+            let stop = doc.nodes[at].end;
+            if stop > end {
+                told[at.max(end)..stop].fill(true);
+                end = stop;
+            }
+        }
         let mut seen: HashSet<(String, String)> = HashSet::new();
         let mut items = Vec::new();
         for n in doc.nodes.iter().filter(|n| is_link(n)) {
-            let explained = self.claimed[n.id]
-                && self.found.iter().any(|f| {
-                    matches!(
-                        f.kind,
-                        Kind::Navigate | Kind::Paginate | Kind::List | Kind::AddToCart
-                    ) && doc.within(n.id, f.at)
-                });
+            let explained = self.claimed[n.id] && told[n.id];
             let name = doc.name(n.id);
             let url = n.attr("href").trim().to_owned();
             if !explained
@@ -1217,6 +1391,84 @@ const CART: [&str; 12] = [
     "addtocart",
     "add all to cart",
 ];
+
+/// First words of buttons that only rearrange the interface.
+const CHROME: [&str; 26] = [
+    "toggle",
+    "menu",
+    "open",
+    "close",
+    "hide",
+    "show",
+    "expand",
+    "collapse",
+    "more",
+    "dismiss",
+    "minimize",
+    "maximize",
+    "copy",
+    "skip",
+    "scroll",
+    "back to top",
+    "move",
+    "previous slide",
+    "next slide",
+    "play",
+    "pause",
+    "ouvrir",
+    "fermer",
+    "afficher",
+    "masquer",
+    "copier",
+];
+
+fn is_chrome(name: &[String]) -> bool {
+    CHROME.iter().any(|c| {
+        let n = c.split(' ').count();
+        name.len() >= n && has_any(&name[..n], &[c])
+    })
+}
+
+fn is_region(n: &Node) -> bool {
+    matches!(
+        n.tag.as_str(),
+        "main" | "body" | "html" | "section" | "article"
+    )
+}
+
+/// True for a box that holds parts of the page beyond one group of controls, such as the root element
+/// of a script-driven interface.
+fn is_wide(doc: &Doc, i: usize) -> bool {
+    let part = |n: &Node| {
+        matches!(
+            n.tag.as_str(),
+            "main" | "nav" | "header" | "footer" | "article" | "table"
+        )
+    };
+    doc.under(i).any(part) || doc.short(i, 600).chars().count() == 600
+}
+
+/// Opens or closes something, by its own declaration.
+fn is_toggle(n: &Node) -> bool {
+    n.has("aria-expanded") || n.has("aria-haspopup")
+}
+
+/// A class or id that ends in a menu word, as in `main-nav`. Parts of a component, as in
+/// `step-nav__panel`, do not count.
+fn looks_like_menu(n: &Node) -> bool {
+    n.attr("class")
+        .split_whitespace()
+        .chain([n.attr("id")])
+        .filter(|t| !t.contains("__"))
+        .any(|t| {
+            words(t).last().is_some_and(|w| {
+                matches!(
+                    w.as_str(),
+                    "nav" | "navbar" | "navigation" | "menu" | "footer" | "header"
+                )
+            })
+        })
+}
 
 fn is_cart(text: &[String], action: &[String], own: &[String]) -> bool {
     has_any(text, &CART)
@@ -1352,7 +1604,7 @@ fn value_type<'a>(values: impl Iterator<Item = &'a str>) -> &'static str {
 }
 
 /// True when a node has text and holds nothing but inline elements.
-fn is_text_block(doc: &Doc, i: usize) -> bool {
+pub(crate) fn is_text_block(doc: &Doc, i: usize) -> bool {
     let inline = |n: &Node| {
         matches!(
             n.tag.as_str(),
@@ -1420,8 +1672,15 @@ fn is_prose(t: &str) -> bool {
 }
 
 /// A field key for a piece of an entry, from its markup or from what it looks like.
-fn field_name(doc: &Doc, n: &Node, text: &str, out: &Map<String, Value>) -> String {
-    let prop = n.attr("itemprop");
+pub(crate) fn field_name(doc: &Doc, n: &Node, text: &str, out: &Map<String, Value>) -> String {
+    let wrapper = doc
+        .above(n.id)
+        .next()
+        .filter(|p| doc.children(p.id).nth(1).is_none());
+    let prop = Some(n.attr("itemprop"))
+        .filter(|p| !p.is_empty())
+        .or_else(|| wrapper.map(|p| p.attr("itemprop")))
+        .unwrap_or_default();
     if !prop.is_empty() {
         return match prop {
             "name" | "headline" => "title".into(),
@@ -1438,7 +1697,9 @@ fn field_name(doc: &Doc, n: &Node, text: &str, out: &Map<String, Value>) -> Stri
     if is_money(text) {
         return "price".into();
     }
-    if (is_link(n) || doc.above(n.id).take(1).any(is_link)) && !out.contains_key("title") {
+    // A link after two other facts is a detail, such as a tag, and not what the entry is called.
+    let link = is_link(n) || doc.above(n.id).take(1).any(is_link);
+    if link && !out.contains_key("title") && out.len() < 2 {
         return "title".into();
     }
     n.attr("class")
@@ -1499,11 +1760,7 @@ fn class_field(class: &str) -> Option<String> {
 fn chunks(text: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut rest = text;
-    while rest.chars().count() > FIELD_CHARS {
-        let limit = rest
-            .char_indices()
-            .nth(FIELD_CHARS)
-            .map_or(rest.len(), |(i, _)| i);
+    while let Some((limit, _)) = rest.char_indices().nth(FIELD_CHARS) {
         let head = &rest[..limit];
         let cut = head
             .rfind(". ")

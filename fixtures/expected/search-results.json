@@ -277,30 +277,6 @@
     ],
     "nodes": [
       {
-        "id": "n2",
-        "kind": "navigate",
-        "name": "Result types",
-        "fn": "open_result_types",
-        "items": [
-          {
-            "more": 4,
-            "expand": "n2"
-          }
-        ]
-      },
-      {
-        "id": "n5",
-        "kind": "navigate",
-        "name": "Footer",
-        "fn": "open_footer",
-        "items": [
-          {
-            "more": 2,
-            "expand": "n5"
-          }
-        ]
-      },
-      {
         "id": "n3",
         "kind": "list",
         "count": 5,
@@ -340,6 +316,30 @@
             "text": "sea.example/spring",
             "snip": "The sun and the moon pull together twice a month. This is what it does to the range.",
             "url": "https://sea.example/spring"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Result types",
+        "fn": "open_result_types",
+        "items": [
+          {
+            "more": 4,
+            "expand": "n2"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "more": 2,
+            "expand": "n5"
           }
         ]
       }

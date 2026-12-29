@@ -146,7 +146,7 @@ pub fn strip(html: &str) -> String {
 }
 
 /// Deepest nesting passed on to the parser. Browsers stop at 512.
-const MAX_DEPTH: usize = 1024;
+const MAX_DEPTH: usize = 512;
 
 /// Same as [`strip`], for spans that are already known.
 ///

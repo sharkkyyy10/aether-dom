@@ -353,30 +353,6 @@
     ],
     "nodes": [
       {
-        "id": "n1",
-        "kind": "navigate",
-        "name": "Admin",
-        "fn": "open_admin",
-        "items": [
-          {
-            "name": "Home",
-            "url": "/admin"
-          },
-          {
-            "name": "Members",
-            "url": "/admin/members"
-          },
-          {
-            "name": "Roles",
-            "url": "/admin/roles"
-          },
-          {
-            "name": "Audit log",
-            "url": "/admin/audit"
-          }
-        ]
-      },
-      {
         "id": "n5",
         "kind": "table",
         "rows": 8,
@@ -435,6 +411,30 @@
             "Viewer",
             "2026-09-27"
           ]
+        ]
+      },
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Admin",
+        "fn": "open_admin",
+        "items": [
+          {
+            "name": "Home",
+            "url": "/admin"
+          },
+          {
+            "name": "Members",
+            "url": "/admin/members"
+          },
+          {
+            "name": "Roles",
+            "url": "/admin/roles"
+          },
+          {
+            "name": "Audit log",
+            "url": "/admin/audit"
+          }
         ]
       }
     ]

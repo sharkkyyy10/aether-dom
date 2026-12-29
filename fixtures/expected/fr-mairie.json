@@ -247,26 +247,6 @@
     ],
     "nodes": [
       {
-        "id": "n1",
-        "kind": "navigate",
-        "name": "Menu",
-        "fn": "open_menu",
-        "items": [
-          {
-            "name": "Démarches",
-            "url": "/demarches"
-          },
-          {
-            "name": "Agenda",
-            "url": "/agenda"
-          },
-          {
-            "name": "Équipements",
-            "url": "/equipements"
-          }
-        ]
-      },
-      {
         "id": "n2",
         "kind": "content",
         "title": "Contacter la mairie",
@@ -306,6 +286,26 @@
             "9h-12h",
             "14h-16h"
           ]
+        ]
+      },
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Menu",
+        "fn": "open_menu",
+        "items": [
+          {
+            "name": "Démarches",
+            "url": "/demarches"
+          },
+          {
+            "name": "Agenda",
+            "url": "/agenda"
+          },
+          {
+            "name": "Équipements",
+            "url": "/equipements"
+          }
         ]
       }
     ]

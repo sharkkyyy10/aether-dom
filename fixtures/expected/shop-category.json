@@ -466,8 +466,7 @@
         ]
       },
       {
-        "sig": "filter(material?: enum, price_max?: number, sort?: enum, in_stock?: bool)",
-        "expand": "filter"
+        "sig": "filter(material?: enum, price_max?: number, sort?: enum, in_stock?: bool)"
       },
       {
         "fn": "previous_page",
@@ -510,42 +509,6 @@
       }
     ],
     "nodes": [
-      {
-        "id": "n2",
-        "kind": "navigate",
-        "name": "Main",
-        "fn": "open_main",
-        "items": [
-          {
-            "more": 4,
-            "expand": "n2"
-          }
-        ]
-      },
-      {
-        "id": "n4",
-        "kind": "navigate",
-        "name": "Breadcrumb",
-        "fn": "open_breadcrumb",
-        "items": [
-          {
-            "more": 2,
-            "expand": "n4"
-          }
-        ]
-      },
-      {
-        "id": "n9",
-        "kind": "navigate",
-        "name": "Footer",
-        "fn": "open_footer",
-        "items": [
-          {
-            "more": 4,
-            "expand": "n9"
-          }
-        ]
-      },
       {
         "id": "n3",
         "kind": "status",
@@ -593,8 +556,48 @@
         "name": "Other links",
         "items": [
           {
+            "name": "Northkiln",
+            "url": "/"
+          },
+          {
+            "more": 1,
+            "expand": "n10@1"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "fn": "open_main",
+        "items": [
+          {
+            "more": 4,
+            "expand": "n2"
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "navigate",
+        "name": "Breadcrumb",
+        "fn": "open_breadcrumb",
+        "items": [
+          {
             "more": 2,
-            "expand": "n10"
+            "expand": "n4"
+          }
+        ]
+      },
+      {
+        "id": "n9",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "more": 4,
+            "expand": "n9"
           }
         ]
       }

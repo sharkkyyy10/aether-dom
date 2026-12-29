@@ -6,6 +6,7 @@
 
 use ego_tree::{NodeId, NodeRef};
 use scraper::{Html, Node, node::Element};
+use std::cell::RefCell;
 use std::collections::HashMap;
 
 /// Tags that are good anchors for a structural path when the page has only one of them.
@@ -18,6 +19,10 @@ const LANDMARKS: [&str; 11] = [
 pub struct SelectorIndex {
     counts: HashMap<String, u32>,
     nth: HashMap<NodeId, (u32, u32)>,
+    /// How often each name key occurs inside each form.
+    in_form: HashMap<(NodeId, String), u32>,
+    /// Paths of elements that were the parent of another one. Siblings share them.
+    parents: RefCell<HashMap<NodeId, String>>,
 }
 
 impl SelectorIndex {
@@ -27,6 +32,7 @@ impl SelectorIndex {
     pub fn new(html: &Html) -> Self {
         let mut counts = HashMap::new();
         let mut nth = HashMap::new();
+        let mut in_form = HashMap::new();
         let mut of_type: HashMap<&str, u32> = HashMap::new();
         for node in html.tree.root().descendants() {
             if let Some(el) = node.value().as_element() {
@@ -34,6 +40,12 @@ impl SelectorIndex {
                     *counts.entry(key).or_insert(0) += 1;
                 }
                 *counts.entry(el.name().to_owned()).or_insert(0) += 1;
+                if let Some(key) = name_key(el) {
+                    // Broken markup can nest forms, and the field then belongs to each of them.
+                    for form in forms_of(node) {
+                        *in_form.entry((form.id(), key.clone())).or_insert(0) += 1;
+                    }
+                }
             }
             of_type.clear();
             let mut order = Vec::new();
@@ -48,7 +60,12 @@ impl SelectorIndex {
                 nth.insert(id, (n, of_type.get(name).copied().unwrap_or(n)));
             }
         }
-        Self { counts, nth }
+        Self {
+            counts,
+            nth,
+            in_form,
+            parents: RefCell::default(),
+        }
     }
 
     fn once(&self, key: &str) -> bool {
@@ -71,52 +88,83 @@ impl SelectorIndex {
         }
         // Fields share names across forms, as in "email" for both login and newsletter.
         if let Some(name) = name_key(el)
-            && let Some(form) = node
-                .ancestors()
-                .find(|a| a.value().as_element().is_some_and(|e| e.name() == "form"))
+            && let Some(form) = forms_of(node).next()
         {
-            let inside = form
-                .descendants()
-                .filter_map(|n| n.value().as_element())
-                .filter(|e| name_key(e).as_deref() == Some(name.as_str()))
-                .count();
-            if inside == 1 {
+            let key = (form.id(), name);
+            let once = self.in_form.get(&key) == Some(&1);
+            let name = key.1;
+            if once {
                 return format!("{} {name}", self.selector(form));
             }
         }
         self.path(node)
     }
 
+    /// The steps from the nearest anchor down to the element.
     fn path(&self, node: NodeRef<'_, Node>) -> String {
-        let mut steps = Vec::new();
-        let mut at = Some(node);
-        while let Some(n) = at {
-            let Some(el) = n.value().as_element() else {
-                at = n.parent();
-                continue;
-            };
-            if n.id() != node.id()
-                && let Some(anchor) = self.direct(el)
-            {
-                steps.push(anchor);
-                break;
-            }
-            let tag = el.name();
-            if tag == "html" || (LANDMARKS.contains(&tag) && self.once(tag)) {
-                steps.push(tag.to_owned());
-                break;
-            }
-            let (n_th, total) = self.nth.get(&n.id()).copied().unwrap_or((1, 1));
-            steps.push(if total == 1 {
-                tag.to_owned()
-            } else {
-                format!("{tag}:nth-of-type({n_th})")
-            });
-            at = n.parent();
+        let step = self.step(node);
+        if self.is_root(node) {
+            return step;
         }
-        steps.reverse();
-        steps.join(" > ")
+        // Climb to an anchor or to a parent whose path is known, then come back down.
+        let mut known = self.parents.borrow_mut();
+        let mut climbed = Vec::new();
+        let mut path = String::new();
+        for n in node.ancestors().filter(|n| n.value().is_element()) {
+            if let Some(found) = known.get(&n.id()) {
+                path.clone_from(found);
+                break;
+            }
+            climbed.push(n);
+            if self.anchor(n).is_some() {
+                break;
+            }
+        }
+        for n in climbed.into_iter().rev() {
+            path = match self.anchor(n) {
+                Some(anchor) => anchor,
+                None if path.is_empty() => self.step(n),
+                None => format!("{path} > {}", self.step(n)),
+            };
+            known.insert(n.id(), path.clone());
+        }
+        if path.is_empty() {
+            step
+        } else {
+            format!("{path} > {step}")
+        }
     }
+
+    /// A selector for an ancestor that needs nothing above it.
+    fn anchor(&self, node: NodeRef<'_, Node>) -> Option<String> {
+        self.direct(node.value().as_element()?)
+            .or_else(|| self.is_root(node).then(|| self.step(node)))
+    }
+
+    fn is_root(&self, node: NodeRef<'_, Node>) -> bool {
+        node.value().as_element().is_some_and(|el| {
+            let tag = el.name();
+            tag == "html" || (LANDMARKS.contains(&tag) && self.once(tag))
+        })
+    }
+
+    /// The tag, with its position when the parent has several of the kind.
+    fn step(&self, node: NodeRef<'_, Node>) -> String {
+        let tag = node.value().as_element().map_or("*", Element::name);
+        if self.is_root(node) {
+            return tag.to_owned();
+        }
+        match self.nth.get(&node.id()) {
+            Some(&(n, total)) if total > 1 => format!("{tag}:nth-of-type({n})"),
+            _ => tag.to_owned(),
+        }
+    }
+}
+
+/// The forms around an element, nearest first.
+fn forms_of(node: NodeRef<'_, Node>) -> impl Iterator<Item = NodeRef<'_, Node>> {
+    node.ancestors()
+        .filter(|a| a.value().as_element().is_some_and(|e| e.name() == "form"))
 }
 
 fn candidates(el: &Element) -> Vec<String> {

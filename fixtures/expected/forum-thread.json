@@ -321,42 +321,6 @@
     ],
     "nodes": [
       {
-        "id": "n1",
-        "kind": "navigate",
-        "name": "menu",
-        "fn": "open_menu",
-        "items": [
-          {
-            "name": "New posts",
-            "url": "/new"
-          },
-          {
-            "name": "Tiling",
-            "url": "/tiling"
-          },
-          {
-            "more": 1,
-            "expand": "n1@2"
-          }
-        ]
-      },
-      {
-        "id": "n6",
-        "kind": "navigate",
-        "name": "footer",
-        "fn": "open_footer",
-        "items": [
-          {
-            "name": "Rules",
-            "url": "/rules"
-          },
-          {
-            "more": 1,
-            "expand": "n6@1"
-          }
-        ]
-      },
-      {
         "id": "n3",
         "kind": "list",
         "count": 4,
@@ -396,6 +360,42 @@
           {
             "name": "Trowel",
             "url": "/"
+          }
+        ]
+      },
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "menu",
+        "fn": "open_menu",
+        "items": [
+          {
+            "name": "New posts",
+            "url": "/new"
+          },
+          {
+            "name": "Tiling",
+            "url": "/tiling"
+          },
+          {
+            "more": 1,
+            "expand": "n1@2"
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "navigate",
+        "name": "footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "name": "Rules",
+            "url": "/rules"
+          },
+          {
+            "more": 1,
+            "expand": "n6@1"
           }
         ]
       }

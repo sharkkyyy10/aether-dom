@@ -221,3 +221,36 @@ fn repeated_buttons_become_one_function() {
     assert_eq!(list.items[0]["title"], "Stoneware mug");
     assert_eq!(list.info["fields"]["price"], "money");
 }
+
+/// A search box outside any form belongs with its button, not with everything else on the page.
+#[test]
+fn a_loose_control_does_not_swallow_the_page() {
+    let rows: String = (0..20)
+        .map(|i| format!("<li><a href=/{i}>Item number {i}</a><p>some text {i}</p></li>"))
+        .collect();
+    for page in [
+        format!(
+            "<body><ul>{rows}</ul><input name=q><button>Search</button><button>Buy now</button>"
+        ),
+        format!(
+            "<body><div id=app><div><input name=q><button>Search</button></div><nav><a href=/a>A</a>\
+             </nav><ul>{rows}</ul><button>Buy now</button></div>"
+        ),
+        format!(
+            "<body><div id=app><div><input name=q></div><nav><a href=/a>A</a></nav><ul>{rows}</ul>\
+             <button>Buy now</button></div>"
+        ),
+    ] {
+        let g = aether_core::analyze(&page, "");
+        let list = g.intents.iter().find(|i| i.kind == Kind::List);
+        assert_eq!(list.map(|l| l.items.len()), Some(20), "{page}");
+        let effect = |name: &str| {
+            g.functions
+                .iter()
+                .find(|f| f.name == name)
+                .map(|f| f.effect)
+        };
+        assert_eq!(effect("search"), Some(Effect::Read), "{page}");
+        assert_eq!(effect("buy_now"), Some(Effect::Payment), "{page}");
+    }
+}

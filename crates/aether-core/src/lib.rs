@@ -10,6 +10,7 @@ pub mod prescan;
 pub mod schema;
 pub mod selector;
 pub mod serialize;
+pub mod signature;
 pub mod text;
 
 /// Version of the engine and of every document it writes.

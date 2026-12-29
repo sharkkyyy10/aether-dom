@@ -328,22 +328,6 @@
     ],
     "nodes": [
       {
-        "id": "n1",
-        "kind": "navigate",
-        "name": "Account",
-        "fn": "open_account",
-        "items": [
-          {
-            "name": "Trips",
-            "url": "/trips"
-          },
-          {
-            "more": 2,
-            "expand": "n1@1"
-          }
-        ]
-      },
-      {
         "id": "n5",
         "kind": "status",
         "name": "live",
@@ -389,6 +373,22 @@
           {
             "name": "Stayfar",
             "url": "/"
+          }
+        ]
+      },
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Account",
+        "fn": "open_account",
+        "items": [
+          {
+            "name": "Trips",
+            "url": "/trips"
+          },
+          {
+            "more": 2,
+            "expand": "n1@1"
           }
         ]
       }

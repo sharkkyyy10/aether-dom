@@ -284,69 +284,10 @@
     ],
     "nodes": [
       {
-        "id": "n2",
-        "kind": "navigate",
-        "name": "Main",
-        "fn": "open_main",
-        "items": [
-          {
-            "name": "Tableware",
-            "url": "/c/tableware"
-          },
-          {
-            "name": "Lighting",
-            "url": "/c/lighting"
-          },
-          {
-            "name": "Textiles",
-            "url": "/c/textiles"
-          },
-          {
-            "name": "Sale",
-            "url": "/sale"
-          }
-        ]
-      },
-      {
-        "id": "n8",
-        "kind": "navigate",
-        "name": "Footer",
-        "fn": "open_footer",
-        "items": [
-          {
-            "name": "Delivery",
-            "url": "/help/delivery"
-          },
-          {
-            "name": "Returns",
-            "url": "/help/returns"
-          },
-          {
-            "name": "About us",
-            "url": "/about"
-          },
-          {
-            "name": "Contact",
-            "url": "/contact"
-          }
-        ]
-      },
-      {
         "id": "n3",
         "kind": "status",
         "name": "cart count",
         "text": "2"
-      },
-      {
-        "id": "n4",
-        "kind": "status",
-        "text": "Added"
-      },
-      {
-        "id": "n6",
-        "kind": "status",
-        "name": "cart total",
-        "text": "£42.00"
       },
       {
         "id": "n5",
@@ -388,6 +329,65 @@
             "url": "/checkout"
           }
         ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "fn": "open_main",
+        "items": [
+          {
+            "name": "Tableware",
+            "url": "/c/tableware"
+          },
+          {
+            "name": "Lighting",
+            "url": "/c/lighting"
+          },
+          {
+            "name": "Textiles",
+            "url": "/c/textiles"
+          },
+          {
+            "name": "Sale",
+            "url": "/sale"
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "status",
+        "text": "Added"
+      },
+      {
+        "id": "n8",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "name": "Delivery",
+            "url": "/help/delivery"
+          },
+          {
+            "name": "Returns",
+            "url": "/help/returns"
+          },
+          {
+            "name": "About us",
+            "url": "/about"
+          },
+          {
+            "name": "Contact",
+            "url": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "status",
+        "name": "cart total",
+        "text": "£42.00"
       }
     ]
   }

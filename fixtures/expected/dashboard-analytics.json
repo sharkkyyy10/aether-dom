@@ -296,30 +296,6 @@
     ],
     "nodes": [
       {
-        "id": "n1",
-        "kind": "navigate",
-        "name": "Sidebar",
-        "fn": "open_sidebar",
-        "items": [
-          {
-            "name": "Overview",
-            "url": "/overview"
-          },
-          {
-            "name": "Traffic",
-            "url": "/traffic"
-          },
-          {
-            "name": "Funnels",
-            "url": "/funnels"
-          },
-          {
-            "name": "Billing",
-            "url": "/billing"
-          }
-        ]
-      },
-      {
         "id": "n5",
         "kind": "table",
         "rows": 6,
@@ -397,6 +373,30 @@
             "title": "Orders",
             "value": "1,322",
             "delta": "+4%"
+          }
+        ]
+      },
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Sidebar",
+        "fn": "open_sidebar",
+        "items": [
+          {
+            "name": "Overview",
+            "url": "/overview"
+          },
+          {
+            "name": "Traffic",
+            "url": "/traffic"
+          },
+          {
+            "name": "Funnels",
+            "url": "/funnels"
+          },
+          {
+            "name": "Billing",
+            "url": "/billing"
           }
         ]
       }

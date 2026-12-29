@@ -277,30 +277,6 @@
     ],
     "nodes": [
       {
-        "id": "n1",
-        "kind": "navigate",
-        "name": "App",
-        "fn": "open_app",
-        "items": [
-          {
-            "name": "Home",
-            "url": "/home"
-          },
-          {
-            "name": "Explore",
-            "url": "/explore"
-          },
-          {
-            "name": "Messages",
-            "url": "/messages"
-          },
-          {
-            "name": "Profile",
-            "url": "/me"
-          }
-        ]
-      },
-      {
         "id": "n3",
         "kind": "list",
         "fn": "like",
@@ -363,6 +339,30 @@
           {
             "more": 4,
             "expand": "n3@8"
+          }
+        ]
+      },
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "App",
+        "fn": "open_app",
+        "items": [
+          {
+            "name": "Home",
+            "url": "/home"
+          },
+          {
+            "name": "Explore",
+            "url": "/explore"
+          },
+          {
+            "name": "Messages",
+            "url": "/messages"
+          },
+          {
+            "name": "Profile",
+            "url": "/me"
           }
         ]
       }

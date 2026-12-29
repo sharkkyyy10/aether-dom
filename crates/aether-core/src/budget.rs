@@ -18,6 +18,8 @@ use crate::serialize::{
 };
 use crate::text::clip;
 use serde_json::{Map, Value, json};
+use std::cmp::Reverse;
+use std::collections::HashMap;
 
 /// Smallest budget for which the limit is guaranteed.
 pub const MIN_BUDGET: usize = 50;
@@ -30,17 +32,38 @@ fn size(v: &Value) -> usize {
     compact(v).len()
 }
 
-/// Functions and nodes in the order they are shown: the most useful kinds first, then page order.
+/// Functions and nodes in the order they are shown.
 fn ordered(g: &IntentGraph) -> (Vec<&Function>, Vec<&Intent>) {
     let mut nodes: Vec<&Intent> = g.intents.iter().collect();
-    nodes.sort_by_key(|i| i.kind);
+    // Of several lists or tables, the largest is most likely what the page is about.
+    let weight = |i: &Intent| match i.kind {
+        Kind::List | Kind::Table => Reverse(i.items.iter().map(size).sum::<usize>()),
+        _ => Reverse(0),
+    };
+    nodes.sort_by_cached_key(|i| (i.kind, weight(i)));
+    let mut owned: HashMap<&str, Vec<&Function>> = HashMap::new();
+    for f in &g.functions {
+        owned.entry(&f.node).or_default().push(f);
+    }
     let functions = nodes
         .iter()
         .filter(|i| is_listed(i))
-        .flat_map(|i| g.functions.iter().filter(|f| f.node == i.id))
+        .flat_map(|i| owned.remove(i.id.as_str()).unwrap_or_default())
         .collect();
     nodes.retain(|i| !is_told_by_functions(i));
-    (functions, nodes)
+    // The best of every kind comes first, then the second of every kind, and so on.
+    let mut seen: HashMap<Kind, usize> = HashMap::new();
+    let mut ranked: Vec<(usize, u8, &Intent)> = nodes
+        .into_iter()
+        .map(|i| {
+            let n = seen.entry(i.kind).or_insert(0);
+            *n += 1;
+            // Within a round, what the page says comes before where it leads.
+            (*n, u8::from(i.kind.is_actionable()), i)
+        })
+        .collect();
+    ranked.sort_by_key(|(round, menu, _)| (*round, *menu));
+    (functions, ranked.into_iter().map(|(_, _, i)| i).collect())
 }
 
 /// How much of each part is shown.
@@ -55,7 +78,13 @@ struct Plan {
 #[must_use]
 pub fn render(g: &IntentGraph, budget: usize, max_level: u8) -> Value {
     let limit = budget.max(MIN_BUDGET) * 4;
-    let (functions, nodes) = ordered(g);
+    let (functions, all) = ordered(g);
+    let total = all.len();
+    // Level 0 names the menus and nothing that is only there to be read.
+    let nodes: Vec<&Intent> = all
+        .into_iter()
+        .filter(|i| max_level > 0 || i.kind == Kind::Navigate)
+        .collect();
     let frame = |head: &Map<String, Value>| {
         let mut m = head.clone();
         m.insert("lod".into(), json!(0));
@@ -63,10 +92,7 @@ pub fn render(g: &IntentGraph, budget: usize, max_level: u8) -> Value {
             "fns".into(),
             json!([more(functions.len(), "fns", functions.len())]),
         );
-        m.insert(
-            "nodes".into(),
-            json!([more(nodes.len(), "nodes", nodes.len())]),
-        );
+        m.insert("nodes".into(), json!([more(total, "nodes", total)]));
         size(&Value::Object(m))
     };
     let mut plan = Plan {
@@ -112,29 +138,31 @@ pub fn render(g: &IntentGraph, budget: usize, max_level: u8) -> Value {
     }
     let reserve = |i: &Intent| size(&more(i.items.len(), &i.id, i.items.len())) + 12;
     let bare = |i: &Intent| size(&Value::Object(node_head(i))) + i.id.len() + 13 + reserve(i);
-    let actionable = nodes.iter().take_while(|i| i.kind.is_actionable()).count();
-    for i in &nodes[..actionable] {
-        if !complete || !take(bare(i)) {
-            complete = false;
-            break;
-        }
-        plan.nodes.push(None);
-    }
-    if max_level >= 1 {
-        if plan.nodes.len() == actionable {
-            for i in &nodes[actionable..] {
-                if !take(bare(i)) {
-                    complete = false;
-                    break;
-                }
-                plan.nodes.push(None);
+    // Without a cap, the names of fifty menus would leave no room for what the page is about.
+    let every: usize = nodes
+        .iter()
+        .map(|i| bare(i) + size(&Value::Object(i.info.clone())))
+        .sum();
+    let mut names = if take(every) {
+        usize::MAX
+    } else {
+        limit * 2 / 5
+    };
+    if names == usize::MAX {
+        plan.nodes = vec![Some(0); nodes.len()];
+    } else {
+        complete = false;
+        for i in &nodes {
+            let cost = bare(i);
+            if cost > names || !take(cost) {
+                break;
             }
+            names -= cost;
+            plan.nodes.push(None);
         }
         for (n, i) in nodes.iter().enumerate().take(plan.nodes.len()) {
             if take(size(&Value::Object(i.info.clone()))) {
                 plan.nodes[n] = Some(0);
-            } else {
-                complete = false;
             }
         }
     }
@@ -179,10 +207,16 @@ pub fn render(g: &IntentGraph, budget: usize, max_level: u8) -> Value {
             level = this;
         }
     }
-    assemble(plan, &functions, &nodes, level)
+    assemble(plan, &functions, &nodes, total, level)
 }
 
-fn assemble(plan: Plan, functions: &[&Function], nodes: &[&Intent], level: u8) -> Value {
+fn assemble(
+    plan: Plan,
+    functions: &[&Function],
+    nodes: &[&Intent],
+    total: usize,
+    level: u8,
+) -> Value {
     let mut out = plan.head;
     out.insert("lod".into(), json!(level));
     let mut list: Vec<Value> = functions
@@ -205,8 +239,10 @@ fn assemble(plan: Plan, functions: &[&Function], nodes: &[&Intent], level: u8) -
         .zip(&plan.nodes)
         .map(|(i, shown)| node(i, shown.is_some(), 0, shown.unwrap_or(0)))
         .collect();
-    if list.len() < nodes.len() {
-        list.push(more(nodes.len() - list.len(), "nodes", list.len()));
+    if list.len() < total {
+        // At level 0 the missing nodes are not the last ones, so the list starts over.
+        let from = if nodes.len() < total { 0 } else { list.len() };
+        list.push(more(total - list.len(), "nodes", from));
     }
     out.insert("nodes".into(), Value::Array(list));
     Value::Object(out)

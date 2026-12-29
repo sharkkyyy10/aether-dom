@@ -282,26 +282,6 @@
     "fns": [],
     "nodes": [
       {
-        "id": "n1",
-        "kind": "navigate",
-        "name": "Menu",
-        "fn": "open_menu",
-        "items": [
-          {
-            "name": "Division One",
-            "url": "/d1"
-          },
-          {
-            "name": "Division Two",
-            "url": "/d2"
-          },
-          {
-            "name": "Cup",
-            "url": "/cup"
-          }
-        ]
-      },
-      {
         "id": "n2",
         "kind": "table",
         "rows": 12,
@@ -426,43 +406,6 @@
         ]
       },
       {
-        "id": "n3",
-        "kind": "table",
-        "rows": 4,
-        "columns": {
-          "Date": "date",
-          "Home": "text",
-          "Away": "text",
-          "Kick-off": "text"
-        },
-        "items": [
-          [
-            "2027-01-09",
-            "Harbour",
-            "Castle",
-            "15:00"
-          ],
-          [
-            "2027-01-09",
-            "Millfield",
-            "Westway",
-            "15:00"
-          ],
-          [
-            "2027-01-10",
-            "Eastgate",
-            "Old Town",
-            "14:00"
-          ],
-          [
-            "2027-01-10",
-            "Quarry Bank",
-            "Lowfield",
-            "16:30"
-          ]
-        ]
-      },
-      {
         "id": "n4",
         "kind": "links",
         "name": "Other links",
@@ -515,6 +458,63 @@
             "more": 1,
             "expand": "n4@11"
           }
+        ]
+      },
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Menu",
+        "fn": "open_menu",
+        "items": [
+          {
+            "name": "Division One",
+            "url": "/d1"
+          },
+          {
+            "name": "Division Two",
+            "url": "/d2"
+          },
+          {
+            "name": "Cup",
+            "url": "/cup"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "table",
+        "rows": 4,
+        "columns": {
+          "Date": "date",
+          "Home": "text",
+          "Away": "text",
+          "Kick-off": "text"
+        },
+        "items": [
+          [
+            "2027-01-09",
+            "Harbour",
+            "Castle",
+            "15:00"
+          ],
+          [
+            "2027-01-09",
+            "Millfield",
+            "Westway",
+            "15:00"
+          ],
+          [
+            "2027-01-10",
+            "Eastgate",
+            "Old Town",
+            "14:00"
+          ],
+          [
+            "2027-01-10",
+            "Quarry Bank",
+            "Lowfield",
+            "16:30"
+          ]
         ]
       }
     ]

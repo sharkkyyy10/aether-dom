@@ -2,6 +2,7 @@
 
 use crate::graph::{Effect, Function, Intent, IntentGraph, Kind, Param};
 use crate::text::{snake, words};
+use indexmap::IndexSet;
 use serde_json::{Map, Value, json};
 
 /// Choices shown per parameter before the rest moves behind an `expand` pointer.
@@ -64,7 +65,7 @@ pub fn function(f: &Function, from: usize, to: usize) -> Value {
     if f.effect != Effect::Read {
         m.insert("effect".into(), to_value(&f.effect));
     }
-    let shown: Vec<&String> = f.params.keys().skip(from).take(to - from).collect();
+    let shown: IndexSet<&String> = f.params.keys().skip(from).take(to - from).collect();
     let params: Map<String, Value> = shown
         .iter()
         .map(|k| ((*k).clone(), param(&f.name, k, &f.params[*k])))
@@ -76,7 +77,7 @@ pub fn function(f: &Function, from: usize, to: usize) -> Value {
     let steps: Vec<Value> = f
         .steps
         .iter()
-        .filter(|s| s.param.as_ref().map_or(last, |p| shown.contains(&p)))
+        .filter(|s| s.param.as_ref().map_or(last, |p| shown.contains(p)))
         .map(to_value)
         .collect();
     m.insert("do".into(), Value::Array(steps));
@@ -105,14 +106,14 @@ pub fn signature(f: &Function) -> String {
     format!("{}({})", f.name, params.join(", "))
 }
 
-/// A one-line stand-in for a function.
+/// A one-line stand-in for a function. The name before the bracket is the id to expand.
 #[must_use]
 pub fn function_stub(f: &Function) -> Value {
     let mut sig = signature(f);
     if sig.len() > 120 {
         sig = format!("{}(… {} parameters)", f.name, f.params.len());
     }
-    json!({ "sig": sig, "expand": f.name })
+    json!({ "sig": sig })
 }
 
 /// True when the functions of a region say everything there is to say about it, as for a form. Such a

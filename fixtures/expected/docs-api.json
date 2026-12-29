@@ -221,22 +221,6 @@
     ],
     "nodes": [
       {
-        "id": "n2",
-        "kind": "navigate",
-        "name": "Docs",
-        "fn": "open_docs",
-        "items": [
-          {
-            "name": "Jobs",
-            "url": "/docs/api/jobs"
-          },
-          {
-            "more": 2,
-            "expand": "n2@1"
-          }
-        ]
-      },
-      {
         "id": "n3",
         "kind": "content",
         "title": "Jobs API",
@@ -302,6 +286,29 @@
         ]
       },
       {
+        "id": "n6",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Ferrous Queue",
+            "url": "/"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Docs",
+        "fn": "open_docs",
+        "items": [
+          {
+            "more": 3,
+            "expand": "n2"
+          }
+        ]
+      },
+      {
         "id": "n5",
         "kind": "table",
         "rows": 3,
@@ -322,17 +329,6 @@
             "409",
             "A job with this key exists"
           ]
-        ]
-      },
-      {
-        "id": "n6",
-        "kind": "links",
-        "name": "Other links",
-        "items": [
-          {
-            "more": 1,
-            "expand": "n6"
-          }
         ]
       }
     ]

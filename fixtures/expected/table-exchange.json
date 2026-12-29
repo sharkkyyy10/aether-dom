@@ -358,30 +358,6 @@
     ],
     "nodes": [
       {
-        "id": "n1",
-        "kind": "navigate",
-        "name": "Primary",
-        "fn": "open_primary",
-        "items": [
-          {
-            "more": 3,
-            "expand": "n1"
-          }
-        ]
-      },
-      {
-        "id": "n5",
-        "kind": "navigate",
-        "name": "Footer",
-        "fn": "open_footer",
-        "items": [
-          {
-            "more": 3,
-            "expand": "n5"
-          }
-        ]
-      },
-      {
         "id": "n2",
         "kind": "content",
         "title": "Exchange rates",
@@ -429,6 +405,30 @@
           {
             "more": 1,
             "expand": "n6"
+          }
+        ]
+      },
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Primary",
+        "fn": "open_primary",
+        "items": [
+          {
+            "more": 3,
+            "expand": "n1"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "more": 3,
+            "expand": "n5"
           }
         ]
       }

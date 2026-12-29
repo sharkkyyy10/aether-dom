@@ -4,7 +4,7 @@
 //! inserted before it, is matched by kind and name instead. Items are matched by title, name or first
 //! cell. A change of order alone is not reported.
 
-use crate::graph::{Intent, IntentGraph};
+use crate::graph::{Intent, IntentGraph, Kind};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -188,19 +188,28 @@ fn items(i: &Intent) -> BTreeMap<String, Fields> {
 
 /// Maps positions in `next` to positions in `prev`.
 fn pair(prev: &[Intent], next: &[Intent]) -> HashMap<usize, usize> {
+    // Two nodes match when they give the same key. `None` matches nothing.
+    type Key = fn(&Intent) -> Option<(Kind, String)>;
+    let rules: [Key; 3] = [
+        |i| Some((i.kind, i.at.clone())),
+        |i| (!i.name.is_empty()).then(|| (i.kind, i.name.clone())),
+        |i| (!i.functions.is_empty()).then(|| (i.kind, i.functions.join(" "))),
+    ];
     let mut pairs = HashMap::new();
     let mut used = HashSet::new();
-    let rules: [fn(&Intent, &Intent) -> bool; 3] = [
-        |a, b| a.kind == b.kind && a.at == b.at,
-        |a, b| a.kind == b.kind && a.name == b.name && !a.name.is_empty(),
-        |a, b| a.kind == b.kind && !a.functions.is_empty() && a.functions == b.functions,
-    ];
-    for same in rules {
+    for key in rules {
+        // Positions still free, last one first, so that `pop` gives the earliest.
+        let mut free: HashMap<(Kind, String), Vec<usize>> = HashMap::new();
+        for p in (0..prev.len()).rev().filter(|p| !used.contains(p)) {
+            if let Some(k) = key(&prev[p]) {
+                free.entry(k).or_default().push(p);
+            }
+        }
         for (n, new) in next.iter().enumerate() {
             if pairs.contains_key(&n) {
                 continue;
             }
-            if let Some(p) = (0..prev.len()).find(|p| !used.contains(p) && same(&prev[*p], new)) {
+            if let Some(p) = key(new).and_then(|k| free.get_mut(&k)?.pop()) {
                 pairs.insert(n, p);
                 used.insert(p);
             }

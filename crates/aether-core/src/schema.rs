@@ -5,6 +5,7 @@ use crate::graph::{Effect, Function, Kind, Op, Param, ParamType, Step};
 use crate::selector::is_stable;
 use crate::text::{fold, has_any, has_phrase, snake, squeeze, words};
 use indexmap::IndexMap;
+use std::collections::{HashMap, HashSet};
 
 /// The controls and buttons that belong together, usually a form.
 #[derive(Debug, Clone)]
@@ -181,6 +182,10 @@ pub fn effect(doc: &Doc, kind: Kind, group: &Group) -> Effect {
         _ => {}
     }
     let node = &doc.nodes[group.at];
+    // A link styled as a button only goes somewhere.
+    if node.is("a") {
+        return Effect::Read;
+    }
     let method = fold(node.attr("method").trim());
     // The verb closest to the start of the label decides: "Delete post" deletes, "Post reply" posts.
     let (set, create, look) = (
@@ -225,7 +230,14 @@ pub fn effect(doc: &Doc, kind: Kind, group: &Group) -> Effect {
 pub fn compile(doc: &Doc, kind: Kind, group: &Group) -> (IndexMap<String, Param>, Vec<Step>) {
     let mut params: IndexMap<String, Param> = IndexMap::new();
     let mut steps = Vec::new();
-    let mut done: Vec<&str> = Vec::new();
+    let mut done: HashSet<&str> = HashSet::new();
+    let mut mates: HashMap<(&str, &str), Vec<usize>> = HashMap::new();
+    for &c in &group.controls {
+        let (name, ty) = (doc.nodes[c].attr("name"), doc.nodes[c].attr("type"));
+        if !name.is_empty() && matches!(ty, "radio" | "checkbox") {
+            mates.entry((name, ty)).or_default().push(c);
+        }
+    }
     let query = (kind == Kind::Search)
         .then(|| query_control(doc, group))
         .flatten();
@@ -233,23 +245,14 @@ pub fn compile(doc: &Doc, kind: Kind, group: &Group) -> (IndexMap<String, Param>
         let n = &doc.nodes[c];
         let ty = n.attr("type");
         let name = n.attr("name");
-        let mates: Vec<usize> = group
-            .controls
-            .iter()
-            .copied()
-            .filter(|&m| {
-                !name.is_empty()
-                    && doc.nodes[m].attr("name") == name
-                    && doc.nodes[m].attr("type") == ty
-            })
-            .collect();
+        let mates: &[usize] = mates.get(&(name, ty)).map_or(&[], Vec::as_slice);
         let grouped = ty == "radio" || (ty == "checkbox" && mates.len() > 1);
-        if grouped && done.contains(&name) {
+        if grouped && done.contains(name) {
             continue;
         }
         let mut param = if grouped {
-            done.push(name);
-            choice(doc, &mates, ty == "checkbox")
+            done.insert(name);
+            choice(doc, mates, ty == "checkbox")
         } else {
             single(doc, n)
         };
@@ -367,14 +370,23 @@ pub fn unique(name: &str, taken: impl Fn(&str) -> bool) -> String {
     if !taken(name) {
         return name.to_owned();
     }
-    let mut n = 2;
-    loop {
-        let candidate = format!("{name}_{n}");
-        if !taken(&candidate) {
-            return candidate;
-        }
-        n += 1;
+    // Doubles the number until a free one turns up, then closes in on the first free one. A page can
+    // repeat a name a hundred thousand times.
+    let is_taken = |n: usize| taken(&format!("{name}_{n}"));
+    let (mut used, mut free) = (1, 2);
+    while is_taken(free) {
+        used = free;
+        free *= 2;
     }
+    while free - used > 1 {
+        let middle = used + (free - used) / 2;
+        if is_taken(middle) {
+            used = middle;
+        } else {
+            free = middle;
+        }
+    }
+    format!("{name}_{free}")
 }
 
 fn single(doc: &Doc, n: &Node) -> Param {
@@ -411,6 +423,7 @@ fn select(doc: &Doc, n: &Node, mut p: Param) -> Param {
     p.ty = ParamType::Enum;
     p.multiple = n.has("multiple");
     let mut labels = Vec::new();
+    let mut seen = HashSet::new();
     for o in doc
         .under(n.id)
         .filter(|o| o.is("option") && !o.has("disabled"))
@@ -422,7 +435,7 @@ fn select(doc: &Doc, n: &Node, mut p: Param) -> Param {
             shown.clone()
         };
         // An empty value is the "choose one" line.
-        if value.is_empty() || p.options.contains(&value) {
+        if value.is_empty() || !seen.insert(value.clone()) {
             continue;
         }
         if o.has("selected") {
@@ -453,6 +466,7 @@ fn choice(doc: &Doc, mates: &[usize], multiple: bool) -> Param {
     let mut p = Param::new(ParamType::Enum);
     p.multiple = multiple;
     let mut labels = Vec::new();
+    let mut seen = HashSet::new();
     for &m in mates {
         let n = &doc.nodes[m];
         p.required |= n.has("required");
@@ -461,7 +475,7 @@ fn choice(doc: &Doc, mates: &[usize], multiple: bool) -> Param {
         } else {
             "on".to_owned()
         };
-        if p.options.contains(&value) {
+        if !seen.insert(value.clone()) {
             continue;
         }
         if n.has("checked") {

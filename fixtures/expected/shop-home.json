@@ -307,30 +307,6 @@
     ],
     "nodes": [
       {
-        "id": "n2",
-        "kind": "navigate",
-        "name": "Main",
-        "fn": "open_main",
-        "items": [
-          {
-            "more": 4,
-            "expand": "n2"
-          }
-        ]
-      },
-      {
-        "id": "n7",
-        "kind": "navigate",
-        "name": "Footer",
-        "fn": "open_footer",
-        "items": [
-          {
-            "more": 4,
-            "expand": "n7"
-          }
-        ]
-      },
-      {
         "id": "n3",
         "kind": "status",
         "name": "cart count",
@@ -402,6 +378,30 @@
           {
             "more": 2,
             "expand": "n8@1"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "fn": "open_main",
+        "items": [
+          {
+            "more": 4,
+            "expand": "n2"
+          }
+        ]
+      },
+      {
+        "id": "n7",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "more": 4,
+            "expand": "n7"
           }
         ]
       }

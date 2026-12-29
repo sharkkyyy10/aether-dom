@@ -42,6 +42,28 @@ pub fn squeeze(s: &str) -> String {
     out
 }
 
+/// `clip(&squeeze(s), max)` without reading more of `s` than needed. Pages nest, and the text of an outer
+/// element is asked for as often as that of an inner one.
+#[must_use]
+pub fn squeeze_clip(s: &str, max: usize) -> String {
+    let mut out = String::new();
+    let mut left = max + 1;
+    for word in s.split_whitespace() {
+        if !out.is_empty() {
+            out.push(' ');
+            left -= 1;
+        }
+        for c in word.chars().take(left) {
+            out.push(c);
+            left -= 1;
+        }
+        if left == 0 {
+            break;
+        }
+    }
+    clip(&out, max)
+}
+
 /// Cuts a string to at most `max` characters, marking the cut with an ellipsis.
 #[must_use]
 pub fn clip(s: &str, max: usize) -> String {

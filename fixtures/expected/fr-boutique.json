@@ -203,46 +203,6 @@
     ],
     "nodes": [
       {
-        "id": "n1",
-        "kind": "navigate",
-        "name": "Navigation principale",
-        "fn": "open_navigation_principale",
-        "items": [
-          {
-            "name": "Savons",
-            "url": "/savons"
-          },
-          {
-            "name": "Huiles",
-            "url": "/huiles"
-          },
-          {
-            "name": "Coffrets",
-            "url": "/coffrets"
-          }
-        ]
-      },
-      {
-        "id": "n5",
-        "kind": "navigate",
-        "name": "Footer",
-        "fn": "open_footer",
-        "items": [
-          {
-            "name": "Livraison",
-            "url": "/livraison"
-          },
-          {
-            "name": "Mentions légales",
-            "url": "/mentions-legales"
-          },
-          {
-            "name": "Contact",
-            "url": "/contact"
-          }
-        ]
-      },
-      {
         "id": "n2",
         "kind": "content",
         "title": "Savon à l’olive",
@@ -280,6 +240,46 @@
           {
             "name": "Panier (0)",
             "url": "/panier"
+          }
+        ]
+      },
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Navigation principale",
+        "fn": "open_navigation_principale",
+        "items": [
+          {
+            "name": "Savons",
+            "url": "/savons"
+          },
+          {
+            "name": "Huiles",
+            "url": "/huiles"
+          },
+          {
+            "name": "Coffrets",
+            "url": "/coffrets"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "name": "Livraison",
+            "url": "/livraison"
+          },
+          {
+            "name": "Mentions légales",
+            "url": "/mentions-legales"
+          },
+          {
+            "name": "Contact",
+            "url": "/contact"
           }
         ]
       }

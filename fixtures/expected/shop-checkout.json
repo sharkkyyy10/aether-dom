@@ -327,6 +327,27 @@
     ],
     "nodes": [
       {
+        "id": "n3",
+        "kind": "status",
+        "name": "cart count",
+        "text": "2"
+      },
+      {
+        "id": "n6",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Northkiln",
+            "url": "/"
+          },
+          {
+            "name": "Cart 2",
+            "url": "/cart"
+          }
+        ]
+      },
+      {
         "id": "n2",
         "kind": "navigate",
         "name": "Main",
@@ -371,27 +392,6 @@
           {
             "name": "Contact",
             "url": "/contact"
-          }
-        ]
-      },
-      {
-        "id": "n3",
-        "kind": "status",
-        "name": "cart count",
-        "text": "2"
-      },
-      {
-        "id": "n6",
-        "kind": "links",
-        "name": "Other links",
-        "items": [
-          {
-            "name": "Northkiln",
-            "url": "/"
-          },
-          {
-            "name": "Cart 2",
-            "url": "/cart"
           }
         ]
       }
