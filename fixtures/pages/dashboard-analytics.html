@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Overview · Gauge</title></head>
+<body class="min-h-screen bg-slate-50">
+<div class="flex">
+<nav class="w-56 p-4" aria-label="Sidebar"><a class="px-2 py-1" href="/overview">Overview</a><a class="px-2 py-1" href="/traffic">Traffic</a><a class="px-2 py-1" href="/funnels">Funnels</a><a class="px-2 py-1" href="/billing">Billing</a></nav>
+<main class="flex-1 p-8">
+  <div class="flex justify-between"><h1 class="text-2xl">Overview</h1><button type="button" class="px-3" data-testid="export-csv">Export CSV</button></div>
+  <form class="flex gap-2" data-testid="report-filters">
+    <select name="range" aria-label="Date range"><option value="7d">Last 7 days</option><option value="28d" selected>Last 28 days</option><option value="90d">Last 90 days</option></select>
+    <select name="device" aria-label="Device"><option value="all">All devices</option><option value="mobile">Mobile</option><option value="desktop">Desktop</option></select>
+    <label class="flex"><input type="checkbox" name="compare"> Compare with previous period</label>
+  </form>
+  <ul class="grid grid-cols-4" data-testid="stats">
+    <li class="rounded p-4"><h3>Visitors</h3><strong class="value">48,210</strong><span class="delta">+12%</span></li>
+    <li class="rounded p-4"><h3>Sessions</h3><strong class="value">61,904</strong><span class="delta">+9%</span></li>
+    <li class="rounded p-4"><h3>Bounce rate</h3><strong class="value">41%</strong><span class="delta">-3%</span></li>
+    <li class="rounded p-4"><h3>Orders</h3><strong class="value">1,322</strong><span class="delta">+4%</span></li>
+  </ul>
+  <canvas aria-label="Visitors per day" width="600" height="200"></canvas>
+  <table data-testid="top-pages">
+    <thead><tr><th>Page</th><th>Views</th><th>Average time</th><th>Revenue</th></tr></thead>
+    <tbody>
+      <tr><td>/</td><td>18,204</td><td>0:42</td><td>$0.00</td></tr>
+      <tr><td>/pricing</td><td>9,118</td><td>1:31</td><td>$4,210.00</td></tr>
+      <tr><td>/blog/queues</td><td>7,406</td><td>3:12</td><td>$310.00</td></tr>
+      <tr><td>/signup</td><td>5,022</td><td>1:05</td><td>$12,940.00</td></tr>
+      <tr><td>/docs</td><td>4,870</td><td>2:48</td><td>$95.00</td></tr>
+      <tr><td>/about</td><td>1,204</td><td>0:38</td><td>$0.00</td></tr>
+    </tbody>
+  </table>
+</main>
+</div>
+</body>
+</html>

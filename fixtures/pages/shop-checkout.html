@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Checkout | Northkiln</title>
+<link rel="stylesheet" href="/assets/shop.css">
+<style>.card{display:grid;gap:8px}.badge{border-radius:99px;padding:0 6px}.price{font-weight:700}</style>
+<script>window.dataLayer=window.dataLayer||[];dataLayer.push({"page":"checkout","ts":Date.now()});if(1<2&&"</div>"){console.log("ready")}</script>
+</head>
+<body class="page page--checkout">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="logo" href="/"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0h10v10z"/></svg>Northkiln</a>
+  <form id="site-search" role="search" action="/search" method="get">
+    <label for="q">Search products</label>
+    <input type="search" id="q" name="q" placeholder="Mugs, lamps, linen">
+    <button type="submit">Search</button>
+  </form>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/c/tableware">Tableware</a></li>
+      <li><a href="/c/lighting">Lighting</a></li>
+      <li><a href="/c/textiles">Textiles</a></li>
+      <li><a href="/sale">Sale</a></li>
+    </ul>
+  </nav>
+  <a class="cart-link" href="/cart">Cart <span id="cart-count" class="badge" aria-live="polite">2</span></a>
+</header>
+<div class="ad-slot" id="ad-top"><a href="https://ads.example/x">Win a voucher</a></div>
+<main id="main">
+  <h1>Checkout</h1>
+  <form id="checkout" action="/checkout/pay" method="post">
+    <h2>Payment</h2>
+    <label for="full-name">Full name</label>
+    <input id="full-name" name="full_name" autocomplete="name" required>
+    <label for="address">Address</label>
+    <textarea id="address" name="address" autocomplete="street-address" required></textarea>
+    <fieldset>
+      <legend>Delivery</legend>
+      <label><input type="radio" name="delivery" value="standard" checked> Standard</label>
+      <label><input type="radio" name="delivery" value="express"> Express</label>
+    </fieldset>
+    <label for="card">Card number</label>
+    <input id="card" name="card_number" inputmode="numeric" autocomplete="cc-number" required>
+    <label for="cvc">Security code</label>
+    <input id="cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" required>
+    <button type="submit">Pay £42.00</button>
+  </form>
+</main>
+<footer class="site-footer">
+  <ul>
+    <li><a href="/help/delivery">Delivery</a></li>
+    <li><a href="/help/returns">Returns</a></li>
+    <li><a href="/about">About us</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+  <p>Northkiln Ltd, 4 Dock Road</p>
+</footer>
+<!-- build 2026-12-01 <form action="/old"> -->
+<script src="/assets/shop.js" defer></script>
+</body>
+</html>

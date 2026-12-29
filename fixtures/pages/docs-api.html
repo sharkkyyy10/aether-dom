@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Jobs API - Ferrous Queue docs</title></head>
+<body class="docs">
+<header class="topbar">
+  <a href="/">Ferrous Queue</a>
+  <div role="search"><input type="search" placeholder="Search the docs" aria-label="Search the docs"><button type="button" aria-label="Run search">Go</button></div>
+</header>
+<div class="layout">
+  <aside><nav aria-label="Docs"><h2>Reference</h2><ul>
+    <li><a href="/docs/api/jobs" aria-current="page">Jobs</a></li>
+    <li><a href="/docs/api/queues">Queues</a></li>
+    <li><a href="/docs/api/workers">Workers</a></li>
+  </ul></nav></aside>
+  <main>
+    <article>
+      <h1>Jobs API</h1>
+      <p>A job is a name, a payload and a time to run. Every request needs a bearer token, and every response is JSON. Timestamps are in UTC and use ISO 8601.</p>
+      <h2 id="create">Create a job</h2>
+      <p>Send a POST request to <code>/v1/jobs</code>. The server answers with the job and a location header.</p>
+      <table id="job-fields">
+        <caption>Job fields</caption>
+        <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>name</td><td>string</td><td>yes</td><td>The handler that runs the job</td></tr>
+          <tr><td>payload</td><td>object</td><td>no</td><td>Anything up to 64 kB</td></tr>
+          <tr><td>run_at</td><td>timestamp</td><td>no</td><td>Earliest start time</td></tr>
+          <tr><td>retries</td><td>integer</td><td>no</td><td>Attempts before the job is parked</td></tr>
+        </tbody>
+      </table>
+      <h2 id="errors">Errors</h2>
+      <table id="errors-table">
+        <tr><th>Status</th><th>Meaning</th></tr>
+        <tr><td>400</td><td>The body is not valid JSON</td></tr>
+        <tr><td>401</td><td>The token is missing or expired</td></tr>
+        <tr><td>409</td><td>A job with this key exists</td></tr>
+      </table>
+    </article>
+  </main>
+</div>
+</body>
+</html>

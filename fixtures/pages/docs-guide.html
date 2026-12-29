@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Installation - Ferrous Queue docs</title><link rel="next" href="/docs/first-job"></head>
+<body class="docs">
+<header class="topbar">
+  <a href="/">Ferrous Queue</a>
+  <div role="search"><input type="search" placeholder="Search the docs" aria-label="Search the docs"><button type="button" aria-label="Run search">Go</button></div>
+</header>
+<div class="layout">
+  <aside><nav aria-label="Docs"><h2>Guides</h2><ul>
+    <li><a href="/docs/install" aria-current="page">Installation</a></li>
+    <li><a href="/docs/first-job">Your first job</a></li>
+    <li><a href="/docs/retries">Retries</a></li>
+    <li><a href="/docs/schedules">Schedules</a></li>
+    <li><a href="/docs/deploy">Deploying</a></li>
+  </ul></nav></aside>
+  <main>
+    <article>
+      <h1>Installation</h1>
+      <p>Ferrous Queue is a single binary that keeps its state in one file. You can run it on a laptop, on a small server or next to your application in a container.</p>
+      <h2 id="requirements">Requirements</h2>
+      <p>You need 64 MB of memory and a disk that honours fsync. Network file systems usually do not, so keep the data file on a local volume.</p>
+      <h2 id="linux">Install on Linux</h2>
+      <pre><code>curl -LO https://fq.example/fq &amp;&amp; chmod +x fq
+./fq serve --data ./queue.db</code></pre>
+      <p>The server listens on port 7711. Check it with <code>fq ping</code>, which prints the version and the number of waiting jobs.</p>
+      <h2 id="upgrade">Upgrade</h2>
+      <ul><li>Stop the server.</li><li>Replace the binary.</li><li>Start it again. The data file is migrated in place.</li></ul>
+    </article>
+    <div class="pn"><a rel="prev" href="/docs">Overview</a><a rel="next" href="/docs/first-job">Your first job</a></div>
+  </main>
+</div>
+</body>
+</html>

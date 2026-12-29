@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Northkiln: things for the table</title>
+<link rel="stylesheet" href="/assets/shop.css">
+<style>.card{display:grid;gap:8px}.badge{border-radius:99px;padding:0 6px}.price{font-weight:700}</style>
+<script>window.dataLayer=window.dataLayer||[];dataLayer.push({"page":"home","ts":Date.now()});if(1<2&&"</div>"){console.log("ready")}</script>
+</head>
+<body class="page page--home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="logo" href="/"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0h10v10z"/></svg>Northkiln</a>
+  <form id="site-search" role="search" action="/search" method="get">
+    <label for="q">Search products</label>
+    <input type="search" id="q" name="q" placeholder="Mugs, lamps, linen">
+    <button type="submit">Search</button>
+  </form>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/c/tableware">Tableware</a></li>
+      <li><a href="/c/lighting">Lighting</a></li>
+      <li><a href="/c/textiles">Textiles</a></li>
+      <li><a href="/sale">Sale</a></li>
+    </ul>
+  </nav>
+  <a class="cart-link" href="/cart">Cart <span id="cart-count" class="badge" aria-live="polite">0</span></a>
+</header>
+<div class="ad-slot" id="ad-top"><a href="https://ads.example/x">Win a voucher</a></div>
+<main id="main">
+  <section class="hero">
+    <h1>Made slowly, used daily</h1>
+    <p>Northkiln works with eleven small studios in the north of England. Every piece is thrown, blown or woven by hand, checked by one person and sent out in paper packaging that you can compost.</p>
+    <a class="button" href="/c/tableware">Shop tableware</a>
+  </section>
+  <h2>New this week</h2>
+  <div class="grid">
+    <article class="card"><img src="/i/ash.jpg" alt="Ash bowl on a table"><h3><a href="/p/ash-bowl">Ash bowl</a></h3><p class="price">£24.00</p></article>
+    <article class="card"><img src="/i/fen.jpg" alt="Fen jug in blue"><h3><a href="/p/fen-jug">Fen jug</a></h3><p class="price">£38.50</p></article>
+    <article class="card card--sale"><img src="/i/moor.jpg" alt="Moor plate, set of four"><h3><a href="/p/moor-plates">Moor plates</a></h3><p class="price">£52.00</p></article>
+    <article class="card"><img src="/i/tarn.jpg" alt="Tarn glass"><h3><a href="/p/tarn-glass">Tarn glass</a></h3><p class="price">£16.00</p></article>
+  </div>
+  <form class="newsletter" action="/newsletter" method="post">
+    <h2>Letters from the kiln</h2>
+    <input type="hidden" name="csrf" value="9f8e7d6c5b4a">
+    <label>Email <input type="email" name="email" required></label>
+    <button>Subscribe</button>
+  </form>
+</main>
+<footer class="site-footer">
+  <ul>
+    <li><a href="/help/delivery">Delivery</a></li>
+    <li><a href="/help/returns">Returns</a></li>
+    <li><a href="/about">About us</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+  <p>Northkiln Ltd, 4 Dock Road</p>
+</footer>
+<!-- build 2026-12-01 <form action="/old"> -->
+<script src="/assets/shop.js" defer></script>
+</body>
+</html>

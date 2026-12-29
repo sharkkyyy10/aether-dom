@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Home / Nearby</title></head>
+<body>
+<nav aria-label="App"><a href="/home">Home</a><a href="/explore">Explore</a><a href="/messages">Messages</a><a href="/me">Profile</a></nav>
+<main>
+  <h1>Nearby</h1>
+  <form id="compose" method="post" action="/posts"><textarea name="text" placeholder="What is going on?" required maxlength="300"></textarea><button>Post</button></form>
+  <div id="feed" role="feed">
+    <div class="post" data-testid="post-1"><a class="who" href="/u/marta">Marta</a><p class="body">Finally got the sourdough to rise in a cold kitchen. Twelve hours, no shortcuts.</p><span class="likes">14</span><button type="button" class="like" aria-label="Like">♥</button></div>
+    <div class="post" data-testid="post-2"><a class="who" href="/u/jon">Jon</a><p class="body">The night train is back from March. Booking opens on Tuesday.</p><span class="likes">203</span><button type="button" class="like" aria-label="Like">♥</button></div>
+    <div class="post" data-testid="post-3"><a class="who" href="/u/priya">Priya</a><p class="body">Reading group is moving to Thursdays, same room.</p><span class="likes">5</span><button type="button" class="like" aria-label="Like">♥</button></div>
+    <div class="post" data-testid="post-4"><a class="who" href="/u/olek">Olek</a><p class="body">Swapped the bike chain myself for the first time.</p><span class="likes">41</span><button type="button" class="like" aria-label="Like">♥</button></div>
+    <div class="post" data-testid="post-5"><a class="who" href="/u/hana">Hana</a><p class="body">Does anyone have a ladder I could borrow this weekend?</p><span class="likes">3</span><button type="button" class="like" aria-label="Like">♥</button></div>
+    <div class="post" data-testid="post-6"><a class="who" href="/u/ben">Ben</a><p class="body">Rain again. The allotment is thrilled, I am not.</p><span class="likes">27</span><button type="button" class="like" aria-label="Like">♥</button></div>
+    <div class="post" data-testid="post-7"><a class="who" href="/u/zoe">Zoe</a><p class="body">New mural on Canal Street, by the bakery.</p><span class="likes">88</span><button type="button" class="like" aria-label="Like">♥</button></div>
+    <div class="post" data-testid="post-8"><a class="who" href="/u/ravi">Ravi</a><p class="body">Lost cat found. He was in the airing cupboard.</p><span class="likes">512</span><button type="button" class="like" aria-label="Like">♥</button></div>
+    <div class="post" data-testid="post-9"><a class="who" href="/u/ines">Ines</a><p class="body">The library extended its opening hours until nine.</p><span class="likes">64</span><button type="button" class="like" aria-label="Like">♥</button></div>
+    <div class="post" data-testid="post-10"><a class="who" href="/u/kit">Kit</a><p class="body">Tried to fix the tap. Called a plumber.</p><span class="likes">119</span><button type="button" class="like" aria-label="Like">♥</button></div>
+    <div class="post" data-testid="post-11"><a class="who" href="/u/noor">Noor</a><p class="body">First frost this morning, cover your plants.</p><span class="likes">22</span><button type="button" class="like" aria-label="Like">♥</button></div>
+    <div class="post" data-testid="post-12"><a class="who" href="/u/liam">Liam</a><p class="body">Choir needs two more tenors by January.</p><span class="likes">8</span><button type="button" class="like" aria-label="Like">♥</button></div>
+  </div>
+  <button type="button" id="more">Load more</button>
+</main>
+</body>
+</html>

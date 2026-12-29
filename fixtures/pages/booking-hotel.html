@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Rooms in Lisbon | Stayfar</title></head>
+<body>
+<header><a href="/">Stayfar</a><nav aria-label="Account"><a href="/trips">Trips</a><a href="/saved">Saved</a><a href="/help">Help</a></nav></header>
+<main>
+  <h1>Rooms in Lisbon</h1>
+  <form id="availability" action="/availability" method="get">
+    <label for="where">Where</label><input id="where" name="destination" value="Lisbon" required>
+    <label for="in">Check in</label><input id="in" type="date" name="check_in" required>
+    <label for="out">Check out</label><input id="out" type="date" name="check_out" required>
+    <label for="guests">Guests</label><input id="guests" type="number" name="guests" min="1" max="8" value="2">
+    <button>Check availability</button>
+  </form>
+  <div class="facets">
+    <label>Highest price <input type="range" name="max" min="40" max="400"></label>
+    <label><input type="checkbox" name="breakfast"> Breakfast included</label>
+    <label><input type="checkbox" name="pets"> Pets welcome</label>
+    <button type="button">Show rooms</button>
+  </div>
+  <section class="rooms">
+    <div class="room"><h3>Attic room</h3><p>Two windows over the tram line</p><span class="cost">€84</span><a href="/book/attic">Reserve</a></div>
+    <div class="room"><h3>Garden room</h3><p>Ground floor, opens on the lemon tree</p><span class="cost">€97</span><a href="/book/garden">Reserve</a></div>
+    <div class="room"><h3>Tiled room</h3><p>Original azulejos and a very deep bath</p><span class="cost">€121</span><a href="/book/tiled">Reserve</a></div>
+  </section>
+  <div id="live" role="status">3 rooms free</div>
+</main>
+</body>
+</html>

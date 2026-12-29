@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Résultats pour « phare » | Bibliothèque de Brest</title></head>
+<body>
+<header><a href="/">Bibliothèque de Brest</a>
+<form action="/catalogue" method="get"><label for="recherche">Rechercher un livre</label><input id="recherche" name="recherche" value="phare"><button>Rechercher</button></form></header>
+<main>
+  <h1>Résultats pour « phare »</h1>
+  <form class="filtres" action="/catalogue" method="get">
+    <label>Langue <select name="langue"><option value="">Toutes</option><option value="fr">Français</option><option value="br">Breton</option></select></label>
+    <label><input type="checkbox" name="disponible" value="1"> Disponible maintenant</label>
+    <button>Filtrer</button>
+  </form>
+  <ol class="livres">
+    <li><h2><a href="/livre/gardiens">Les Gardiens du phare</a></h2><p class="auteur">Yann Le Goff</p><span class="annee">2011</span></li>
+    <li><h2><a href="/livre/lumiere">La Lumière d’Ouessant</a></h2><p class="auteur">Maëlle Kerbrat</p><span class="annee">2019</span></li>
+    <li><h2><a href="/livre/tempete">Tempête sur la pointe</a></h2><p class="auteur">Hervé Tanguy</p><span class="annee">1998</span></li>
+    <li><h2><a href="/livre/feux">Feux et balises</a></h2><p class="auteur">Anne Riou</p><span class="annee">2004</span></li>
+  </ol>
+  <ul class="pagination"><li><a href="?page=1">Précédent</a></li><li><a href="?page=3">Suivant</a></li></ul>
+</main>
+</body>
+</html>

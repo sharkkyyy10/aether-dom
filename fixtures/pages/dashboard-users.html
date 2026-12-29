@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Members | Acme admin</title></head>
+<body>
+<header><nav aria-label="Admin"><a href="/admin">Home</a><a href="/admin/members">Members</a><a href="/admin/roles">Roles</a><a href="/admin/audit">Audit log</a></nav><button type="button" id="logout">Log out</button></header>
+<main>
+  <h1>Members</h1>
+  <form role="search" id="member-search"><input name="member_query" placeholder="Search members"><button>Search</button></form>
+  <form id="invite" method="post" action="/admin/invites">
+    <h2>Invite someone</h2>
+    <label for="invite-email">Email</label><input id="invite-email" name="email" type="email" required>
+    <label for="invite-role">Role</label><select id="invite-role" name="role"><option>Viewer</option><option>Editor</option><option>Admin</option></select>
+    <button type="submit">Send invite</button>
+  </form>
+  <table id="members">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last seen</th></tr></thead>
+    <tbody>
+      <tr><td>Ines Moreau</td><td>ines@acme.example</td><td>Owner</td><td><time datetime="2026-11-30">2026-11-30</time></td></tr>
+      <tr><td>Tom Okafor</td><td>tom@acme.example</td><td>Admin</td><td><time datetime="2026-12-02">2026-12-02</time></td></tr>
+      <tr><td>Lea Brandt</td><td>lea@acme.example</td><td>Editor</td><td><time datetime="2026-10-18">2026-10-18</time></td></tr>
+      <tr><td>Sam Whit</td><td>sam@acme.example</td><td>Viewer</td><td><time datetime="2026-08-09">2026-08-09</time></td></tr>
+      <tr><td>Rui Costa</td><td>rui@acme.example</td><td>Editor</td><td><time datetime="2026-12-04">2026-12-04</time></td></tr>
+      <tr><td>Ada Lind</td><td>ada@acme.example</td><td>Viewer</td><td><time datetime="2026-06-21">2026-06-21</time></td></tr>
+      <tr><td>Kofi Mensah</td><td>kofi@acme.example</td><td>Editor</td><td><time datetime="2026-11-11">2026-11-11</time></td></tr>
+      <tr><td>Mia Rossi</td><td>mia@acme.example</td><td>Viewer</td><td><time datetime="2026-09-27">2026-09-27</time></td></tr>
+    </tbody>
+  </table>
+  <button type="button" id="delete-inactive">Delete inactive members</button>
+  <div class="pages"><span>Page 1 of 9</span><button type="button" disabled>Previous</button><button type="button" id="pg-next">Next</button></div>
+</main>
+</body>
+</html>

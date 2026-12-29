@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Create your Paperstack account</title></head>
+<body>
+<header><a href="/">Paperstack</a></header>
+<main>
+  <h1>Create your account</h1>
+  <form method="post" action="/users" data-testid="signup-form">
+    <label for="su-name">Your name</label><input id="su-name" name="name" required>
+    <label for="su-email">Email</label><input id="su-email" type="email" name="email" required>
+    <label for="su-pass">Password</label><input id="su-pass" type="password" name="password" autocomplete="new-password" required>
+    <label for="su-pass2">Confirm password</label><input id="su-pass2" type="password" name="password_confirmation" autocomplete="new-password" required>
+    <label for="su-country">Country</label>
+    <select id="su-country" name="country"><option value="">Choose</option><option value="FR">France</option><option value="GB">United Kingdom</option><option value="IE">Ireland</option><option value="PT">Portugal</option></select>
+    <label><input type="checkbox" name="terms" required> I agree to the terms</label>
+    <button>Create account</button>
+  </form>
+  <p>Already have an account? <a href="/login">Sign in</a></p>
+</main>
+</body>
+</html>

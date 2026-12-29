@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tableware | Northkiln</title>
+<link rel="stylesheet" href="/assets/shop.css">
+<style>.card{display:grid;gap:8px}.badge{border-radius:99px;padding:0 6px}.price{font-weight:700}</style>
+<script>window.dataLayer=window.dataLayer||[];dataLayer.push({"page":"category","ts":Date.now()});if(1<2&&"</div>"){console.log("ready")}</script>
+</head>
+<body class="page page--category">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="logo" href="/"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0h10v10z"/></svg>Northkiln</a>
+  <form id="site-search" role="search" action="/search" method="get">
+    <label for="q">Search products</label>
+    <input type="search" id="q" name="q" placeholder="Mugs, lamps, linen">
+    <button type="submit">Search</button>
+  </form>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/c/tableware">Tableware</a></li>
+      <li><a href="/c/lighting">Lighting</a></li>
+      <li><a href="/c/textiles">Textiles</a></li>
+      <li><a href="/sale">Sale</a></li>
+    </ul>
+  </nav>
+  <a class="cart-link" href="/cart">Cart <span id="cart-count" class="badge" aria-live="polite">2</span></a>
+</header>
+<div class="ad-slot" id="ad-top"><a href="https://ads.example/x">Win a voucher</a></div>
+<main id="main">
+  <nav aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/c">Shop</a></li><li aria-current="page">Tableware</li></ol></nav>
+  <h1>Tableware</h1>
+  <form id="filters" action="/c/tableware" method="get">
+    <fieldset>
+      <legend>Material</legend>
+      <label><input type="checkbox" name="material" value="stoneware"> Stoneware</label>
+      <label><input type="checkbox" name="material" value="glass"> Glass</label>
+      <label><input type="checkbox" name="material" value="wood"> Wood</label>
+    </fieldset>
+    <label for="price_max">Highest price</label>
+    <input type="range" id="price_max" name="price_max" min="0" max="100" value="60">
+    <label for="sort">Sort by</label>
+    <select id="sort" name="sort">
+      <option value="popular" selected>Most popular</option>
+      <option value="price-asc">Price, low to high</option>
+      <option value="price-desc">Price, high to low</option>
+    </select>
+    <label><input type="checkbox" name="in_stock" value="1"> In stock only</label>
+    <button type="submit">Apply</button>
+  </form>
+  <ul id="products" class="products">
+    <li class="product">
+      <a class="product__link" href="/p/stoneware-mug"><img src="/i/stoneware-mug.jpg" alt="Stoneware mug"><span class="product__name">Stoneware mug</span></a>
+      <span class="product__price">£18.00</span>
+      <span class="product__rating" aria-label="4.8 out of 5">4.8</span>
+      <button type="button" class="product__add" data-sku="stoneware-mug">Add to cart</button>
+    </li>
+    <li class="product">
+      <a class="product__link" href="/p/ash-bowl"><img src="/i/ash-bowl.jpg" alt="Ash bowl"><span class="product__name">Ash bowl</span></a>
+      <span class="product__price">£24.00</span>
+      <span class="product__rating" aria-label="4.6 out of 5">4.6</span>
+      <button type="button" class="product__add" data-sku="ash-bowl">Add to cart</button>
+    </li>
+    <li class="product">
+      <a class="product__link" href="/p/fen-jug"><img src="/i/fen-jug.jpg" alt="Fen jug"><span class="product__name">Fen jug</span></a>
+      <span class="product__price">£38.50</span>
+      <span class="product__rating" aria-label="4.9 out of 5">4.9</span>
+      <button type="button" class="product__add" data-sku="fen-jug">Add to cart</button>
+    </li>
+    <li class="product">
+      <a class="product__link" href="/p/moor-plate"><img src="/i/moor-plate.jpg" alt="Moor plate"><span class="product__name">Moor plate</span></a>
+      <span class="product__price">£14.00</span>
+      <span class="product__rating" aria-label="4.2 out of 5">4.2</span>
+      <button type="button" class="product__add" data-sku="moor-plate">Add to cart</button>
+    </li>
+    <li class="product">
+      <a class="product__link" href="/p/tarn-glass"><img src="/i/tarn-glass.jpg" alt="Tarn glass"><span class="product__name">Tarn glass</span></a>
+      <span class="product__price">£16.00</span>
+      <span class="product__rating" aria-label="4.4 out of 5">4.4</span>
+      <button type="button" class="product__add" data-sku="tarn-glass">Add to cart</button>
+    </li>
+    <li class="product">
+      <a class="product__link" href="/p/beck-teapot"><img src="/i/beck-teapot.jpg" alt="Beck teapot"><span class="product__name">Beck teapot</span></a>
+      <span class="product__price">£46.00</span>
+      <span class="product__rating" aria-label="4.7 out of 5">4.7</span>
+      <button type="button" class="product__add" data-sku="beck-teapot">Add to cart</button>
+    </li>
+    <li class="product">
+      <a class="product__link" href="/p/fell-dish"><img src="/i/fell-dish.jpg" alt="Fell dish"><span class="product__name">Fell dish</span></a>
+      <span class="product__price">£29.00</span>
+      <span class="product__rating" aria-label="4.1 out of 5">4.1</span>
+      <button type="button" class="product__add" data-sku="fell-dish">Add to cart</button>
+    </li>
+  </ul>
+  <nav class="pagination" aria-label="Pages">
+    <a rel="prev" href="/c/tableware?page=1">Previous</a>
+    <a href="/c/tableware?page=1">1</a>
+    <a aria-current="page" href="/c/tableware?page=2">2</a>
+    <a href="/c/tableware?page=3">3</a>
+    <a rel="next" href="/c/tableware?page=3">Next</a>
+  </nav>
+</main>
+<footer class="site-footer">
+  <ul>
+    <li><a href="/help/delivery">Delivery</a></li>
+    <li><a href="/help/returns">Returns</a></li>
+    <li><a href="/about">About us</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+  <p>Northkiln Ltd, 4 Dock Road</p>
+</footer>
+<!-- build 2026-12-01 <form action="/old"> -->
+<script src="/assets/shop.js" defer></script>
+</body>
+</html>

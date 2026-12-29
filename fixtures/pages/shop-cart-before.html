@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your cart | Northkiln</title>
+<link rel="stylesheet" href="/assets/shop.css">
+<style>.card{display:grid;gap:8px}.badge{border-radius:99px;padding:0 6px}.price{font-weight:700}</style>
+<script>window.dataLayer=window.dataLayer||[];dataLayer.push({"page":"cart","ts":Date.now()});if(1<2&&"</div>"){console.log("ready")}</script>
+</head>
+<body class="page page--cart">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="logo" href="/"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0h10v10z"/></svg>Northkiln</a>
+  <form id="site-search" role="search" action="/search" method="get">
+    <label for="q">Search products</label>
+    <input type="search" id="q" name="q" placeholder="Mugs, lamps, linen">
+    <button type="submit">Search</button>
+  </form>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/c/tableware">Tableware</a></li>
+      <li><a href="/c/lighting">Lighting</a></li>
+      <li><a href="/c/textiles">Textiles</a></li>
+      <li><a href="/sale">Sale</a></li>
+    </ul>
+  </nav>
+  <a class="cart-link" href="/cart">Cart <span id="cart-count" class="badge" aria-live="polite">1</span></a>
+</header>
+<div class="ad-slot" id="ad-top"><a href="https://ads.example/x">Win a voucher</a></div>
+<main id="main">
+  <h1>Your cart</h1>
+  <table id="cart-lines">
+    <thead><tr><th>Item</th><th>Quantity</th><th>Price</th></tr></thead>
+    <tbody>
+      <tr><td>Ash bowl</td><td>1</td><td>£24.00</td></tr>
+    </tbody>
+  </table>
+  <p>Total <output id="cart-total">£24.00</output></p>
+  <form id="promo" action="/cart/promo" method="post">
+    <label for="code">Promo code</label>
+    <input type="text" id="code" name="code" maxlength="12">
+    <button type="submit">Apply code</button>
+  </form>
+  <a class="button" href="/checkout">Go to checkout</a>
+</main>
+<footer class="site-footer">
+  <ul>
+    <li><a href="/help/delivery">Delivery</a></li>
+    <li><a href="/help/returns">Returns</a></li>
+    <li><a href="/about">About us</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+  <p>Northkiln Ltd, 4 Dock Road</p>
+</footer>
+<!-- build 2026-12-01 <form action="/old"> -->
+<script src="/assets/shop.js" defer></script>
+</body>
+</html>

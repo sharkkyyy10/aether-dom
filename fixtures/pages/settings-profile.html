@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Settings | Orbit</title></head>
+<body>
+<header><nav aria-label="Main"><a href="/inbox">Inbox</a><a href="/projects">Projects</a><a href="/settings">Settings</a></nav></header>
+<main>
+  <h1>Settings</h1>
+  <form id="profile" method="post" action="/settings/profile">
+    <h2>Profile</h2>
+    <label for="display">Display name</label><input id="display" name="display_name" value="Ines">
+    <label for="bio">Bio</label><textarea id="bio" name="bio" maxlength="160"></textarea>
+    <label for="tz">Time zone</label><select id="tz" name="time_zone"><option value="UTC">UTC</option><option value="Europe/Paris" selected>Paris</option><option value="Europe/Lisbon">Lisbon</option></select>
+    <label><input type="checkbox" name="digest" checked> Send me a weekly digest</label>
+    <button type="submit">Save profile</button>
+  </form>
+  <form id="change-password" method="post" action="/settings/password">
+    <h2>Password</h2>
+    <label for="old">Current password</label><input id="old" type="password" name="current" autocomplete="current-password" required>
+    <label for="new">New password</label><input id="new" type="password" name="new" autocomplete="new-password" required>
+    <button type="submit">Change password</button>
+  </form>
+  <button type="button" id="delete-account">Delete my account</button>
+</main>
+</body>
+</html>

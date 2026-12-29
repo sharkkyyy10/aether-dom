@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Savon à l’olive | Maison Lavande</title></head>
+<body>
+<header><a href="/">Maison Lavande</a>
+<nav aria-label="Navigation principale"><a href="/savons">Savons</a><a href="/huiles">Huiles</a><a href="/coffrets">Coffrets</a></nav>
+<a href="/panier">Panier (0)</a></header>
+<main>
+  <h1>Savon à l’olive</h1>
+  <img src="/savon.jpg" alt="Savon vert posé sur une serviette">
+  <p class="prix">8,50 €</p>
+  <p>Un savon dur, cuit au chaudron pendant dix jours et séché à l’air libre. Il contient 72 % d’huile d’olive et rien d’autre que de l’eau, du sel et de la soude.</p>
+  <form action="/panier/ajout" method="post" id="achat">
+    <input type="hidden" name="reference" value="SAV-012">
+    <label for="quantite">Quantité</label>
+    <input type="number" name="quantite" id="quantite" min="1" value="1">
+    <button type="submit">Ajouter au panier</button>
+  </form>
+</main>
+<footer><a href="/livraison">Livraison</a><a href="/mentions-legales">Mentions légales</a><a href="/contact">Contact</a></footer>
+</body>
+</html>

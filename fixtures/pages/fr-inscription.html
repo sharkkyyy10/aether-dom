@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Inscription | Vélo Commun</title></head>
+<body>
+<main>
+  <h1>Créer un compte</h1>
+  <form action="/inscription" method="post" id="inscription">
+    <label for="prenom">Prénom</label><input id="prenom" name="prenom" required>
+    <label for="courriel">Courriel</label><input id="courriel" name="courriel" type="email" required>
+    <label for="mdp">Mot de passe</label><input id="mdp" name="mot_de_passe" type="password" required>
+    <button type="submit">Inscription</button>
+  </form>
+  <form action="/connexion" method="post" id="connexion">
+    <h2>Déjà membre ?</h2>
+    <label for="cx-courriel">Courriel</label><input id="cx-courriel" name="courriel" type="email" required>
+    <label for="cx-mdp">Mot de passe</label><input id="cx-mdp" name="mot_de_passe" type="password" required>
+    <button type="submit">Se connecter</button>
+  </form>
+</main>
+</body>
+</html>
