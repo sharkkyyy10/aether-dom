@@ -1,5 +1,7 @@
 //! Compiles web pages into typed, callable functions.
 
+#[cfg(all(feature = "zig-accel", aether_zig))]
+mod accel;
 pub mod budget;
 pub mod clean;
 pub mod diff;

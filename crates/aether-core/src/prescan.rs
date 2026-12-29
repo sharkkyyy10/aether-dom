@@ -6,7 +6,9 @@
 //! raw-text elements, the escaped states inside scripts, and foreign content.
 //!
 //! The same scan exists in `zig/scan.zig`. It is used when the `zig-accel` feature is on and `zig` was
-//! found at build time, and tests hold the two to identical output.
+//! found at build time, and tests hold the two to identical output. It is a second implementation to
+//! check against, not a faster one: on saved live pages it reached 0.5 to 0.7 times the speed of this
+//! file, and either takes under a millisecond per page.
 
 use memchr::memchr;
 use std::ops::Range;
@@ -42,7 +44,7 @@ impl Span {
     }
 }
 
-/// Scans with the fastest scanner in this build.
+/// Scans with the Zig scanner when it is built in, else with [`scan_rust`]. The result is the same.
 #[must_use]
 pub fn scan(html: &str) -> Vec<Span> {
     #[cfg(all(feature = "zig-accel", aether_zig))]
