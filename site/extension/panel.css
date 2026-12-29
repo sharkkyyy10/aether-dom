@@ -1,0 +1,95 @@
+body {
+  width: 380px;
+  margin: 0 auto;
+  background: #06080b;
+  color: #e6f1f5;
+  color-scheme: dark;
+  font:
+    400 14px / 1.5 ui-monospace,
+    "JetBrains Mono",
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+main {
+  padding: 16px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+p {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+img {
+  display: block;
+  width: 100%;
+  margin: 16px 0;
+  image-rendering: pixelated;
+}
+
+.soft {
+  color: #a9bcc6;
+}
+
+.code {
+  font-weight: 600;
+  font-size: 40px;
+}
+
+.warn {
+  color: #ffb547;
+}
+
+button {
+  width: 100%;
+  min-height: 44px;
+  margin: 8px 0 0;
+  border: 1px solid #47616e;
+  background: #0b1117;
+  color: #e6f1f5;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.yes {
+  border-color: #5ce1e6;
+  background: #5ce1e6;
+  color: #06080b;
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 2px solid #5ce1e6;
+  outline-offset: 2px;
+}
+
+fieldset {
+  margin: 16px 0;
+  padding: 0;
+  border: 0;
+}
+
+label {
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+ul {
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 8px 0;
+  border-top: 1px solid #1d2c34;
+  overflow-wrap: anywhere;
+}

@@ -1,4 +1,4 @@
-// Draws the social card. Run `npm run og` after changing the wording; the PNG is committed.
+// Draws the social card and the icons. Run `npm run og` after changing the wording; the PNG is committed.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
@@ -18,4 +18,15 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.setContent(html);
 await page.evaluate(() => document.fonts.ready);
 await page.screenshot({ path: fileURLToPath(new URL("../public/og.png", import.meta.url)) });
+const icon = readFileSync(new URL("../public/favicon.svg", import.meta.url), "utf8");
+for (const size of [16, 48, 128, 192, 512]) {
+  await page.setViewportSize({ width: size, height: size });
+  // Phones round the corners themselves.
+  const drawn = size > 128 ? icon.replace('rx="6"', 'rx="0"') : icon;
+  await page.setContent(`<style>body{margin:0}svg{display:block;width:100vw}</style>${drawn}`);
+  await page.screenshot({
+    path: fileURLToPath(new URL(`../public/icon-${size}.png`, import.meta.url)),
+    omitBackground: true,
+  });
+}
 await browser.close();

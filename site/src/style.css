@@ -413,6 +413,40 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.phone {
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+}
+
+.phone p {
+  margin: 0 0 16px;
+}
+
+.phone p:last-child {
+  margin: 0;
+}
+
+.phone img {
+  display: block;
+  width: min(100%, 264px);
+  margin: 0 0 16px;
+  image-rendering: pixelated;
+}
+
+.phone strong {
+  display: block;
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-size: 2.44rem;
+  line-height: 1.1;
+}
+
 .stamp {
   min-height: 152px;
   padding: 16px;
@@ -457,6 +491,7 @@ button:disabled {
 .edits {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  align-items: start;
   gap: 24px;
   margin: 24px 0 48px;
 }
@@ -473,6 +508,21 @@ button:disabled {
 .edits legend {
   padding: 0 0 8px;
   color: var(--ink);
+}
+
+.checks {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 24px 32px;
+  margin: 24px 0;
+}
+
+.checks h4 {
+  margin: 0;
+  color: var(--cyan);
+}
+
+.checks p {
+  margin: 8px 0 0;
 }
 
 .proof {

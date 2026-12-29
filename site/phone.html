@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Aether-DOM approvals</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src %VITE_RELAY%; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#06080B" />
+    <meta name="description" content="Approve on your phone what an agent is about to do in your browser." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/phone.json" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <script src="/boot.js"></script>
+  </head>
+  <body>
+    <header>
+      <span>Aether-DOM</span>
+      <span id="line" role="status"></span>
+    </header>
+    <main id="view" aria-live="polite"></main>
+    <script type="module" src="/src/phone.ts"></script>
+  </body>
+</html>

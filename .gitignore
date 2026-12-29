@@ -14,3 +14,4 @@ zig-out/
 playwright-report/
 test-results/
 site/public/wasm/
+site/dist-*/

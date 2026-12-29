@@ -4,15 +4,12 @@ import drill from "../../results/seal-drill.json";
 import drift from "../../results/seal-live.json";
 import race from "../../results/seal-race.json";
 import { draw } from "./blueprint.ts";
+import { type Channel, code, open, random, type ToBrowser, type ToPhone } from "./channel.ts";
 import type { Engine, Region } from "./engine.ts";
+import { complete, verify } from "./keys.ts";
 import { byId } from "./playground.ts";
-
-interface Terms {
-  to: string;
-  button: string;
-  sends: { name: string; value?: string; held?: "secret" | "rotating"; hidden?: boolean }[];
-  facts: { kind: string; label?: string; value: string }[];
-}
+import { qr } from "./qr.ts";
+import { rows, type Shape, type Terms } from "./slip.ts";
 
 interface Verdict {
   ok: boolean;
@@ -40,6 +37,25 @@ const HARMLESS = {
   counter: "Tick a visitor counter",
 };
 
+const thanks = (rows: string) =>
+  `<!doctype html><html lang="en"><title>Order received | Northkiln</title><main><h1>Thank you</h1><p>Your order is on its way.</p>${rows}</main></html>`;
+/** Pages the shop could answer with. */
+const AFTER = {
+  "Receipt for £142.00": thanks("<dl><dt>Total</dt><dd>£142.00</dd></dl>"),
+  "Receipt for £162.00": thanks("<dl><dt>Total</dt><dd>£162.00</dd></dl>"),
+  "Receipt with a monthly plan": thanks(
+    "<dl><dt>Total</dt><dd>£142.00</dd></dl><p>Your care plan renews at £9.00 per month.</p>",
+  ),
+};
+/** What the shop shows somebody it does not know. */
+const STRANGER = checkout.replace("£142.00", "£129.00");
+const SETTLED = {
+  confirmed: ["holds", "Confirmed"],
+  different: ["broken", "Not what you approved"],
+  failed: ["broken", "It did not go through"],
+  unknown: ["open", "The page does not say"],
+} as const;
+
 const el = (tag: string, text = "", className = "") => {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -47,26 +63,7 @@ const el = (tag: string, text = "", className = "") => {
   return node;
 };
 
-const random = (bytes: number) =>
-  Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (b) => b.toString(16).padStart(2, "0")).join("");
-
 const seconds = () => Math.floor(Date.now() / 1000);
-
-function rows(terms: Terms): [string, string][] {
-  const facts = terms.facts.map((f): [string, string] => [
-    f.label || (f.kind === "title" ? "About" : "Says"),
-    f.value,
-  ]);
-  const sends = terms.sends.map((s): [string, string] => [
-    s.hidden ? `${s.name} (hidden)` : s.name,
-    s.held === "rotating"
-      ? "form token, may change"
-      : s.held === "secret"
-        ? "secret, not recorded"
-        : s.value || "empty",
-  ]);
-  return [["Button", terms.button], ["Goes to", terms.to], ...facts, ...sends];
-}
 
 export function startSeal(engine: Engine): void {
   const frame = byId<HTMLIFrameElement>("seal-page");
@@ -157,23 +154,123 @@ export function startSeal(engine: Engine): void {
     }
     return box;
   };
-  edits.replaceChildren(group("Try to cheat", HARMFUL), group("Change the page innocently", HARMLESS));
+  const act = (text: string, run: () => void) => {
+    const button = el("button", text) as HTMLButtonElement;
+    button.type = "button";
+    button.disabled = true;
+    button.addEventListener("click", () => {
+      press(button);
+      run();
+    });
+    buttons.push(button);
+    return button;
+  };
+  const beyond = el("fieldset");
+  beyond.append(
+    el("legend", "Before and after the order"),
+    act("Ask as a stranger", () => {
+      const seen = JSON.parse(engine.mirror_page(checkout, STRANGER, URL_, FN, "{}")) as Shape["Mirror"];
+      show(STRANGER);
+      say(
+        seen.gaps.length > 0 ? "broken" : "holds",
+        "Others pay less",
+        seen.gaps.map(
+          (g) => `${g.what}: you are shown ${g.yours}, a visitor without an account ${g.others}.`,
+        ),
+      );
+    }),
+    ...Object.entries(AFTER).map(([text, html]) =>
+      act(text, () => {
+        if (!seal) return;
+        const done = JSON.parse(engine.settle_seal(seal.json, html, URL_)) as Shape["Settlement"];
+        frame.srcdoc = draw(html, [], false).srcdoc;
+        const [state, title] = SETTLED[done.outcome];
+        say(
+          state,
+          title,
+          done.notes.map((n) => `${n}.`),
+        );
+      }),
+    ),
+  );
+  edits.replaceChildren(
+    group("Try to cheat", HARMFUL),
+    group("Change the page innocently", HARMLESS),
+    beyond,
+  );
 
-  approve.addEventListener("click", () => {
-    const at = seconds();
-    const json = engine.seal_terms(checkout, URL_, FN, "{}", true, random(32), random(16), at, at + 3600);
-    seal = { json, key: JSON.parse(json).key };
+  const approved = (json: string, key: string) => {
+    seal = { json, key };
     for (const b of buttons) b.disabled = false;
     approve.textContent = "Approve again";
     press();
     show(checkout);
     check(checkout, false);
+  };
+  approve.addEventListener("click", () => {
+    const at = seconds();
+    const json = engine.seal_terms(checkout, URL_, FN, "{}", true, random(32), random(16), at, at + 3600);
+    approved(json, JSON.parse(json).key);
   });
+  byPhone(engine, approved);
 
   show(checkout);
   list();
   say("open", "Waiting for you", ["This is everything the page will do. Nothing on it is hidden from you."]);
   numbers();
+}
+
+/** The real thing: a phone scans the code, compares six digits, and signs the order. */
+function byPhone(engine: Engine, approved: (json: string, key: string) => void) {
+  const box = byId("phone");
+  let line: Channel<ToPhone> | undefined;
+  const tell = (...children: (Node | string)[]) => box.replaceChildren(...children);
+
+  const ask = async (key: string) => {
+    const [at, id] = [seconds(), random(16)];
+    const text = engine.prepare_seal(checkout, URL_, FN, "{}", true, key, id, at, at + 600);
+    const mirror = JSON.parse(engine.mirror_page(checkout, STRANGER, URL_, FN, "{}")) as Shape["Mirror"];
+    await line?.send({ t: "ask", id, text, mirror, from: "The demo page" });
+    return { id, text };
+  };
+
+  byId("by-phone").addEventListener("click", () => {
+    line?.close();
+    box.hidden = false;
+    const secret = random(32);
+    const link = `${location.origin}/phone#demo-${secret}`;
+    const image = Object.assign(new Image(), { src: qr(link), alt: "QR code that opens the approval page" });
+    const direct = Object.assign(el("a", "Open it in another tab"), { href: link, target: "_blank" });
+    tell(image, el("p", "Scan this with your phone's camera. No phone at hand? "), direct);
+    let key = "";
+    let asked: { id: string; text: string } | undefined;
+    const got = async (m: ToBrowser) => {
+      if (m.t === "hello" && key === "" && /^[0-9a-f]{64}$/.test(m.key)) {
+        key = m.key;
+        const same = el("button", "The codes match") as HTMLButtonElement;
+        same.type = "button";
+        same.className = "primary";
+        same.addEventListener("click", async () => {
+          tell(el("p", "Look at your phone. It shows the order and signs what you approve."));
+          asked = await ask(key);
+        });
+        tell(
+          el("p", "Your phone shows a code. Is it this one?"),
+          el("strong", await code(secret, key)),
+          same,
+        );
+      } else if (m.t === "answer" && asked && m.id === asked.id) {
+        const { text, id } = asked;
+        asked = undefined;
+        if (!m.sig) return tell(el("p", "You declined on your phone. Nothing was signed."));
+        if (!(await verify(text, key, m.sig))) return tell(el("p", "The signature does not fit."));
+        approved(complete(text, m.sig), key);
+        tell(el("p", "Signed by your phone. Now try to cheat: the approval from your phone decides."));
+        await line?.send({ t: "result", id, outcome: "unknown", notes: [] });
+      }
+    };
+    line = open<ToPhone, ToBrowser>(secret, "browser", (m) => void got(m));
+  });
 }
 
 function numbers() {

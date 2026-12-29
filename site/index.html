@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' %VITE_RELAY%; worker-src 'self' blob:; object-src 'none'; base-uri 'none'"
     />
     <meta
       name="description"
@@ -66,7 +66,11 @@
           <div class="slip">
             <h3>What you approve</h3>
             <dl id="slip-terms"></dl>
-            <button type="button" id="approve" class="primary">Approve this order</button>
+            <div class="choices">
+              <button type="button" id="approve" class="primary">Approve this order</button>
+              <button type="button" id="by-phone">Approve it on my phone</button>
+            </div>
+            <div id="phone" class="phone" role="status" hidden></div>
             <div id="stamp" class="stamp" data-state="open" role="status">
               <strong id="stamp-title"></strong>
               <ul id="stamp-why"></ul>
@@ -74,6 +78,38 @@
           </div>
         </div>
         <div id="edits" class="edits"></div>
+        <h3>Your phone decides</h3>
+        <p>
+          The browser extension holds every payment until your phone has signed what the page says, whether you or an agent
+          pressed the button. Four checks surround each one.
+        </p>
+        <div class="steps checks">
+          <div>
+            <h4>Mirror</h4>
+            <p>Loads the page once more as a stranger and tells you when others get a lower price.</p>
+          </div>
+          <div>
+            <h4>Memory</h4>
+            <p>Your phone remembers who was paid last time and warns when the recipient is new.</p>
+          </div>
+          <div>
+            <h4>Guard</h4>
+            <p>Checks and presses in one step. A page that changed after your approval gets nothing.</p>
+          </div>
+          <div>
+            <h4>Settlement</h4>
+            <p>Compares the confirmation page with what you approved and reports another total.</p>
+          </div>
+        </div>
+        <p>
+          <a href="https://github.com/sharkkyyy10/aether-dom/releases/latest/download/aether-extension.zip"
+            >Download the extension</a
+          >
+          for Chrome, Edge and Brave, then
+          <a href="https://github.com/sharkkyyy10/aether-dom/blob/main/docs/phone.md">set it up in five steps</a>. The phone
+          needs no app. Browser and phone talk through a relay that only sees encrypted messages. An agent that controls the
+          whole browser can still turn the extension off.
+        </p>
         <div class="proof">
           <section id="seal-table" class="scroll" aria-label="Which edits each check stops" tabindex="0"></section>
           <div>
@@ -261,6 +297,13 @@ aether diff before.json after.json</code></pre>
             changed orders, and <a href="https://ap2-protocol.org/overview/">AP2</a> signs carts together with the merchant.
           </li>
           <li>
+            Approvals on a second device: <a href="https://github.com/stone16/agent2fa">Agent2FA</a> asks on a phone before an
+            agent pays, and
+            <a href="https://chromewebstore.google.com/detail/agent-guard/fkabpbgnhomcmenmgbjhgpjkepngjdki">Agent Guard</a>
+            adds a PIN and spending caps. Comparing prices between visitors:
+            <a href="https://arxiv.org/pdf/1307.4531.pdf">$heriff</a>.
+          </li>
+          <li>
             Versioned tool contracts:
             <a href="https://gravitee.io/corpus/gen-1753/software-repository/semantic-versioning.html"
               >Gravitee's guidance on semantic versioning</a
@@ -274,9 +317,13 @@ aether diff before.json after.json</code></pre>
         <h2 id="privacy-title">Privacy</h2>
 <div>
         <p>
-          This site is a set of static files. It has no accounts, analytics or cookies, and it never requests another
-          website. HTML you paste stays in this tab and is gone when you close it. The command line talks only to the
+          This site is a set of static files. It has no accounts, analytics or cookies. It contacts nothing else until you
+          choose to approve on your phone. HTML you paste stays in this tab and is gone when you close it. The command line talks only to the
           addresses you give it.
+        </p>
+        <p>
+          When you use a phone, encrypted messages pass through a relay on Cloudflare. It keeps the last one for each side for
+          ten minutes and cannot read it. Your key, your past approvals and the pairing stay on your phone and in your browser.
         </p>
       </div>
 </section>
