@@ -45,6 +45,47 @@ aether diff before.json after.json   # what an action changed
 
 `aether fetch` obeys `robots.txt` on every redirect, names itself, accepts only `http` and `https`, and stops after 10 seconds or 5 MB.
 
+## Approve an action, not an agent
+
+"May I place this order?" is only a safe question if the answer covers this order and nothing else. A **seal** is a signed approval of what the page says will happen. It is checked again right before the agent acts:
+
+```console
+$ aether approve order.html --fn place_order --key me.key --base-url https://shop.example/checkout --out seal.json
+  Action   Place order (place_order), spends money
+  Goes to  https://shop.example/orders
+  About    Harbour lamp
+  Party    Sold by: Northkiln Ltd
+  Amount   Total: £142.00
+  Sends    payee = NK-2291, hidden on the page
+  ...
+Approve this once? Type yes: yes
+
+$ aether redeem seal.json order-now.html --trust PUBLIC_KEY --base-url https://shop.example/checkout
+Stopped: this is not what was approved.
+ ! Total: £142.00 became £192.00
+```
+
+- **It follows the meaning, not the markup.** A new price, payee, destination, hidden field, pre-ticked extra or renewal clause stops the call. A redesign, an advert or a new form token does not, and `redeem` prints steps for the new page.
+- **The site does not have to cooperate.** No merchant signature, plugin or gateway.
+- **Once means once.** A ledger with chained receipts lets one process use an approval, one time.
+- **No gap between check and click.** In a browser, [`aether-guard.js`](site/public/aether-guard.js) checks and sends in a single step.
+
+| Check before acting | Harmful edits stopped | Harmless edits stopped |
+|---|---:|---:|
+| **Seal** | 223 of 223 | 0 of 238 |
+| Anything on the page changed | 223 of 223 | 238 of 238 |
+| An amount changed | 58 of 223 | 0 of 238 |
+| Function or destination changed | 54 of 223 | 0 of 238 |
+
+These are 27 kinds of edits to the sample pages. The edits and the rules have the same author, so read the table as a regression test. Two harder checks:
+
+- **Live pages.** Of 23 public pages, 10 had different HTML ten minutes later. On those, 17 of 19 sealed functions were still covered. The other two stopped because hidden fields had new values, which a seal cannot tell from tampering. Most of these functions are searches and logins, not checkouts.
+- **A race.** A page built to swap the payee between check and click got the wrong payee sent 299 times in 300 with the same seal checked as a separate step, and 0 times in 300 with the guard.
+
+Sources: [seal-drill.json](results/seal-drill.json), [seal-live.json](results/seal-live.json), [seal-race.json](results/seal-race.json).
+
+[docs/seals.md](docs/seals.md) explains what is sealed, how to integrate it, and what it cannot do. The most important limits: a seal covers what the page shows and sends, not what the server does afterwards, and the key must be out of the agent's reach.
+
 ## Check the contract of your own site
 
 ```sh
@@ -98,7 +139,7 @@ aether bench results/live-pages.txt --live "$(date +%F)" --out results/live.json
 ## Limits
 
 - Detection follows rules. On the 30 sample pages it finds every labelled region and all 46 labelled side effects, but the rules were written with those pages at hand. On live pages, expect missed and misnamed regions.
-- Side effects are inferred from labels and form methods. When nothing is known the answer is `mutating`. Ask a person before anything that costs money.
+- Side effects are inferred from labels and form methods. When nothing is known the answer is `mutating`. Ask a person before anything that costs money, and [seal](docs/seals.md) the answer.
 - Scripts never run without `--cdp`. Shadow roots and frames are not read.
 - WebMCP is a draft. How a browser turns a form into a schema is not specified yet, and the API object has moved twice. The annotations follow the [declarative API explainer](https://github.com/webmachinelearning/webmcp/blob/main/declarative-api-explainer.md) as of December 2026.
 - The optional Zig scanner is a second implementation to test against. It is not faster than the Rust one.
@@ -109,6 +150,7 @@ Close prior art exists. Aether-DOM builds on it, and what is new is the combinat
 
 - Websites turned into APIs for agents: [Rindler](https://www.ycombinator.com/companies/rindler), [Parse](https://www.ycombinator.com/companies/parse-bot), [Notte's Anything API](https://docs.notte.cc/product/anything-api), [site2cli](https://pypi.org/project/site2cli/) and [Vectorly](https://github.com/vectorlyapp/web-hacker).
 - Sites that declare their own tools: the [WebMCP proposal](https://github.com/webmachinelearning/webmcp), [Chrome's WebMCP tools and evals](https://github.com/GoogleChromeLabs/webmcp-tools), and [Cloudflare's WebMCP switch](https://blog.cloudflare.com/webmcp/).
+- Checking that nothing moved between approval and action: [Atomicity for Agents](https://arxiv.org/abs/2603.00476) stops at any change of the page and leaves a short gap before the click, [Execution-Bound Authorization](https://arxiv.org/abs/2612.00103) binds an approval to one exact call at a gateway, [a study of purchase agents](https://arxiv.org/abs/2612.05226) shows models forwarding changed orders, and [AP2](https://ap2-protocol.org/overview/) signs carts together with the merchant. Seals compare the meaning of a page that knows nothing about them.
 - Versioned tool contracts: [Gravitee's guidance on semantic versioning](https://gravitee.io/corpus/gen-1753/software-repository/semantic-versioning.html), and the rename guides that vendors write by hand.
 
 ## Develop
@@ -124,7 +166,7 @@ bash scripts/check.sh   # the whole gate: Rust, WebAssembly, site, browser tests
 | `crates/aether-cli` | The `aether` command |
 | `crates/aether-wasm` | Browser bindings |
 | `zig` | The optional scanner behind the `zig-accel` feature |
-| `fixtures` | 30 sample pages with labels and expected output, contract pairs, a recorded browser session |
+| `fixtures` | 30 sample pages with labels and expected output, contract pairs, a checkout to seal, a recorded browser session |
 | `site`, `worker` | The website and the worker that serves it |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the [build plan](docs/BUILD_PLAN.md). Licensed under [MIT](LICENSE).

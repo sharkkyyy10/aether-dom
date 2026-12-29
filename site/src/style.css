@@ -357,6 +357,140 @@ main > section {
   border-left: 1px solid var(--cyan);
 }
 
+.primary {
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+.primary:hover {
+  background: var(--ink);
+}
+
+button:disabled {
+  color: var(--steel);
+  border-color: var(--line);
+  cursor: not-allowed;
+}
+
+.deal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  margin-top: 24px;
+  border: 1px solid var(--line-strong);
+}
+
+.deal .sheet iframe {
+  min-height: 560px;
+}
+
+.slip {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px;
+  background: var(--panel);
+}
+
+.slip dl {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.slip dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 18ch) minmax(0, 1fr);
+  gap: 16px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.slip dd {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.stamp {
+  min-height: 152px;
+  padding: 16px;
+  border: 2px solid var(--line-strong);
+}
+
+.stamp strong {
+  color: var(--ink);
+  font-size: 1.56rem;
+}
+
+.stamp ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.stamp[data-state="holds"] {
+  border-color: var(--cyan);
+}
+
+.stamp[data-state="holds"] strong {
+  color: var(--cyan);
+}
+
+.stamp[data-state="broken"] {
+  border-color: var(--amber);
+  border-style: dashed;
+}
+
+.stamp[data-state="broken"] strong,
+.stamp ins {
+  color: var(--amber);
+}
+
+.stamp ins {
+  text-decoration: none;
+}
+
+.edits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 24px;
+  margin: 24px 0 48px;
+}
+
+.edits fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.edits legend {
+  padding: 0 0 8px;
+  color: var(--ink);
+}
+
+.proof {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 24px 48px;
+}
+
+.proof p:first-child {
+  margin-top: 0;
+}
+
+.proof .own th,
+.proof .own td {
+  color: var(--cyan);
+  font-weight: 600;
+}
+
 .steps {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
@@ -655,7 +789,8 @@ footer {
 
 @media (max-width: 900px) {
   .hero,
-  .bench {
+  .bench,
+  .deal {
     grid-template-columns: minmax(0, 1fr);
   }
 

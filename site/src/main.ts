@@ -7,6 +7,7 @@ import { startChart } from "./chart.ts";
 import { startContract } from "./contract.ts";
 import { loadEngine } from "./engine.ts";
 import { byId, startPlayground } from "./playground.ts";
+import { startSeal } from "./seal.ts";
 import { startTimeline } from "./timeline.ts";
 
 async function json(path: string) {
@@ -21,6 +22,7 @@ async function start() {
     json("/samples/index.json"),
     json("/samples/bench.json"),
   ]);
+  startSeal(engine);
   startPlayground(engine, samples);
   startContract(engine);
   startChart(live, bench);

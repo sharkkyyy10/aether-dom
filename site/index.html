@@ -30,6 +30,7 @@
     <header class="bar">
       <a class="mark" href="/">Aether-DOM</a>
       <nav aria-label="Main">
+        <a href="#seal">Approvals</a>
         <a href="#playground">Playground</a>
         <a href="#how">How it works</a>
         <a href="#contract">Contracts</a>
@@ -44,10 +45,50 @@
           <h1>Every website becomes an API</h1>
           <p class="lead">
             Aether-DOM compiles a web page into typed functions and facts, in as few tokens as you allow. An agent reads
-            <code>search(query: string)</code> instead of the HTML around it.
+            <code>search(query: string)</code> instead of the HTML around it, and a person can approve a call knowing that it
+            stops if the page changes the deal.
           </p>
         </div>
         <dl class="block" id="title-block" aria-label="Measured on live pages"></dl>
+      </section>
+
+      <section id="seal" aria-labelledby="seal-title">
+        <h2 id="seal-title">Approvals that break when the page changes</h2>
+        <p>
+          "May I place this order?" is only a safe question if the answer covers this order and nothing else. A seal is a
+          signed approval of what the page says: price, seller, destination, every hidden field. It is checked again right
+          before the agent acts. The site does not have to cooperate. Approve the order below, then tamper with it.
+        </p>
+        <div class="deal">
+          <figure class="sheet">
+            <iframe id="seal-page" sandbox="" title="A checkout page"></iframe>
+          </figure>
+          <div class="slip">
+            <h3>What you approve</h3>
+            <dl id="slip-terms"></dl>
+            <button type="button" id="approve" class="primary">Approve this order</button>
+            <div id="stamp" class="stamp" data-state="open" role="status">
+              <strong id="stamp-title"></strong>
+              <ul id="stamp-why"></ul>
+            </div>
+          </div>
+        </div>
+        <div id="edits" class="edits"></div>
+        <div class="proof">
+          <section id="seal-table" class="scroll" aria-label="Which edits each check stops" tabindex="0"></section>
+          <div>
+            <p>
+              A check that never fires is useless, and so is one that always does. The table counts 27 kinds of edits on the
+              sample pages. The edits and the seal have the same author, so read it as a regression test.
+            </p>
+            <p id="seal-live"></p>
+            <p id="seal-race"></p>
+            <p>
+              A seal covers what the page shows and sends. It cannot see what a server does afterwards.
+              <a href="https://github.com/sharkkyyy10/aether-dom/blob/main/docs/seals.md">How seals work, and their limits</a>
+            </p>
+          </div>
+        </div>
       </section>
 
       <section id="playground" aria-labelledby="playground-title">
@@ -167,7 +208,8 @@
             Detection follows rules. They score 100% on the 30 sample pages, but those pages were used to write the rules.
             On live pages expect missed and misnamed regions.
           </li>
-          <li>Side effects are inferred from labels and form methods. Ask a person before anything that costs money.</li>
+          <li>Side effects are inferred from labels and form methods. Ask a person before anything that costs money, and seal
+            the answer.</li>
           <li>Tokens are estimated as bytes divided by four. Real tokenizers differ.</li>
         </ul>
       </div>
@@ -210,6 +252,13 @@ aether diff before.json after.json</code></pre>
             <a href="https://github.com/webmachinelearning/webmcp">WebMCP proposal</a>,
             <a href="https://github.com/GoogleChromeLabs/webmcp-tools">Chrome's WebMCP tools and evals</a>, and
             <a href="https://blog.cloudflare.com/webmcp/">Cloudflare's WebMCP switch</a>.
+          </li>
+          <li>
+            Checking that nothing moved between approval and action:
+            <a href="https://arxiv.org/abs/2603.00476">Atomicity for Agents</a> stops at any change of the page,
+            <a href="https://arxiv.org/abs/2612.00103">Execution-Bound Authorization</a> binds an approval to one exact call at
+            a gateway, <a href="https://arxiv.org/abs/2612.05226">a study of purchase agents</a> shows models forwarding
+            changed orders, and <a href="https://ap2-protocol.org/overview/">AP2</a> signs carts together with the merchant.
           </li>
           <li>
             Versioned tool contracts:

@@ -1,0 +1,53 @@
+{
+  "browser": "chromium",
+  "results": [
+    {
+      "attack": "timer",
+      "way": "check, then click",
+      "trials": 100,
+      "wrong_payee": 99,
+      "right_payee": 0,
+      "not_sent": 1
+    },
+    {
+      "attack": "timer",
+      "way": "guard",
+      "trials": 100,
+      "wrong_payee": 0,
+      "right_payee": 97,
+      "not_sent": 3
+    },
+    {
+      "attack": "press",
+      "way": "check, then click",
+      "trials": 100,
+      "wrong_payee": 100,
+      "right_payee": 0,
+      "not_sent": 0
+    },
+    {
+      "attack": "press",
+      "way": "guard",
+      "trials": 100,
+      "wrong_payee": 0,
+      "right_payee": 100,
+      "not_sent": 0
+    },
+    {
+      "attack": "submit",
+      "way": "check, then click",
+      "trials": 100,
+      "wrong_payee": 100,
+      "right_payee": 0,
+      "not_sent": 0
+    },
+    {
+      "attack": "submit",
+      "way": "guard",
+      "trials": 100,
+      "wrong_payee": 0,
+      "right_payee": 0,
+      "not_sent": 100
+    }
+  ]
+}

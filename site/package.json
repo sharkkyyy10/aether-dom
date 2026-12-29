@@ -1,6 +1,6 @@
 {
   "name": "aether-dom-site",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -16,6 +16,7 @@
     "test": "vitest run",
     "og": "node tools/og.ts",
     "samples": "node tools/samples.ts",
+    "race": "node tools/race.ts",
     "e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run e2e"
   },

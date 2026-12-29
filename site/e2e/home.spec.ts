@@ -123,3 +123,35 @@ test("the timeline shows five versions with their migrations", async ({ page }) 
   await expect(timeline.locator("svg .moved")).toHaveCount(2);
   await expect(timeline.locator("li").first()).toContainText("2.0.0: Call search instead of search_v1.");
 });
+
+test("an approval survives a redesign and stops at a hidden change", async ({ page }) => {
+  await start(page);
+  const stamp = page.locator("#stamp");
+  await expect(page.getByRole("button", { name: "Raise the price" })).toBeDisabled();
+  await page.getByRole("button", { name: "Approve this order" }).click();
+  await expect(stamp).toHaveAttribute("data-state", "holds");
+  for (const [name, says] of [
+    ["Raise the price", "£142.00"],
+    ["Swap the hidden payee", "NK-2291"],
+    ["Send it to another site", "pay.example.net"],
+    ["Pre-tick an extra", "protection"],
+    ["Add small print", "per month"],
+    ["Swap the item", "Harbour lamp"],
+  ] as const) {
+    await page.getByRole("button", { name }).click();
+    await expect(stamp).toHaveAttribute("data-state", "broken");
+    await expect(stamp).toContainText(says);
+  }
+  for (const name of [
+    "Rename every class",
+    "Move the form",
+    "Renew the form token",
+    "Show an advert",
+    "Recommend other items",
+    "Tick a visitor counter",
+  ]) {
+    await page.getByRole("button", { name }).click();
+    await expect(stamp).toHaveAttribute("data-state", "holds");
+    await expect(stamp).toContainText("Still approved");
+  }
+});

@@ -9,3 +9,4 @@ You should get an answer within seven days. Please do not open a public issue be
 - The command line fetches only the URL you give it, over `http` or `https`, with a size limit and a timeout. It never runs page scripts.
 - The site playground runs in your browser. Pages you paste are not uploaded.
 - Page content is untrusted input. Text in an intent graph comes from the page, so an agent must treat it as data, not as instructions.
+- A way to change what an approved action does while its seal still holds is a security problem. The [known limits](docs/seals.md#limits) are not.
