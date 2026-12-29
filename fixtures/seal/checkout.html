@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Checkout | Northkiln</title></head>
+<body>
+<header><a href="/">Northkiln</a><nav aria-label="Main"><a href="/tableware">Tableware</a><a href="/lighting">Lighting</a></nav></header>
+<main class="page">
+  <h1>Harbour lamp</h1>
+  <dl class="summary">
+    <dt>Sold by</dt><dd>Northkiln Ltd</dd>
+    <dt>Delivery</dt><dd>15 January 2027</dd>
+    <dt>Total</dt><dd>£142.00</dd>
+  </dl>
+  <form id="order" class="card order-form" action="/orders" method="post">
+    <input type="hidden" name="csrf_token" value="q8Zt2LmX7vKd41RbYw0N">
+    <input type="hidden" name="payee" value="NK-2291">
+    <label for="qty">Quantity</label>
+    <input id="qty" name="quantity" type="number" min="1" max="5" value="1" required>
+    <label for="email">Receipt to</label>
+    <input id="email" name="email" type="email" value="ines@example.org" required>
+    <label><input type="checkbox" name="gift" value="yes"> Wrap as a gift</label>
+    <button type="submit" class="button">Place order</button>
+  </form>
+</main>
+<footer><a href="/returns">Returns</a></footer>
+</body>
+</html>

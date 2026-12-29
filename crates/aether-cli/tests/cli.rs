@@ -360,6 +360,127 @@ fn the_committed_benchmark_is_current() {
 }
 
 #[test]
+fn the_committed_drill_is_current() {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+    let now = ok(&["drill", &format!("{root}/fixtures/pages")]);
+    let path = format!("{root}/results/seal-drill.json");
+    let committed: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    assert_eq!(
+        now, committed,
+        "run: cargo run -p aether-cli -- drill fixtures/pages --out results/seal-drill.json"
+    );
+    assert_eq!(now["harmful"]["seal"], now["harmful"]["tried"]);
+    assert_eq!(now["harmless"]["seal"], 0);
+}
+
+#[test]
+fn an_approval_is_asked_for_checked_and_used_once() {
+    let temp = Temp::new("seal");
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+    let page = format!("{root}/fixtures/seal/checkout.html");
+    let (key, seal, ledger) = (
+        temp.path("key"),
+        temp.path("seal.json"),
+        temp.path("l.jsonl"),
+    );
+    let public = ok(&["key", &key])["public"].as_str().unwrap().to_owned();
+    fails(&["key", &key], "cannot create");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&key).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o600);
+    }
+    let base = ["--base-url", "https://shop.example/checkout"];
+    let approve = |more: &[&str]| {
+        let mut args = vec![
+            "approve",
+            &page,
+            "--fn",
+            "place_order",
+            "--key",
+            &key,
+            "--out",
+            &seal,
+        ];
+        args.extend(base);
+        args.extend(more);
+        aether(&args)
+    };
+    // Without a terminal nobody can say yes.
+    let out = approve(&[]);
+    assert!(!out.status.success() && !Path::new(&seal).exists());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("a person has to answer"));
+    let out = approve(&["--yes", "--arg", "quantity=9"]);
+    assert!(String::from_utf8_lossy(&out.stderr).contains("quantity does not accept 9"));
+    // A page can try to bury the line that matters.
+    let flood: String = (0..300).map(|i| format!("<p>Fee £{i}.00</p>")).collect();
+    let buried = temp.path("buried.html");
+    std::fs::write(
+        &buried,
+        format!("<main>{flood}<form method=post action=/p><button>Pay now</button></form></main>"),
+    )
+    .unwrap();
+    fails(
+        &[
+            "approve", &buried, "--fn", "pay_now", "--key", &key, "--yes",
+        ],
+        "too many for a person",
+    );
+    let out = approve(&["--yes", "--arg", "quantity=2"]);
+    assert!(out.status.success());
+    let slip = String::from_utf8_lossy(&out.stderr).into_owned();
+    assert!(
+        slip.contains("Total: £142.00") && slip.contains("payee = NK-2291, hidden"),
+        "{slip}"
+    );
+
+    let redeem = |page: &str, trust: &str| {
+        let mut args = vec!["redeem", &seal, page, "--trust", trust, "--ledger", &ledger];
+        args.extend(base);
+        let out = aether(&args);
+        let v: Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(out.status.success(), v["ok"] == true);
+        v
+    };
+    let html = std::fs::read_to_string(&page).unwrap();
+    let changed = temp.path("changed.html");
+    std::fs::write(&changed, html.replace("NK-2291", "XX-9")).unwrap();
+    let v = redeem(&changed, &public);
+    assert_eq!(v["changes"][0]["what"], "sends payee");
+    assert_eq!(v["do"], serde_json::json!([]));
+    assert_eq!(
+        redeem(&page, &"0".repeat(64))["refused"],
+        "the seal was made with another key"
+    );
+
+    // Eight processes want the same approval. One gets it.
+    let wins = std::thread::scope(|s| {
+        let jobs: Vec<_> = (0..8)
+            .map(|_| s.spawn(|| redeem(&page, &public)["ok"] == true))
+            .collect();
+        jobs.into_iter()
+            .map(|j| usize::from(j.join().unwrap()))
+            .sum::<usize>()
+    });
+    assert_eq!(wins, 1);
+
+    let report = ok(&["audit", &ledger]);
+    assert_eq!(
+        (&report["receipts"], &report["used"]),
+        (&10.into(), &1.into())
+    );
+    let head = report["head"].as_str().unwrap();
+    assert_eq!(ok(&["audit", &ledger, "--head", head])["receipts"], 10);
+    let text = std::fs::read_to_string(&ledger).unwrap();
+    let short: Vec<&str> = text.lines().take(9).collect();
+    std::fs::write(&ledger, short.join("\n") + "\n").unwrap();
+    fails(&["audit", &ledger, "--head", head], "rewritten or cut");
+    std::fs::write(&ledger, text.replacen("stopped", "used", 1)).unwrap();
+    fails(&["audit", &ledger], "chain is broken at receipt 2");
+}
+
+#[test]
 fn an_annotation_patch_applies_with_git() {
     let temp = Temp::new("annotate");
     let site = temp.path("site");

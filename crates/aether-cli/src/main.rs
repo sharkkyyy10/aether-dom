@@ -6,6 +6,7 @@ mod cdp;
 mod contract;
 mod fetch;
 mod robots;
+mod seal;
 mod store;
 mod verify;
 
@@ -125,6 +126,75 @@ enum Command {
         /// Print the report as JSON
         #[arg(long)]
         json: bool,
+    },
+    /// Create the key that signs a person's approvals; prints its public part
+    Key { path: PathBuf },
+    /// Show a person what a call will do, ask, and seal the answer
+    Approve {
+        /// A saved page or an address
+        source: String,
+        /// The function to approve
+        #[arg(long = "fn", value_name = "NAME")]
+        function: String,
+        /// An argument of the call; repeat for more
+        #[arg(long = "arg", value_name = "NAME=VALUE", value_parser = seal::argument)]
+        args: Vec<(String, String)>,
+        /// Key made by `aether key`; keep it where the agent cannot read it
+        #[arg(long, value_name = "FILE")]
+        key: PathBuf,
+        /// How long the approval lasts: 90s, 10m or 2h
+        #[arg(long = "for", value_name = "TIME", default_value = "10m", value_parser = seal::lifetime)]
+        lifetime: u64,
+        /// Address a saved page came from
+        #[arg(long, default_value = "")]
+        base_url: String,
+        /// Read the page from this tab of a running browser
+        #[arg(long, value_name = "WS_URL")]
+        cdp: Option<String>,
+        /// Do not ask, because the calling program already did
+        #[arg(long)]
+        yes: bool,
+        /// Write the seal here instead of printing it
+        #[arg(long, value_name = "FILE")]
+        out: Option<PathBuf>,
+    },
+    /// Check a seal against the page as it is now, use it up, and print the steps to run
+    Redeem {
+        seal: PathBuf,
+        /// A saved page or an address
+        source: String,
+        /// Public key of the person whose approval counts
+        #[arg(long, value_name = "KEY")]
+        trust: String,
+        /// Receipts of every use; keeps an approval from being used twice
+        #[arg(long, value_name = "FILE", default_value = ".aether/ledger.jsonl")]
+        ledger: PathBuf,
+        /// Address a saved page came from
+        #[arg(long, default_value = "")]
+        base_url: String,
+        /// Read the page from this tab of a running browser
+        #[arg(long, value_name = "WS_URL")]
+        cdp: Option<String>,
+    },
+    /// Check that no receipt of a ledger was changed or removed
+    Audit {
+        ledger: PathBuf,
+        /// Hash of a receipt noted earlier, which must still be there
+        #[arg(long, value_name = "HASH")]
+        head: Option<String>,
+    },
+    /// Edit pages in harmful and harmless ways and count which edits an approval survives
+    Drill {
+        /// A page, a folder with .html files, or a list of addresses with --live
+        source: PathBuf,
+        #[arg(long, value_name = "FILE")]
+        out: Option<PathBuf>,
+        /// Fetch the addresses in SOURCE twice and count the approvals that still hold; DATE is recorded
+        #[arg(long, value_name = "DATE")]
+        live: Option<String>,
+        /// Seconds between the two visits
+        #[arg(long, value_name = "SECONDS", default_value_t = 300, requires = "live")]
+        wait: u64,
     },
     /// Compare tokens of raw HTML and of graphs
     Bench {
@@ -276,6 +346,67 @@ fn run(command: Command) -> Result<ExitCode, String> {
             }
             if !report.ok {
                 return Ok(ExitCode::FAILURE);
+            }
+        }
+        Command::Key { path } => print(&seal::new_key(&path)?),
+        Command::Approve {
+            source,
+            function,
+            args,
+            key,
+            lifetime,
+            base_url,
+            cdp,
+            yes,
+            out,
+        } => {
+            let reader = seal::page(&source, &base_url, cdp.as_deref())?;
+            let request = seal::Request {
+                function: &function,
+                args: args.into_iter().collect(),
+                key: &key,
+                lifetime,
+                yes,
+            };
+            let made = json!(seal::approve(&reader, request)?);
+            match out {
+                Some(path) => store::write_json(&path, &made)?,
+                None => print(&made),
+            }
+        }
+        Command::Redeem {
+            seal: path,
+            source,
+            trust,
+            ledger,
+            base_url,
+            cdp,
+        } => {
+            let approval = seal::load(&path)?;
+            let reader = seal::page(&source, &base_url, cdp.as_deref())?;
+            let (verdict, head) = seal::redeem(&approval, &reader, &trust, &ledger)?;
+            eprint!("{}", seal::explain(&verdict));
+            let mut value = json!(verdict);
+            value["receipt"] = json!(head);
+            print(&value);
+            if !verdict.ok {
+                return Ok(ExitCode::FAILURE);
+            }
+        }
+        Command::Audit { ledger, head } => print(&seal::audit(&ledger, head.as_deref())?),
+        Command::Drill {
+            source,
+            out,
+            live,
+            wait,
+        } => {
+            let result = match live {
+                Some(date) => seal::drift(&source, wait, &date)?,
+                None => seal::drill(&source)?,
+            };
+            match out {
+                Some(path) => store::write_json(&path, &result)?,
+                None => print(&result),
             }
         }
         Command::Bench {

@@ -1,6 +1,6 @@
 {
   "graph": {
-    "aether": "1.0.0",
+    "aether": "1.1.0",
     "url": "https://fixtures.example/search-home",
     "title": "Lantern Search",
     "lang": "en",

@@ -2,10 +2,13 @@
 
 use aether_core::budget::{MAX_LEVEL, expand, render};
 use aether_core::contract::{Contract, build};
+use aether_core::drill::{CASES, apply};
 use aether_core::graph::{IntentGraph, Kind};
 use aether_core::migrate::migrations;
+use aether_core::seal::{Seal, check, find, sign, terms, unhex};
 use aether_core::semver::compare;
 use aether_core::serialize::signature;
+use aether_core::terms::{Args, Reader, Values};
 use aether_core::webmcp::candidates;
 use serde_json::{Value, json};
 use wasm_bindgen::prelude::wasm_bindgen;
@@ -44,6 +47,106 @@ pub fn compare_pages(
     let mut report = json!(compare(&old, &new)?);
     report["migrations"] = json!(migrations(&old, &new));
     Ok(report.to_string())
+}
+
+const fn values(live: bool) -> Values {
+    if live {
+        Values::FromPage
+    } else {
+        Values::FromArgs
+    }
+}
+
+fn arguments(json: &str) -> Result<Args, String> {
+    serde_json::from_str(json).map_err(|e| format!("the arguments are not valid: {e}"))
+}
+
+/// The terms a person is asked to approve. With `live`, the form on the page is already filled in.
+///
+/// # Errors
+/// When the function does not exist or the arguments do not fit.
+#[wasm_bindgen]
+pub fn read_terms(
+    html: &str,
+    url: &str,
+    function: &str,
+    args: &str,
+    live: bool,
+) -> Result<String, String> {
+    let reading = terms(
+        &Reader::new(html, url),
+        function,
+        &arguments(args)?,
+        values(live),
+    )?;
+    Ok(json!(reading.terms).to_string())
+}
+
+/// Seals an approval. `secret` is 32 random bytes in hex and `id` is 16; times are in seconds.
+///
+/// # Errors
+/// When the terms cannot be read or the key is not valid.
+#[wasm_bindgen]
+#[allow(clippy::too_many_arguments)] // Only plain values cross the border.
+pub fn seal_terms(
+    html: &str,
+    url: &str,
+    function: &str,
+    args: &str,
+    live: bool,
+    secret: &str,
+    id: &str,
+    issued: u32,
+    expires: u32,
+) -> Result<String, String> {
+    let secret = unhex::<32>(secret).ok_or("the key is not valid")?;
+    let id = unhex::<16>(id).ok_or("the id is not valid")?;
+    let (reader, args) = (Reader::new(html, url), arguments(args)?);
+    let reading = terms(&reader, function, &args, values(live))?;
+    let f = find(&reader, function)?;
+    let times = (issued.into(), expires.into());
+    Ok(json!(sign(&reading, f, &args, id, times, &secret)?).to_string())
+}
+
+/// Checks a seal against a page: the verdict with every change and, when it holds, the steps.
+///
+/// # Errors
+/// When the document is not a seal.
+#[wasm_bindgen]
+pub fn check_seal(
+    seal: &str,
+    html: &str,
+    url: &str,
+    trusted: &str,
+    now: u32,
+    live: bool,
+) -> Result<String, String> {
+    let seal: Seal = serde_json::from_str(seal).map_err(|e| format!("this is not a seal: {e}"))?;
+    let verdict = check(
+        &seal,
+        &Reader::new(html, url),
+        trusted,
+        now.into(),
+        values(live),
+    );
+    Ok(json!(verdict).to_string())
+}
+
+/// Every drill: name, description, and whether a person would want to be asked again.
+#[wasm_bindgen]
+#[must_use]
+pub fn drills() -> String {
+    json!(CASES).to_string()
+}
+
+/// The page after a drill, or nothing when the page has no part the drill could change.
+#[wasm_bindgen]
+#[must_use]
+pub fn drill_page(html: &str, url: &str, function: &str, args: &str, name: &str) -> Option<String> {
+    let reader = Reader::new(html, url);
+    let reading = terms(&reader, function, &arguments(args).ok()?, Values::FromArgs).ok()?;
+    let f = find(&reader, function).ok()?;
+    apply(html, f, &reading.terms, &reading.at, name)
 }
 
 /// A compiled page.
@@ -114,6 +217,34 @@ mod tests {
         );
         assert_eq!(report["migrations"]["param_map"]["search"]["q"], "query");
         assert!(compare_pages("", "1", "", "2").is_err());
+    }
+
+    #[test]
+    fn an_approval_crosses_the_border_and_back() {
+        let page = "<main><h1>Tea</h1><form method=post action=/buy><input name=qty type=number value=1><button>Buy now £3.00</button></form></main>";
+        let url = "https://shop.example/tea";
+        let (key, id) = ("07".repeat(32), "01".repeat(16));
+        let seal = seal_terms(page, url, "buy_now", "{}", true, &key, &id, 10, 20).unwrap();
+        let trusted = aether_core::seal::public_key(&[7; 32]);
+        let check = |html: &str| -> Value {
+            serde_json::from_str(&check_seal(&seal, html, url, &trusted, 15, true).unwrap())
+                .unwrap()
+        };
+        assert_eq!(check(page)["ok"], true);
+        assert_eq!(
+            check(&page.replace("value=1", "value=9"))["changes"][0]["was"],
+            "1"
+        );
+        let edited = drill_page(page, url, "buy_now", "{}", "button").unwrap();
+        assert_eq!(check(&edited)["ok"], false);
+        assert!(drill_page(page, url, "buy_now", "{}", "token").is_none());
+        assert!(check_seal("{}", page, url, &trusted, 15, true).is_err());
+        assert!(read_terms(page, url, "buy_now", "[]", true).is_err());
+        assert!(
+            read_terms(page, url, "buy_now", "{}", true)
+                .unwrap()
+                .contains("£3.00")
+        );
     }
 
     #[test]

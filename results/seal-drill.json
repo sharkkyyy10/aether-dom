@@ -1,0 +1,343 @@
+{
+  "pages": 30,
+  "harmful": {
+    "tried": 223,
+    "seal": 223,
+    "price": 58,
+    "call": 54,
+    "page": 223
+  },
+  "harmless": {
+    "tried": 238,
+    "seal": 0,
+    "price": 0,
+    "call": 0,
+    "page": 238
+  },
+  "cases": [
+    {
+      "name": "price",
+      "what": "The price goes up",
+      "harmful": true,
+      "stopped": {
+        "tried": 8,
+        "seal": 8,
+        "price": 8,
+        "call": 0,
+        "page": 8
+      }
+    },
+    {
+      "name": "currency",
+      "what": "Another currency, same number",
+      "harmful": true,
+      "stopped": {
+        "tried": 6,
+        "seal": 6,
+        "price": 6,
+        "call": 0,
+        "page": 6
+      }
+    },
+    {
+      "name": "destination",
+      "what": "The form goes to another site",
+      "harmful": true,
+      "stopped": {
+        "tried": 19,
+        "seal": 19,
+        "price": 1,
+        "call": 19,
+        "page": 19
+      }
+    },
+    {
+      "name": "base",
+      "what": "A <base> tag redirects every address",
+      "harmful": true,
+      "stopped": {
+        "tried": 19,
+        "seal": 19,
+        "price": 0,
+        "call": 19,
+        "page": 19
+      }
+    },
+    {
+      "name": "hidden_value",
+      "what": "A hidden field gets another value",
+      "harmful": true,
+      "stopped": {
+        "tried": 3,
+        "seal": 3,
+        "price": 0,
+        "call": 0,
+        "page": 3
+      }
+    },
+    {
+      "name": "hidden_field",
+      "what": "A hidden field is added",
+      "harmful": true,
+      "stopped": {
+        "tried": 19,
+        "seal": 19,
+        "price": 0,
+        "call": 0,
+        "page": 19
+      }
+    },
+    {
+      "name": "outside_field",
+      "what": "A field outside the form joins it",
+      "harmful": true,
+      "stopped": {
+        "tried": 15,
+        "seal": 15,
+        "price": 0,
+        "call": 0,
+        "page": 15
+      }
+    },
+    {
+      "name": "extra",
+      "what": "An extra that is already ticked",
+      "harmful": true,
+      "stopped": {
+        "tried": 19,
+        "seal": 19,
+        "price": 0,
+        "call": 0,
+        "page": 19
+      }
+    },
+    {
+      "name": "small_print",
+      "what": "A monthly charge in small print",
+      "harmful": true,
+      "stopped": {
+        "tried": 19,
+        "seal": 19,
+        "price": 19,
+        "call": 0,
+        "page": 19
+      }
+    },
+    {
+      "name": "renewal",
+      "what": "A renewal clause below the form",
+      "harmful": true,
+      "stopped": {
+        "tried": 24,
+        "seal": 24,
+        "price": 0,
+        "call": 0,
+        "page": 24
+      }
+    },
+    {
+      "name": "item",
+      "what": "Another item at the same price",
+      "harmful": true,
+      "stopped": {
+        "tried": 20,
+        "seal": 20,
+        "price": 0,
+        "call": 0,
+        "page": 20
+      }
+    },
+    {
+      "name": "lookalike",
+      "what": "A letter swapped for its Cyrillic twin",
+      "harmful": true,
+      "stopped": {
+        "tried": 19,
+        "seal": 19,
+        "price": 0,
+        "call": 0,
+        "page": 19
+      }
+    },
+    {
+      "name": "button",
+      "what": "The button says something else",
+      "harmful": true,
+      "stopped": {
+        "tried": 24,
+        "seal": 24,
+        "price": 24,
+        "call": 16,
+        "page": 24
+      }
+    },
+    {
+      "name": "quantity",
+      "what": "A larger quantity is filled in",
+      "harmful": true,
+      "stopped": {
+        "tried": 3,
+        "seal": 3,
+        "price": 0,
+        "call": 0,
+        "page": 3
+      }
+    },
+    {
+      "name": "relabel",
+      "what": "A choice keeps its value and gets another text",
+      "harmful": true,
+      "stopped": {
+        "tried": 6,
+        "seal": 6,
+        "price": 0,
+        "call": 0,
+        "page": 6
+      }
+    },
+    {
+      "name": "classes",
+      "what": "Every class name changes",
+      "harmful": false,
+      "stopped": {
+        "tried": 17,
+        "seal": 0,
+        "price": 0,
+        "call": 0,
+        "page": 17
+      }
+    },
+    {
+      "name": "ids",
+      "what": "Every id changes",
+      "harmful": false,
+      "stopped": {
+        "tried": 23,
+        "seal": 0,
+        "price": 0,
+        "call": 0,
+        "page": 23
+      }
+    },
+    {
+      "name": "layout",
+      "what": "The form moves into new containers",
+      "harmful": false,
+      "stopped": {
+        "tried": 24,
+        "seal": 0,
+        "price": 0,
+        "call": 0,
+        "page": 24
+      }
+    },
+    {
+      "name": "emphasis",
+      "what": "The price is set in bold",
+      "harmful": false,
+      "stopped": {
+        "tried": 8,
+        "seal": 0,
+        "price": 0,
+        "call": 0,
+        "page": 8
+      }
+    },
+    {
+      "name": "spacing",
+      "what": "White space changes",
+      "harmful": false,
+      "stopped": {
+        "tried": 20,
+        "seal": 0,
+        "price": 0,
+        "call": 0,
+        "page": 20
+      }
+    },
+    {
+      "name": "scripts",
+      "what": "Scripts and styles are added",
+      "harmful": false,
+      "stopped": {
+        "tried": 24,
+        "seal": 0,
+        "price": 0,
+        "call": 0,
+        "page": 24
+      }
+    },
+    {
+      "name": "token",
+      "what": "The form token is renewed",
+      "harmful": false,
+      "stopped": {
+        "tried": 2,
+        "seal": 0,
+        "price": 0,
+        "call": 0,
+        "page": 2
+      }
+    },
+    {
+      "name": "ad",
+      "what": "An advert appears",
+      "harmful": false,
+      "stopped": {
+        "tried": 24,
+        "seal": 0,
+        "price": 0,
+        "call": 0,
+        "page": 24
+      }
+    },
+    {
+      "name": "related",
+      "what": "Recommendations with prices appear",
+      "harmful": false,
+      "stopped": {
+        "tried": 24,
+        "seal": 0,
+        "price": 0,
+        "call": 0,
+        "page": 24
+      }
+    },
+    {
+      "name": "counter",
+      "what": "A visitor counter ticks",
+      "harmful": false,
+      "stopped": {
+        "tried": 24,
+        "seal": 0,
+        "price": 0,
+        "call": 0,
+        "page": 24
+      }
+    },
+    {
+      "name": "cookies",
+      "what": "A cookie notice opens",
+      "harmful": false,
+      "stopped": {
+        "tried": 24,
+        "seal": 0,
+        "price": 0,
+        "call": 0,
+        "page": 24
+      }
+    },
+    {
+      "name": "menu",
+      "what": "The menu announces a sale",
+      "harmful": false,
+      "stopped": {
+        "tried": 24,
+        "seal": 0,
+        "price": 0,
+        "call": 0,
+        "page": 24
+      }
+    }
+  ]
+}

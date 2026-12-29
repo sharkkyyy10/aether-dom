@@ -383,6 +383,9 @@ fn hostile_shapes_take_linear_time() {
         "<div><input name=a><button>x</button></div>",
         "<input type=radio name=r value=1 aria-label=a>",
         "<form><input name=q><button>Add to cart</button></form>",
+        "<div>£1 <h2>Related</h2>",
+        "<dl><dt>a<dd>£2.",
+        "<form method=post><p>£3. Then £4 a month. ",
     ];
     std::thread::scope(|scope| {
         for shape in shapes {
@@ -392,6 +395,11 @@ fn hostile_shapes_take_linear_time() {
                 let graph = aether_core::analyze(&html, "");
                 let view = aether_core::budget::render(&graph, 500, 3);
                 assert!(view.is_object());
+                let reader = aether_core::terms::Reader::new(&html, "");
+                for f in graph.functions.iter().take(24) {
+                    let args = aether_core::terms::Args::new();
+                    let _ = reader.read(f, &args, aether_core::terms::Values::FromPage);
+                }
                 let took = start.elapsed().as_secs();
                 assert!(took < 20, "{shape} took {took} s");
             });
