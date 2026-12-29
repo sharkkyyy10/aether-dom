@@ -1,0 +1,198 @@
+{
+  "aether": "1.0.0",
+  "source": "live pages fetched on 2026-12-29",
+  "estimate": "ceil(bytes / 4)",
+  "budget": 500,
+  "median_html_tokens": 21253.0,
+  "median_graph_tokens": 452.5,
+  "median_ratio": 47.61,
+  "median_ratio_full": 4.47,
+  "pages": [
+    {
+      "page": "https://en.wikipedia.org/wiki/Tide",
+      "html_tokens": 263218,
+      "graph_tokens": 452,
+      "full_tokens": 96093,
+      "ratio": 582.34,
+      "lod": 0
+    },
+    {
+      "page": "https://fr.wikipedia.org/wiki/Phare",
+      "html_tokens": 150121,
+      "graph_tokens": 450,
+      "full_tokens": 41327,
+      "ratio": 333.6,
+      "lod": 0
+    },
+    {
+      "page": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/form",
+      "html_tokens": 49328,
+      "graph_tokens": 449,
+      "full_tokens": 11936,
+      "ratio": 109.86,
+      "lod": 0
+    },
+    {
+      "page": "https://docs.python.org/3/library/json.html",
+      "html_tokens": 29291,
+      "graph_tokens": 454,
+      "full_tokens": 8390,
+      "ratio": 64.52,
+      "lod": 0
+    },
+    {
+      "page": "https://doc.rust-lang.org/std/vec/struct.Vec.html",
+      "html_tokens": 239237,
+      "graph_tokens": 444,
+      "full_tokens": 100751,
+      "ratio": 538.82,
+      "lod": 1
+    },
+    {
+      "page": "https://news.ycombinator.com/",
+      "html_tokens": 8356,
+      "graph_tokens": 464,
+      "full_tokens": 3408,
+      "ratio": 18.01,
+      "lod": 1
+    },
+    {
+      "page": "https://www.gov.uk/browse/driving",
+      "html_tokens": 17246,
+      "graph_tokens": 460,
+      "full_tokens": 1683,
+      "ratio": 37.49,
+      "lod": 1
+    },
+    {
+      "page": "https://www.gov.uk/book-theory-test",
+      "html_tokens": 19859,
+      "graph_tokens": 456,
+      "full_tokens": 2454,
+      "ratio": 43.55,
+      "lod": 1
+    },
+    {
+      "page": "https://www.w3.org/TR/wai-aria-1.2/",
+      "html_tokens": 352674,
+      "graph_tokens": 454,
+      "full_tokens": 46511,
+      "ratio": 776.81,
+      "lod": 0
+    },
+    {
+      "page": "https://books.toscrape.com/",
+      "html_tokens": 12824,
+      "graph_tokens": 449,
+      "full_tokens": 2537,
+      "ratio": 28.56,
+      "lod": 1
+    },
+    {
+      "page": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "html_tokens": 2320,
+      "graph_tokens": 442,
+      "full_tokens": 649,
+      "ratio": 5.25,
+      "lod": 2
+    },
+    {
+      "page": "https://quotes.toscrape.com/",
+      "html_tokens": 2766,
+      "graph_tokens": 470,
+      "full_tokens": 1162,
+      "ratio": 5.89,
+      "lod": 1
+    },
+    {
+      "page": "https://quotes.toscrape.com/login",
+      "html_tokens": 470,
+      "graph_tokens": 185,
+      "full_tokens": 185,
+      "ratio": 2.54,
+      "lod": 3
+    },
+    {
+      "page": "https://github.com/rust-lang/rust",
+      "html_tokens": 80560,
+      "graph_tokens": 433,
+      "full_tokens": 3329,
+      "ratio": 186.05,
+      "lod": 0
+    },
+    {
+      "page": "https://github.com/login",
+      "html_tokens": 11477,
+      "graph_tokens": 330,
+      "full_tokens": 330,
+      "ratio": 34.78,
+      "lod": 3
+    },
+    {
+      "page": "https://pypi.org/project/requests/",
+      "html_tokens": 83577,
+      "graph_tokens": 454,
+      "full_tokens": 16898,
+      "ratio": 184.09,
+      "lod": 0
+    },
+    {
+      "page": "https://www.gutenberg.org/ebooks/1342",
+      "html_tokens": 6424,
+      "graph_tokens": 453,
+      "full_tokens": 2204,
+      "ratio": 14.18,
+      "lod": 1
+    },
+    {
+      "page": "https://arxiv.org/list/cs.IR/recent",
+      "html_tokens": 22512,
+      "graph_tokens": 455,
+      "full_tokens": 11028,
+      "ratio": 49.48,
+      "lod": 1
+    },
+    {
+      "page": "https://www.bbc.co.uk/news",
+      "html_tokens": 260561,
+      "graph_tokens": 446,
+      "full_tokens": 7635,
+      "ratio": 584.22,
+      "lod": 0
+    },
+    {
+      "page": "https://www.service-public.fr/",
+      "html_tokens": 19994,
+      "graph_tokens": 437,
+      "full_tokens": 3346,
+      "ratio": 45.75,
+      "lod": 1
+    },
+    {
+      "page": "https://www.openstreetmap.org/about",
+      "html_tokens": 4431,
+      "graph_tokens": 467,
+      "full_tokens": 921,
+      "ratio": 9.49,
+      "lod": 1
+    },
+    {
+      "page": "https://www.nasa.gov/",
+      "html_tokens": 90681,
+      "graph_tokens": 454,
+      "full_tokens": 3023,
+      "ratio": 199.74,
+      "lod": 0
+    }
+  ],
+  "failed": [
+    {
+      "page": "https://www.debian.org/",
+      "why": "cannot reach https://www.debian.org/robots.txt: Connection reset by peer (os error 104)"
+    },
+    {
+      "page": "https://stackoverflow.com/questions/11227809",
+      "why": "https://stackoverflow.com/questions/11227809 answered 403 Forbidden"
+    }
+  ]
+}

@@ -48,6 +48,7 @@ name = "aether-wasm"
 version = "1.0.0"
 dependencies = [
  "aether-core",
+ "serde_json",
  "wasm-bindgen",
 ]
 

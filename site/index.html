@@ -26,10 +26,188 @@
     <script src="/boot.js"></script>
   </head>
   <body>
+    <a class="skip" href="#playground">Skip to the playground</a>
+    <header class="bar">
+      <a class="mark" href="/">Aether-DOM</a>
+      <nav aria-label="Main">
+        <a href="#playground">Playground</a>
+        <a href="#how">How it works</a>
+        <a href="#numbers">Numbers</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/sharkkyyy10/aether-dom">GitHub</a>
+      </nav>
+    </header>
     <main>
-      <h1>Every website becomes an API</h1>
-      <p>Aether-DOM compiles a web page into typed, callable functions that fit a token budget.</p>
+      <section class="hero">
+        <div>
+          <h1>Every website becomes an API</h1>
+          <p class="lead">
+            Aether-DOM compiles a web page into typed functions and facts, in as few tokens as you allow. An agent reads
+            <code>search(query: string)</code> instead of the HTML around it.
+          </p>
+        </div>
+        <dl class="block" id="title-block" aria-label="Measured on live pages"></dl>
+      </section>
+
+      <section id="playground" aria-labelledby="playground-title">
+        <h2 id="playground-title">Playground</h2>
+        <p>
+          The engine runs in this tab. Pick a page or paste your own HTML; nothing leaves your browser. Amber marks what
+          can be called, cyan marks what can be read.
+        </p>
+        <div class="controls">
+          <label for="sample">Page</label>
+          <select id="sample"></select>
+          <button type="button" id="paste-toggle" aria-expanded="false" aria-controls="paste">Paste HTML</button>
+        </div>
+        <form id="paste" hidden>
+          <label for="paste-html">HTML source</label>
+          <textarea id="paste-html" rows="8" spellcheck="false"></textarea>
+          <button type="submit">Compile</button>
+        </form>
+        <p id="problem" role="alert"></p>
+        <div class="bench">
+          <figure class="sheet">
+            <iframe id="page" sandbox="" title="The page, with every detected region outlined"></iframe>
+            <figcaption id="page-note"></figcaption>
+          </figure>
+          <div class="graph">
+            <div class="budget">
+              <label for="budget">Token budget</label>
+              <input id="budget" type="range" min="100" max="2000" step="25" value="500" />
+              <output id="budget-value" for="budget">500</output>
+            </div>
+            <p class="count" aria-live="polite">
+              <strong id="tokens">…</strong> tokens <span id="versus"></span>
+            </p>
+            <section id="json" class="json" aria-label="Intent graph" tabindex="0"></section>
+            <p class="hint">Follow an underlined marker to read the part the budget left out.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="how" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <div class="steps">
+          <div>
+            <h3>Compile, don't summarise</h3>
+            <p>
+              Forms, search boxes, buttons, menus and pagers become functions with typed parameters. Each one carries the
+              exact steps to run it, on selectors that match a single element. Tables, lists and text become data. The
+              same page always gives the same result, and no language model is involved.
+            </p>
+          </div>
+          <div>
+            <h3>Keep to the budget</h3>
+            <p>
+              The budget is a hard limit. Whatever does not fit is replaced by a marker with a count and an id, and
+              <code>aether expand</code> shows that part. Following every marker recovers the whole graph.
+            </p>
+          </div>
+          <div>
+            <h3>Learn a template once</h3>
+            <p>
+              Pages with the same structure share a template. In the sample shop, a second product page costs 127 tokens: only its values are sent. Its complete graph takes 506 tokens and its HTML 790.
+            </p>
+          </div>
+          <div>
+            <h3>Report changes</h3>
+            <p>
+              After an action, <code>aether diff</code> lists what changed: a cart count going from 0 to 1, a message that
+              appeared. <code>aether verify</code> fetches known pages again and fails when a function no longer fits.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="numbers" aria-labelledby="numbers-title">
+        <h2 id="numbers-title">Numbers</h2>
+        <div id="chart"></div>
+      </section>
+
+      <section class="split" id="limits" aria-labelledby="limits-title">
+        <h2 id="limits-title">What it does not do</h2>
+<div>
+        <ul class="plain">
+          <li>
+            It never runs scripts. A page that scripts build has to be read from a browser that is already running, with
+            <code>--cdp</code>. Shadow roots and frames are not read.
+          </li>
+          <li>
+            A small budget leaves things out. On a long article, 500 tokens hold the outline and markers, not the text.
+          </li>
+          <li>
+            Detection follows rules. They score 100% on the 30 sample pages, but those pages were used to write the rules.
+            On live pages expect missed and misnamed regions.
+          </li>
+          <li>Side effects are inferred from labels and form methods. Ask a person before anything that costs money.</li>
+          <li>Tokens are estimated as bytes divided by four. Real tokenizers differ.</li>
+        </ul>
+      </div>
+</section>
+
+      <section class="split" id="install" aria-labelledby="install-title">
+        <h2 id="install-title">Install</h2>
+<div>
+        <pre tabindex="0"><code>cargo install --git https://github.com/sharkkyyy10/aether-dom aether-cli
+
+aether fetch https://books.toscrape.com --budget 500 --save books.json
+aether expand books.json search
+aether diff before.json after.json</code></pre>
+        <p>
+          <code>aether fetch</code> obeys robots.txt, names itself, and stops at 10 seconds or 5 MB. Downloads for Linux,
+          macOS and Windows are on the
+          <a href="https://github.com/sharkkyyy10/aether-dom/releases">releases page</a>.
+        </p>
+      </div>
+</section>
+
+      <section class="split" id="prior-art" aria-labelledby="prior-title">
+        <h2 id="prior-title">Prior art</h2>
+<div>
+        <p>
+          Close prior art exists. Aether-DOM builds on it, and what is new is the combination rather than any single
+          technique. Accessibility-tree snapshots, browser-use and reader-mode extractors describe a page; this project
+          compiles it into functions.
+        </p>
+        <ul class="plain">
+          <li>
+            Websites turned into APIs for agents: <a href="https://www.ycombinator.com/companies/rindler">Rindler</a>,
+            <a href="https://www.ycombinator.com/companies/parse-bot">Parse</a>,
+            <a href="https://docs.notte.cc/product/anything-api">Notte's Anything API</a>,
+            <a href="https://pypi.org/project/site2cli/">site2cli</a> and
+            <a href="https://github.com/vectorlyapp/web-hacker">Vectorly</a>.
+          </li>
+          <li>
+            Sites that declare their own tools: the
+            <a href="https://github.com/webmachinelearning/webmcp">WebMCP proposal</a>,
+            <a href="https://github.com/GoogleChromeLabs/webmcp-tools">Chrome's WebMCP tools and evals</a>, and
+            <a href="https://blog.cloudflare.com/webmcp/">Cloudflare's WebMCP switch</a>.
+          </li>
+          <li>
+            Versioned tool contracts:
+            <a href="https://gravitee.io/corpus/gen-1753/software-repository/semantic-versioning.html"
+              >Gravitee's guidance on semantic versioning</a
+            >.
+          </li>
+        </ul>
+      </div>
+</section>
+
+      <section class="split" id="privacy" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">Privacy</h2>
+<div>
+        <p>
+          This site is a set of static files. It has no accounts, analytics or cookies, and it never requests another
+          website. HTML you paste stays in this tab and is gone when you close it. The command line talks only to the
+          addresses you give it.
+        </p>
+      </div>
+</section>
     </main>
+    <footer class="bar">
+      <p>MIT licence. <a href="https://github.com/sharkkyyy10/aether-dom">Source and issues on GitHub</a></p>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
