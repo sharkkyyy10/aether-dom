@@ -58,6 +58,9 @@ return `false` for one it has seen.
 `npm run race` in `site` compares both ways against a page that swaps a hidden payee on a timer, on `pointerdown`
 and in a submit handler: [results/seal-race.json](../results/seal-race.json).
 
+`press(engine, seal, trustedKey, button, spend)` does the same for a button. The [browser extension](phone.md) uses both
+and lets a phone sign.
+
 ## Limits
 
 - A seal covers what the page shows and sends. The server can still do something else. The seal and the ledger are

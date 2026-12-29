@@ -28,7 +28,7 @@ $ aether file fixtures/pages/login.html
 cargo install --locked --git https://github.com/sharkkyyy10/aether-dom aether-cli
 ```
 
-The [releases page](https://github.com/sharkkyyy10/aether-dom/releases) has binaries for Linux (x64, arm64), macOS (arm64) and Windows (x64), with checksums.
+The [releases page](https://github.com/sharkkyyy10/aether-dom/releases) has binaries for Linux (x64, arm64), macOS (arm64) and Windows (x64), with checksums, and the browser extension.
 
 ## Read a page
 
@@ -85,6 +85,22 @@ These are 27 kinds of edits to the sample pages. The edits and the rules have th
 Sources: [seal-drill.json](results/seal-drill.json), [seal-live.json](results/seal-live.json), [seal-race.json](results/seal-race.json).
 
 [docs/seals.md](docs/seals.md) explains what is sealed, how to integrate it, and what it cannot do. The most important limits: a seal covers what the page shows and sends, not what the server does afterwards, and the key must be out of the agent's reach.
+
+## Approve on your phone
+
+The browser extension holds every payment, whoever pressed the button, until your phone has signed what the page says.
+The site does not have to cooperate, and the phone needs no app.
+
+| Check | Question |
+|---|---|
+| **Mirror** | Do visitors without your account get the same price? |
+| **Memory** | Is this the recipient from last time? |
+| **Guard** | Is the page still what you approved when the button is pressed? |
+| **Settlement** | Does the confirmation page say what you approved? |
+
+Browser and phone talk through an encrypted relay that cannot read the messages. [docs/phone.md](docs/phone.md) has the
+set-up in five steps, the protocol and the limits, or [try it with your own phone](https://aether-dom.shantpaulchanditala.workers.dev/#seal)
+without installing anything. `aether settle` and `aether mirror` do the last and the first check on the command line.
 
 ## Check the contract of your own site
 
@@ -151,6 +167,8 @@ Close prior art exists. Aether-DOM builds on it, and what is new is the combinat
 - Websites turned into APIs for agents: [Rindler](https://www.ycombinator.com/companies/rindler), [Parse](https://www.ycombinator.com/companies/parse-bot), [Notte's Anything API](https://docs.notte.cc/product/anything-api), [site2cli](https://pypi.org/project/site2cli/) and [Vectorly](https://github.com/vectorlyapp/web-hacker).
 - Sites that declare their own tools: the [WebMCP proposal](https://github.com/webmachinelearning/webmcp), [Chrome's WebMCP tools and evals](https://github.com/GoogleChromeLabs/webmcp-tools), and [Cloudflare's WebMCP switch](https://blog.cloudflare.com/webmcp/).
 - Checking that nothing moved between approval and action: [Atomicity for Agents](https://arxiv.org/abs/2603.00476) stops at any change of the page and leaves a short gap before the click, [Execution-Bound Authorization](https://arxiv.org/abs/2612.00103) binds an approval to one exact call at a gateway, [a study of purchase agents](https://arxiv.org/abs/2612.05226) shows models forwarding changed orders, and [AP2](https://ap2-protocol.org/overview/) signs carts together with the merchant. Seals compare the meaning of a page that knows nothing about them.
+- Approvals on a second device: [Agent2FA](https://github.com/stone16/agent2fa) asks on a phone before an agent presses pay, delete or send, and [Agent Guard](https://chromewebstore.google.com/detail/agent-guard/fkabpbgnhomcmenmgbjhgpjkepngjdki) adds a PIN and spending caps. Here the phone signs the terms, and that signature decides at the click.
+- Comparing prices between visitors: [$heriff](https://arxiv.org/pdf/1307.4531.pdf) did it with many volunteers in 2013. The mirror asks one question for one purchase.
 - Versioned tool contracts: [Gravitee's guidance on semantic versioning](https://gravitee.io/corpus/gen-1753/software-repository/semantic-versioning.html), and the rename guides that vendors write by hand.
 
 ## Develop
@@ -167,6 +185,8 @@ bash scripts/check.sh   # the whole gate: Rust, WebAssembly, site, browser tests
 | `crates/aether-wasm` | Browser bindings |
 | `zig` | The optional scanner behind the `zig-accel` feature |
 | `fixtures` | 30 sample pages with labels and expected output, contract pairs, a checkout to seal, a recorded browser session |
-| `site`, `worker` | The website and the worker that serves it |
+| `site`, `worker` | The website with the approval page, and the worker that serves it |
+| `site/extension` | The browser extension |
+| `relay` | The worker between browser and phone |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the [build plan](docs/BUILD_PLAN.md). Licensed under [MIT](LICENSE).

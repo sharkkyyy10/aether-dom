@@ -16,7 +16,7 @@ checksum = "5a7de6b57eacbfc41e2b56113b8ddc1e884ec7f65c10f8613d90923444f195bc"
 
 [[package]]
 name = "aether-cli"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "aether-core",
  "clap",
@@ -32,7 +32,7 @@ dependencies = [
 
 [[package]]
 name = "aether-core"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "ed25519-dalek",
  "ego-tree",
@@ -49,7 +49,7 @@ dependencies = [
 
 [[package]]
 name = "aether-wasm"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "aether-core",
  "serde_json",
