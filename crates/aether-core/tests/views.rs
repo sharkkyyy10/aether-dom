@@ -392,11 +392,12 @@ fn hostile_shapes_take_linear_time() {
             scope.spawn(move || {
                 let html = shape.repeat(400_000 / shape.len());
                 let start = std::time::Instant::now();
-                let graph = aether_core::analyze(&html, "");
-                let view = aether_core::budget::render(&graph, 500, 3);
-                assert!(view.is_object());
                 let reader = aether_core::terms::Reader::new(&html, "");
-                for f in graph.functions.iter().take(24) {
+                let graph = &reader.graph;
+                let view = aether_core::budget::render(graph, 500, 3);
+                assert!(view.is_object());
+                // As many functions as one check of a seal looks at.
+                for f in graph.functions.iter().take(8) {
                     let args = aether_core::terms::Args::new();
                     let _ = reader.read(f, &args, aether_core::terms::Values::FromPage);
                 }

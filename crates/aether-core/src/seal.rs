@@ -17,7 +17,7 @@ const FORMAT: u32 = 1;
 /// Put in front of the signed bytes, so that a signature made for something else never fits.
 const DOMAIN: &[u8] = b"aether-seal-v1\n";
 /// Most functions compared with an approval.
-const CANDIDATES: usize = 24;
+const CANDIDATES: usize = 8;
 
 /// A signed approval.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -242,25 +242,31 @@ pub fn check(seal: &Seal, reader: &Reader, trusted: &str, now: u64, values: Valu
             shared,
         ))
     });
-    let best = close
+    let mut best: Option<(usize, Reading, Vec<Change>)> = None;
+    for f in close
         .into_iter()
         .filter(|f| f.effect > Effect::Read || f.name == seal.terms.function)
         .take(CANDIDATES)
-        .map(|f| {
-            let reading = reader.read(f, &seal.args, values);
-            let mut changes = compare(&seal.terms, &reading.terms);
-            if values == Values::FromArgs {
-                changes.extend(reading.problems.iter().map(|p| Change {
-                    weight: Weight::Break,
-                    what: "call".into(),
-                    was: String::new(),
-                    now: p.clone(),
-                }));
-            }
-            (reading, changes)
-        })
-        .min_by_key(|(_, c)| c.iter().filter(|c| c.weight == Weight::Break).count());
-    let Some((reading, changes)) = best else {
+    {
+        let reading = reader.read(f, &seal.args, values);
+        let mut changes = compare(&seal.terms, &reading.terms);
+        if values == Values::FromArgs {
+            changes.extend(reading.problems.iter().map(|p| Change {
+                weight: Weight::Break,
+                what: "call".into(),
+                was: String::new(),
+                now: p.clone(),
+            }));
+        }
+        let breaks = changes.iter().filter(|c| c.weight == Weight::Break).count();
+        if best.as_ref().is_none_or(|(least, ..)| breaks < *least) {
+            best = Some((breaks, reading, changes));
+        }
+        if breaks == 0 {
+            break;
+        }
+    }
+    let Some((_, reading, changes)) = best else {
         let gone = Change {
             weight: Weight::Break,
             what: "action".into(),
