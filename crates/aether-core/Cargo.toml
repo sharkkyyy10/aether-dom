@@ -13,6 +13,7 @@ zig-accel = []
 
 [dependencies]
 ego-tree.workspace = true
+indexmap.workspace = true
 memchr.workspace = true
 scraper.workspace = true
 serde.workspace = true

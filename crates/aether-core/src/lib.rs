@@ -2,12 +2,21 @@
 
 pub mod clean;
 pub mod extract;
+pub mod graph;
+pub mod intents;
 pub mod prescan;
+pub mod schema;
 pub mod selector;
 pub mod text;
 
 /// Version of the engine and of every document it writes.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Compiles a page into its intent graph. `url` is recorded as is and may be empty.
+#[must_use]
+pub fn analyze(html: &str, url: &str) -> graph::IntentGraph {
+    intents::graph(&extract::Doc::parse(html), url)
+}
 
 /// Token estimate used everywhere in this project: four bytes per token, rounded up.
 #[must_use]

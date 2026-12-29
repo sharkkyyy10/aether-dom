@@ -12,6 +12,7 @@ repository = "https://github.com/sharkkyyy10/aether-dom"
 [workspace.dependencies]
 aether-core = { path = "crates/aether-core" }
 ego-tree = "0.11"
+indexmap = { version = "2", features = ["serde"] }
 memchr = "2"
 proptest = "1"
 scraper = { version = "0.29", default-features = false, features = ["deterministic"] }
