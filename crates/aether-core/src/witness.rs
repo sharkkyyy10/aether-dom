@@ -3,6 +3,7 @@
 //! A seal proves that the page kept its word until the button was pressed. [`mirror`] asks whether other
 //! visitors get the same deal, and [`settle`] whether the confirmation matches what was approved.
 
+use crate::graph::Effect;
 use crate::seal::Seal;
 use crate::terms::{Args, Fact, FactKind, Reader, Terms, Values};
 use crate::text::{has_any, words};
@@ -165,6 +166,42 @@ pub fn headline(terms: &Terms) -> Option<Money> {
             )
         })
         .or_else(|| largest(money().flat_map(|f| amounts(&f.value)).collect()))
+}
+
+/// Buttons that complete something without saying what.
+const COMPLETES: [&str; 20] = [
+    "finish",
+    "complete",
+    "confirm",
+    "submit",
+    "send",
+    "place",
+    "done",
+    "accept",
+    "agree",
+    "authorise",
+    "authorize",
+    "approve",
+    "ok",
+    "yes",
+    "terminer",
+    "finaliser",
+    "confirmer",
+    "valider",
+    "envoyer",
+    "accepter",
+];
+
+/// True for a payment, and for a button like "Finish" on a page that states a total.
+#[must_use]
+pub fn spends(terms: &Terms) -> bool {
+    let total = |f: &Fact| {
+        f.kind == FactKind::Money && is_total(f) && amounts(&f.value).iter().any(|m| m.cents > 0)
+    };
+    terms.effect == Effect::Payment
+        || (terms.effect != Effect::Read
+            && has_any(&words(&terms.button), &COMPLETES)
+            && terms.facts.iter().any(total))
 }
 
 /// What the page after an action says about it.
@@ -403,6 +440,23 @@ mod tests {
             &Reader::new(&page, "https://shop.example/done"),
         );
         (s.outcome, s.notes.join("; "))
+    }
+
+    #[test]
+    fn a_vague_button_beside_a_total_spends_money() {
+        let judge = |button: &str, total: &str| {
+            let page = format!(
+                "<main><h1>Overview</h1><div>{total}</div><button id=go>{button}</button></main>"
+            );
+            let reader = Reader::new(&page, URL);
+            let (f, args) = reader.locate("#go").unwrap();
+            spends(&reader.read(f, &args, Values::FromPage).terms)
+        };
+        assert!(judge("Finish", "Total: $32.39"));
+        assert!(judge("Pay now", ""));
+        assert!(!judge("Finish", "Total: $0.00"));
+        assert!(!judge("Finish", "Step 3 of 3"));
+        assert!(!judge("Remove", "Total: $32.39"));
     }
 
     #[test]

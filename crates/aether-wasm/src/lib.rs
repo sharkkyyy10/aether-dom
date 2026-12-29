@@ -10,7 +10,7 @@ use aether_core::semver::compare;
 use aether_core::serialize::signature;
 use aether_core::terms::{Args, Reader, Values};
 use aether_core::webmcp::candidates;
-use aether_core::witness::{mirror, settle};
+use aether_core::witness::{mirror, settle, spends};
 use serde_json::{Value, json};
 use wasm_bindgen::prelude::wasm_bindgen;
 
@@ -136,13 +136,15 @@ pub fn prepare_seal(
     Ok(json!(prepare(&reading, f, &args, id, times, key)?).to_string())
 }
 
-/// The function that sending or pressing an element would call: name, arguments and side effect.
+/// The function that sending or pressing an element would call: name, arguments, side effect, and whether it
+/// spends money, which the page around it can tell too.
 #[wasm_bindgen]
 #[must_use]
 pub fn locate(html: &str, url: &str, css: &str) -> Option<String> {
     let reader = Reader::new(html, url);
     let (f, args) = reader.locate(css)?;
-    Some(json!({ "fn": f.name, "args": args, "effect": f.effect }).to_string())
+    let spends = spends(&reader.read(f, &args, Values::FromPage).terms);
+    Some(json!({ "fn": f.name, "args": args, "effect": f.effect, "spends": spends }).to_string())
 }
 
 /// Compares the page an action led to with the approval.

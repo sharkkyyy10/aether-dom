@@ -16,7 +16,7 @@ interface Outcome {
 
 /** Words that make a control worth a closer look. The engine decides; this only has to miss nothing. */
 const MAYBE =
-  /pay|buy|order|purchase|check ?out|subscri|donat|transfer|send|book|reserv|confirm|bid|renew|upgrade|top.?up|deposit|withdraw|trial|complete|finish|submit|place|achet|command|abonn|valider|r[ée]gler|don\b|virement|bestell|kauf|zahl|buch|compr|pagar|pedido|acquist|ordina|paga|koop|bestel|[£$€¥₹]\s?\d|\d\s?[£$€¥₹]/i;
+  /pay|buy|order|purchase|check ?out|subscri|donat|transfer|send|book|reserv|confirm|bid|renew|upgrade|top.?up|deposit|withdraw|trial|complete|finish|submit|place|done|accept|agree|authori|approve|\bok\b|\byes\b|terminer|finaliser|envoyer|achet|command|abonn|valider|r[ée]gler|don\b|virement|bestell|kauf|zahl|buch|compr|pagar|pedido|acquist|ordina|paga|koop|bestel|[£$€¥₹]\s?\d|\d\s?[£$€¥₹]/i;
 /** Words that can hardly mean anything else. A control with them stays shut when the engine cannot read it. */
 const SURELY =
   /^\W*((place|submit|complete|confirm) (your |my |the )?(order|purchase|payment|booking)|(buy|pay|order|subscribe|donate|checkout) ?(now|with\b.*|[£$€¥₹].*|.*\d[.,]\d\d.*)|pay|donate|payer|payer maintenant|commander|passer (la )?commande|acheter|jetzt kaufen|zahlungspflichtig bestellen|(comprar|pagar) ahora|pagar|acquista ora|paga ora)\W*$/i;
@@ -42,6 +42,13 @@ const ready = () => {
   });
   return started;
 };
+
+interface Found {
+  fn: string;
+  args: object;
+  effect: string;
+  spends: boolean;
+}
 
 type Way =
   | { by: "click"; el: HTMLElement }
@@ -126,8 +133,8 @@ async function decide(way: Way) {
       "To go on without a check, turn approvals off in the extension.",
     ]);
   }
-  const { fn, args, effect } = JSON.parse(found) as { fn: string; args: object; effect: string };
-  const asks = effect === "payment" || (settings?.mode === "changes" && effect === "mutating");
+  const { fn, args, effect, spends } = JSON.parse(found) as Found;
+  const asks = spends || (settings?.mode === "changes" && effect === "mutating");
   if (!asks) return letThrough(way);
 
   const form = way.el instanceof HTMLFormElement ? way.el : (way.el as HTMLButtonElement).form;

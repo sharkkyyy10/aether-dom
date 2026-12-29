@@ -193,6 +193,14 @@ const WAYS: Record<string, { html: string; go: (tab: Page) => Promise<unknown>; 
     sent: "lamp",
   },
 };
+WAYS["a button that only says Finish, beside a total"] = {
+  html: paying(
+    "done.onclick = () => fetch('/orders', { method: 'POST', body: 'lamp' })",
+    '<h1>Overview</h1><div>Total: $32.39</div><button id="done" type="button">Finish</button>',
+  ),
+  go: (tab) => tab.getByRole("button", { name: "Finish" }).click(),
+  sent: "lamp",
+};
 for (const [name, way] of Object.entries(WAYS)) {
   test(`nothing is sent before the approval: ${name}`, async ({ world }) => {
     const { shop, phone, tab } = world;

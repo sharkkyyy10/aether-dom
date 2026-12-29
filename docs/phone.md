@@ -47,7 +47,8 @@ The extension keeps a receipt for each approval in a hash chain. **Save receipts
 ## What is held
 
 The extension looks at buttons, submitted forms, and forms that a script sends with `form.submit()`. The engine then
-decides what the action does. **Ask before payments** holds what spends money. **Ask before anything that changes
+decides what the action does. **Ask before payments** holds what spends
+money. That includes a button such as "Finish" or "Confirm" on a page that states a total. **Ask before anything that changes
 something** also holds actions such as posting or deleting. When a button says "Pay now" but cannot be read, for
 example because it is in a shadow root, it stays shut.
 
@@ -87,6 +88,7 @@ npm run build                    # the site in dist, the extension in dist-exten
   the script sends; settlement is then the check that is left.
 - Whoever has your unlocked phone can approve. Whoever photographs the QR code before you scan it can answer first;
   compare the digits.
+- A button that only says "Continue" or "Next" is not held, even if it pays.
 - Words that mark a payment are known in English and French, with some in German, Spanish, Italian and Dutch.
 - The tests run the real extension in Chromium against an emulated phone. The wake-up call was tested with Chrome's
   push service. Physical phones have not been tested.
