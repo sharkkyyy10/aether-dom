@@ -1,0 +1,405 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/dashboard-analytics",
+    "title": "Overview · Gauge",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "open_sidebar",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n1"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Sidebar]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "export_csv",
+        "node": "n2",
+        "effect": "read",
+        "params": {},
+        "do": [
+          {
+            "op": "click",
+            "target": "css:[data-testid=export-csv]"
+          }
+        ]
+      },
+      {
+        "fn": "filter",
+        "node": "n3",
+        "effect": "read",
+        "params": {
+          "range": {
+            "type": "enum",
+            "values": [
+              "7d",
+              "28d",
+              "90d"
+            ],
+            "labels": [
+              "Last 7 days",
+              "Last 28 days",
+              "Last 90 days"
+            ],
+            "default": "28d",
+            "label": "Date range"
+          },
+          "device": {
+            "type": "enum",
+            "values": [
+              "all",
+              "mobile",
+              "desktop"
+            ],
+            "label": "Device"
+          },
+          "compare": {
+            "type": "bool",
+            "label": "Compare with previous period"
+          }
+        },
+        "do": [
+          {
+            "op": "select",
+            "target": "css:select[name=range]",
+            "param": "range"
+          },
+          {
+            "op": "select",
+            "target": "css:select[name=device]",
+            "param": "device"
+          },
+          {
+            "op": "check",
+            "target": "css:input[name=compare]",
+            "param": "compare"
+          },
+          {
+            "op": "submit",
+            "target": "css:[data-testid=report-filters]"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Sidebar",
+        "at": "nav[aria-label=Sidebar]",
+        "fn": [
+          "open_sidebar"
+        ],
+        "items": [
+          {
+            "name": "Overview",
+            "url": "/overview"
+          },
+          {
+            "name": "Traffic",
+            "url": "/traffic"
+          },
+          {
+            "name": "Funnels",
+            "url": "/funnels"
+          },
+          {
+            "name": "Billing",
+            "url": "/billing"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "action",
+        "name": "Export CSV",
+        "at": "[data-testid=export-csv]",
+        "fn": [
+          "export_csv"
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "filter",
+        "at": "[data-testid=report-filters]",
+        "fn": [
+          "filter"
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "list",
+        "at": "[data-testid=stats]",
+        "info": {
+          "count": 4,
+          "fields": {
+            "title": "text",
+            "value": "number",
+            "delta": "number"
+          }
+        },
+        "items": [
+          {
+            "title": "Visitors",
+            "value": "48,210",
+            "delta": "+12%"
+          },
+          {
+            "title": "Sessions",
+            "value": "61,904",
+            "delta": "+9%"
+          },
+          {
+            "title": "Bounce rate",
+            "value": "41%",
+            "delta": "-3%"
+          },
+          {
+            "title": "Orders",
+            "value": "1,322",
+            "delta": "+4%"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "table",
+        "at": "[data-testid=top-pages]",
+        "info": {
+          "rows": 6,
+          "columns": {
+            "Page": "text",
+            "Views": "number",
+            "Average time": "text",
+            "Revenue": "money"
+          }
+        },
+        "items": [
+          [
+            "/",
+            "18,204",
+            "0:42",
+            "$0.00"
+          ],
+          [
+            "/pricing",
+            "9,118",
+            "1:31",
+            "$4,210.00"
+          ],
+          [
+            "/blog/queues",
+            "7,406",
+            "3:12",
+            "$310.00"
+          ],
+          [
+            "/signup",
+            "5,022",
+            "1:05",
+            "$12,940.00"
+          ],
+          [
+            "/docs",
+            "4,870",
+            "2:48",
+            "$95.00"
+          ],
+          [
+            "/about",
+            "1,204",
+            "0:38",
+            "$0.00"
+          ]
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/dashboard-analytics",
+    "title": "Overview · Gauge",
+    "lang": "en",
+    "lod": 3,
+    "fns": [
+      {
+        "fn": "filter",
+        "params": {
+          "range": {
+            "type": "enum",
+            "values": [
+              "7d",
+              "28d",
+              "90d"
+            ],
+            "labels": [
+              "Last 7 days",
+              "Last 28 days",
+              "Last 90 days"
+            ],
+            "default": "28d"
+          },
+          "device": {
+            "type": "enum",
+            "values": [
+              "all",
+              "mobile",
+              "desktop"
+            ]
+          },
+          "compare": {
+            "type": "bool"
+          }
+        },
+        "do": [
+          {
+            "op": "select",
+            "target": "css:select[name=range]",
+            "param": "range"
+          },
+          {
+            "op": "select",
+            "target": "css:select[name=device]",
+            "param": "device"
+          },
+          {
+            "op": "check",
+            "target": "css:input[name=compare]",
+            "param": "compare"
+          },
+          {
+            "op": "submit",
+            "target": "css:[data-testid=report-filters]"
+          }
+        ]
+      },
+      {
+        "fn": "export_csv",
+        "do": [
+          {
+            "op": "click",
+            "target": "css:[data-testid=export-csv]"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Sidebar",
+        "fn": "open_sidebar",
+        "items": [
+          {
+            "name": "Overview",
+            "url": "/overview"
+          },
+          {
+            "name": "Traffic",
+            "url": "/traffic"
+          },
+          {
+            "name": "Funnels",
+            "url": "/funnels"
+          },
+          {
+            "name": "Billing",
+            "url": "/billing"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "table",
+        "rows": 6,
+        "columns": {
+          "Page": "text",
+          "Views": "number",
+          "Average time": "text",
+          "Revenue": "money"
+        },
+        "items": [
+          [
+            "/",
+            "18,204",
+            "0:42",
+            "$0.00"
+          ],
+          [
+            "/pricing",
+            "9,118",
+            "1:31",
+            "$4,210.00"
+          ],
+          [
+            "/blog/queues",
+            "7,406",
+            "3:12",
+            "$310.00"
+          ],
+          [
+            "/signup",
+            "5,022",
+            "1:05",
+            "$12,940.00"
+          ],
+          [
+            "/docs",
+            "4,870",
+            "2:48",
+            "$95.00"
+          ],
+          [
+            "/about",
+            "1,204",
+            "0:38",
+            "$0.00"
+          ]
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "list",
+        "count": 4,
+        "fields": {
+          "title": "text",
+          "value": "number",
+          "delta": "number"
+        },
+        "items": [
+          {
+            "title": "Visitors",
+            "value": "48,210",
+            "delta": "+12%"
+          },
+          {
+            "title": "Sessions",
+            "value": "61,904",
+            "delta": "+9%"
+          },
+          {
+            "title": "Bounce rate",
+            "value": "41%",
+            "delta": "-3%"
+          },
+          {
+            "title": "Orders",
+            "value": "1,322",
+            "delta": "+4%"
+          }
+        ]
+      }
+    ]
+  }
+}

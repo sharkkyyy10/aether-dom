@@ -1,0 +1,192 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/fr-inscription",
+    "title": "Inscription | Vélo Commun",
+    "lang": "fr",
+    "functions": [
+      {
+        "fn": "signup",
+        "node": "n1",
+        "effect": "mutating",
+        "params": {
+          "prenom": {
+            "type": "string",
+            "required": true,
+            "label": "Prénom"
+          },
+          "courriel": {
+            "type": "string",
+            "required": true,
+            "format": "email",
+            "label": "Courriel"
+          },
+          "mot_de_passe": {
+            "type": "string",
+            "required": true,
+            "format": "password",
+            "label": "Mot de passe"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#prenom",
+            "param": "prenom"
+          },
+          {
+            "op": "fill",
+            "target": "css:#courriel",
+            "param": "courriel"
+          },
+          {
+            "op": "fill",
+            "target": "css:#mdp",
+            "param": "mot_de_passe"
+          },
+          {
+            "op": "submit",
+            "target": "css:#inscription"
+          }
+        ]
+      },
+      {
+        "fn": "login",
+        "node": "n2",
+        "effect": "idempotent",
+        "params": {
+          "courriel": {
+            "type": "string",
+            "required": true,
+            "format": "email",
+            "label": "Courriel"
+          },
+          "mot_de_passe": {
+            "type": "string",
+            "required": true,
+            "format": "password",
+            "label": "Mot de passe"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#cx-courriel",
+            "param": "courriel"
+          },
+          {
+            "op": "fill",
+            "target": "css:#cx-mdp",
+            "param": "mot_de_passe"
+          },
+          {
+            "op": "submit",
+            "target": "css:#connexion"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "signup",
+        "name": "Inscription",
+        "at": "#inscription",
+        "fn": [
+          "signup"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "login",
+        "name": "Déjà membre ?",
+        "at": "#connexion",
+        "fn": [
+          "login"
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/fr-inscription",
+    "title": "Inscription | Vélo Commun",
+    "lang": "fr",
+    "lod": 3,
+    "fns": [
+      {
+        "fn": "login",
+        "effect": "idempotent",
+        "params": {
+          "courriel": {
+            "type": "string",
+            "required": true,
+            "format": "email"
+          },
+          "mot_de_passe": {
+            "type": "string",
+            "required": true,
+            "format": "password"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#cx-courriel",
+            "param": "courriel"
+          },
+          {
+            "op": "fill",
+            "target": "css:#cx-mdp",
+            "param": "mot_de_passe"
+          },
+          {
+            "op": "submit",
+            "target": "css:#connexion"
+          }
+        ]
+      },
+      {
+        "fn": "signup",
+        "effect": "mutating",
+        "params": {
+          "prenom": {
+            "type": "string",
+            "required": true
+          },
+          "courriel": {
+            "type": "string",
+            "required": true,
+            "format": "email"
+          },
+          "mot_de_passe": {
+            "type": "string",
+            "required": true,
+            "format": "password"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#prenom",
+            "param": "prenom"
+          },
+          {
+            "op": "fill",
+            "target": "css:#courriel",
+            "param": "courriel"
+          },
+          {
+            "op": "fill",
+            "target": "css:#mdp",
+            "param": "mot_de_passe"
+          },
+          {
+            "op": "submit",
+            "target": "css:#inscription"
+          }
+        ]
+      }
+    ],
+    "nodes": []
+  }
+}

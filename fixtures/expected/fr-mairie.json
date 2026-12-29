@@ -1,0 +1,313 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/fr-mairie",
+    "title": "Contacter la mairie | Ville de Saint-Aubin",
+    "lang": "fr",
+    "functions": [
+      {
+        "fn": "open_menu",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n1"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Menu]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "contact",
+        "node": "n3",
+        "effect": "mutating",
+        "params": {
+          "objet": {
+            "type": "enum",
+            "required": true,
+            "values": [
+              "voirie",
+              "ecole",
+              "autre"
+            ],
+            "label": "Objet"
+          },
+          "nom": {
+            "type": "string",
+            "required": true,
+            "label": "Nom"
+          },
+          "telephone": {
+            "type": "string",
+            "format": "tel",
+            "label": "Téléphone"
+          },
+          "message": {
+            "type": "string",
+            "required": true,
+            "label": "Message"
+          },
+          "photo": {
+            "type": "string",
+            "format": "file",
+            "label": "Photo"
+          }
+        },
+        "do": [
+          {
+            "op": "select",
+            "target": "css:#objet",
+            "param": "objet"
+          },
+          {
+            "op": "fill",
+            "target": "css:#nom",
+            "param": "nom"
+          },
+          {
+            "op": "fill",
+            "target": "css:#tel",
+            "param": "telephone"
+          },
+          {
+            "op": "fill",
+            "target": "css:#message",
+            "param": "message"
+          },
+          {
+            "op": "fill",
+            "target": "css:#photo",
+            "param": "photo"
+          },
+          {
+            "op": "submit",
+            "target": "css:form"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Menu",
+        "at": "nav[aria-label=Menu]",
+        "fn": [
+          "open_menu"
+        ],
+        "items": [
+          {
+            "name": "Démarches",
+            "url": "/demarches"
+          },
+          {
+            "name": "Agenda",
+            "url": "/agenda"
+          },
+          {
+            "name": "Équipements",
+            "url": "/equipements"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "content",
+        "at": "main",
+        "info": {
+          "title": "Contacter la mairie",
+          "lead": "Nous répondons sous trois jours ouvrés. Pour un acte d’état civil, passez plutôt par la page des démarches, où la demande est traitée automatiquement le jour même."
+        },
+        "items": [
+          {
+            "h": "Contacter la mairie"
+          },
+          {
+            "p": "Nous répondons sous trois jours ouvrés. Pour un acte d’état civil, passez plutôt par la page des démarches, où la demande est traitée automatiquement le jour même."
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "form_generic",
+        "name": "Envoyer",
+        "at": "form",
+        "fn": [
+          "contact"
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "table",
+        "name": "Horaires",
+        "at": "table",
+        "info": {
+          "rows": 3,
+          "columns": {
+            "Jour": "text",
+            "Matin": "text",
+            "Après-midi": "text"
+          }
+        },
+        "items": [
+          [
+            "Lundi",
+            "9h-12h",
+            "14h-17h"
+          ],
+          [
+            "Mercredi",
+            "9h-12h",
+            "fermé"
+          ],
+          [
+            "Vendredi",
+            "9h-12h",
+            "14h-16h"
+          ]
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/fr-mairie",
+    "title": "Contacter la mairie | Ville de Saint-Aubin",
+    "lang": "fr",
+    "lod": 3,
+    "fns": [
+      {
+        "fn": "contact",
+        "effect": "mutating",
+        "params": {
+          "objet": {
+            "type": "enum",
+            "required": true,
+            "values": [
+              "voirie",
+              "ecole",
+              "autre"
+            ]
+          },
+          "nom": {
+            "type": "string",
+            "required": true
+          },
+          "telephone": {
+            "type": "string",
+            "format": "tel"
+          },
+          "message": {
+            "type": "string",
+            "required": true
+          },
+          "photo": {
+            "type": "string",
+            "format": "file"
+          }
+        },
+        "do": [
+          {
+            "op": "select",
+            "target": "css:#objet",
+            "param": "objet"
+          },
+          {
+            "op": "fill",
+            "target": "css:#nom",
+            "param": "nom"
+          },
+          {
+            "op": "fill",
+            "target": "css:#tel",
+            "param": "telephone"
+          },
+          {
+            "op": "fill",
+            "target": "css:#message",
+            "param": "message"
+          },
+          {
+            "op": "fill",
+            "target": "css:#photo",
+            "param": "photo"
+          },
+          {
+            "op": "submit",
+            "target": "css:form"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Menu",
+        "fn": "open_menu",
+        "items": [
+          {
+            "name": "Démarches",
+            "url": "/demarches"
+          },
+          {
+            "name": "Agenda",
+            "url": "/agenda"
+          },
+          {
+            "name": "Équipements",
+            "url": "/equipements"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "content",
+        "title": "Contacter la mairie",
+        "lead": "Nous répondons sous trois jours ouvrés. Pour un acte d’état civil, passez plutôt par la page des démarches, où la demande est traitée automatiquement le jour même.",
+        "items": [
+          {
+            "h": "Contacter la mairie"
+          },
+          {
+            "p": "Nous répondons sous trois jours ouvrés. Pour un acte d’état civil, passez plutôt par la page des démarches, où la demande est traitée automatiquement le jour même."
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "table",
+        "name": "Horaires",
+        "rows": 3,
+        "columns": {
+          "Jour": "text",
+          "Matin": "text",
+          "Après-midi": "text"
+        },
+        "items": [
+          [
+            "Lundi",
+            "9h-12h",
+            "14h-17h"
+          ],
+          [
+            "Mercredi",
+            "9h-12h",
+            "fermé"
+          ],
+          [
+            "Vendredi",
+            "9h-12h",
+            "14h-16h"
+          ]
+        ]
+      }
+    ]
+  }
+}

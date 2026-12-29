@@ -1,12 +1,15 @@
 //! Compiles web pages into typed, callable functions.
 
+pub mod budget;
 pub mod clean;
+pub mod diff;
 pub mod extract;
 pub mod graph;
 pub mod intents;
 pub mod prescan;
 pub mod schema;
 pub mod selector;
+pub mod serialize;
 pub mod text;
 
 /// Version of the engine and of every document it writes.

@@ -1,0 +1,141 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/login",
+    "title": "Sign in | Paperstack",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "login",
+        "node": "n1",
+        "effect": "idempotent",
+        "params": {
+          "user_email": {
+            "type": "string",
+            "required": true,
+            "format": "email",
+            "label": "Email address"
+          },
+          "user_password": {
+            "type": "string",
+            "required": true,
+            "format": "password",
+            "label": "Password"
+          },
+          "user_remember": {
+            "type": "bool",
+            "label": "Keep me signed in"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#email",
+            "param": "user_email"
+          },
+          {
+            "op": "fill",
+            "target": "css:#password",
+            "param": "user_password"
+          },
+          {
+            "op": "check",
+            "target": "css:input[name='user[remember]']",
+            "param": "user_remember"
+          },
+          {
+            "op": "submit",
+            "target": "css:#login"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "login",
+        "name": "Sign in",
+        "at": "#login",
+        "fn": [
+          "login"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Forgot your password?",
+            "url": "/password/new"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/login",
+    "title": "Sign in | Paperstack",
+    "lang": "en",
+    "lod": 3,
+    "fns": [
+      {
+        "fn": "login",
+        "effect": "idempotent",
+        "params": {
+          "user_email": {
+            "type": "string",
+            "required": true,
+            "format": "email",
+            "label": "Email address"
+          },
+          "user_password": {
+            "type": "string",
+            "required": true,
+            "format": "password",
+            "label": "Password"
+          },
+          "user_remember": {
+            "type": "bool",
+            "label": "Keep me signed in"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#email",
+            "param": "user_email"
+          },
+          {
+            "op": "fill",
+            "target": "css:#password",
+            "param": "user_password"
+          },
+          {
+            "op": "check",
+            "target": "css:input[name='user[remember]']",
+            "param": "user_remember"
+          },
+          {
+            "op": "submit",
+            "target": "css:#login"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n2",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Forgot your password?",
+            "url": "/password/new"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,348 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/search-results",
+    "title": "tide tables - Lantern Search",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "search",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true,
+            "default": "tide tables",
+            "label": "Search the web"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=q]",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:form"
+          }
+        ]
+      },
+      {
+        "fn": "open_result_types",
+        "node": "n2",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n2"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:#tools",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "next_page",
+        "node": "n4",
+        "effect": "read",
+        "params": {},
+        "do": [
+          {
+            "op": "click",
+            "target": "css:#pnext"
+          }
+        ]
+      },
+      {
+        "fn": "go_to_page",
+        "node": "n4",
+        "effect": "read",
+        "params": {
+          "page": {
+            "type": "enum",
+            "required": true,
+            "values": [
+              "1",
+              "2",
+              "3"
+            ]
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:div[aria-label=Pagination]",
+            "param": "page"
+          }
+        ]
+      },
+      {
+        "fn": "open_footer",
+        "node": "n5",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n5"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:footer",
+            "param": "to"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "search",
+        "name": "Search the web",
+        "at": "form",
+        "fn": [
+          "search"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Result types",
+        "at": "#tools",
+        "fn": [
+          "open_result_types"
+        ],
+        "items": [
+          {
+            "name": "All",
+            "url": "/results?q=tide+tables"
+          },
+          {
+            "name": "Images",
+            "url": "/images?q=tide+tables"
+          },
+          {
+            "name": "News",
+            "url": "/news?q=tide+tables"
+          },
+          {
+            "name": "Maps",
+            "url": "/maps?q=tide+tables"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "list",
+        "at": "main > div:nth-of-type(1)",
+        "info": {
+          "count": 5,
+          "fields": {
+            "title": "text",
+            "text": "text",
+            "snip": "text",
+            "url": "url"
+          }
+        },
+        "items": [
+          {
+            "title": "UK tide tables, seven days ahead",
+            "text": "tides.example/uk",
+            "snip": "High and low water times for 500 ports, updated each morning from the national gauge network.",
+            "url": "https://tides.example/uk"
+          },
+          {
+            "title": "How to read a tide table",
+            "text": "harbour.example/learn",
+            "snip": "Heights are in metres above chart datum. Times are local. Here is what the columns mean.",
+            "url": "https://harbour.example/learn"
+          },
+          {
+            "title": "The 2027 almanac",
+            "text": "almanac.example/2027",
+            "snip": "Printed tables for every standard port, with moon phases and sunrise.",
+            "url": "https://almanac.example/2027"
+          },
+          {
+            "title": "Tides for surfers",
+            "text": "surf.example/tides",
+            "snip": "Why the push is better than the drop, and how to plan a session around it.",
+            "url": "https://surf.example/tides"
+          },
+          {
+            "title": "Spring and neap tides explained",
+            "text": "sea.example/spring",
+            "snip": "The sun and the moon pull together twice a month. This is what it does to the range.",
+            "url": "https://sea.example/spring"
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "paginate",
+        "name": "Pagination",
+        "at": "div[aria-label=Pagination]",
+        "fn": [
+          "next_page",
+          "go_to_page"
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "navigate",
+        "name": "Footer",
+        "at": "footer",
+        "fn": [
+          "open_footer"
+        ],
+        "items": [
+          {
+            "name": "Privacy",
+            "url": "/privacy"
+          },
+          {
+            "name": "Terms",
+            "url": "/terms"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/search-results",
+    "title": "tide tables - Lantern Search",
+    "lang": "en",
+    "lod": 1,
+    "fns": [
+      {
+        "fn": "search",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true,
+            "default": "tide tables"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=q]",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:form"
+          }
+        ]
+      },
+      {
+        "fn": "next_page",
+        "do": [
+          {
+            "op": "click",
+            "target": "css:#pnext"
+          }
+        ]
+      },
+      {
+        "fn": "go_to_page",
+        "params": {
+          "page": {
+            "type": "enum",
+            "required": true,
+            "values": [
+              "1",
+              "2",
+              "3"
+            ]
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:div[aria-label=Pagination]",
+            "param": "page"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Result types",
+        "fn": "open_result_types",
+        "items": [
+          {
+            "more": 4,
+            "expand": "n2"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "more": 2,
+            "expand": "n5"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "list",
+        "count": 5,
+        "fields": {
+          "title": "text",
+          "text": "text",
+          "snip": "text",
+          "url": "url"
+        },
+        "items": [
+          {
+            "title": "UK tide tables, seven days ahead",
+            "text": "tides.example/uk",
+            "snip": "High and low water times for 500 ports, updated each morning from the national gauge network.",
+            "url": "https://tides.example/uk"
+          },
+          {
+            "title": "How to read a tide table",
+            "text": "harbour.example/learn",
+            "snip": "Heights are in metres above chart datum. Times are local. Here is what the columns mean.",
+            "url": "https://harbour.example/learn"
+          },
+          {
+            "title": "The 2027 almanac",
+            "text": "almanac.example/2027",
+            "snip": "Printed tables for every standard port, with moon phases and sunrise.",
+            "url": "https://almanac.example/2027"
+          },
+          {
+            "title": "Tides for surfers",
+            "text": "surf.example/tides",
+            "snip": "Why the push is better than the drop, and how to plan a session around it.",
+            "url": "https://surf.example/tides"
+          },
+          {
+            "title": "Spring and neap tides explained",
+            "text": "sea.example/spring",
+            "snip": "The sun and the moon pull together twice a month. This is what it does to the range.",
+            "url": "https://sea.example/spring"
+          }
+        ]
+      }
+    ]
+  }
+}

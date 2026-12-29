@@ -1,0 +1,397 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/booking-hotel",
+    "title": "Rooms in Lisbon | Stayfar",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "open_account",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n1"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Account]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "check_availability",
+        "node": "n2",
+        "effect": "read",
+        "params": {
+          "destination": {
+            "type": "string",
+            "required": true,
+            "default": "Lisbon",
+            "label": "Where"
+          },
+          "check_in": {
+            "type": "string",
+            "required": true,
+            "format": "date",
+            "label": "Check in"
+          },
+          "check_out": {
+            "type": "string",
+            "required": true,
+            "format": "date",
+            "label": "Check out"
+          },
+          "guests": {
+            "type": "number",
+            "min": 1,
+            "max": 8,
+            "default": "2",
+            "label": "Guests"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#where",
+            "param": "destination"
+          },
+          {
+            "op": "fill",
+            "target": "css:#in",
+            "param": "check_in"
+          },
+          {
+            "op": "fill",
+            "target": "css:#out",
+            "param": "check_out"
+          },
+          {
+            "op": "fill",
+            "target": "css:#guests",
+            "param": "guests"
+          },
+          {
+            "op": "submit",
+            "target": "css:#availability"
+          }
+        ]
+      },
+      {
+        "fn": "filter",
+        "node": "n3",
+        "effect": "read",
+        "params": {
+          "max": {
+            "type": "number",
+            "min": 40,
+            "max": 400,
+            "label": "Highest price"
+          },
+          "breakfast": {
+            "type": "bool",
+            "label": "Breakfast included"
+          },
+          "pets": {
+            "type": "bool",
+            "label": "Pets welcome"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=max]",
+            "param": "max"
+          },
+          {
+            "op": "check",
+            "target": "css:input[name=breakfast]",
+            "param": "breakfast"
+          },
+          {
+            "op": "check",
+            "target": "css:input[name=pets]",
+            "param": "pets"
+          },
+          {
+            "op": "click",
+            "target": "css:main > div:nth-of-type(1) > button"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Account",
+        "at": "nav[aria-label=Account]",
+        "fn": [
+          "open_account"
+        ],
+        "items": [
+          {
+            "name": "Trips",
+            "url": "/trips"
+          },
+          {
+            "name": "Saved",
+            "url": "/saved"
+          },
+          {
+            "name": "Help",
+            "url": "/help"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "form_generic",
+        "name": "Check availability",
+        "at": "#availability",
+        "fn": [
+          "check_availability"
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "filter",
+        "name": "Show rooms",
+        "at": "main > div:nth-of-type(1)",
+        "fn": [
+          "filter"
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "list",
+        "at": "main > section",
+        "info": {
+          "count": 3,
+          "fields": {
+            "title": "text",
+            "text": "text",
+            "price": "money",
+            "text_2": "text",
+            "url": "url"
+          }
+        },
+        "items": [
+          {
+            "title": "Attic room",
+            "text": "Two windows over the tram line",
+            "price": "€84",
+            "text_2": "Reserve",
+            "url": "/book/attic"
+          },
+          {
+            "title": "Garden room",
+            "text": "Ground floor, opens on the lemon tree",
+            "price": "€97",
+            "text_2": "Reserve",
+            "url": "/book/garden"
+          },
+          {
+            "title": "Tiled room",
+            "text": "Original azulejos and a very deep bath",
+            "price": "€121",
+            "text_2": "Reserve",
+            "url": "/book/tiled"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "status",
+        "name": "live",
+        "at": "#live",
+        "info": {
+          "text": "3 rooms free"
+        }
+      },
+      {
+        "id": "n6",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Stayfar",
+            "url": "/"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/booking-hotel",
+    "title": "Rooms in Lisbon | Stayfar",
+    "lang": "en",
+    "lod": 1,
+    "fns": [
+      {
+        "fn": "check_availability",
+        "params": {
+          "destination": {
+            "type": "string",
+            "required": true,
+            "default": "Lisbon",
+            "label": "Where"
+          },
+          "check_in": {
+            "type": "string",
+            "required": true,
+            "format": "date"
+          },
+          "check_out": {
+            "type": "string",
+            "required": true,
+            "format": "date"
+          },
+          "guests": {
+            "type": "number",
+            "min": 1,
+            "max": 8,
+            "default": "2"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#where",
+            "param": "destination"
+          },
+          {
+            "op": "fill",
+            "target": "css:#in",
+            "param": "check_in"
+          },
+          {
+            "op": "fill",
+            "target": "css:#out",
+            "param": "check_out"
+          },
+          {
+            "op": "fill",
+            "target": "css:#guests",
+            "param": "guests"
+          },
+          {
+            "op": "submit",
+            "target": "css:#availability"
+          }
+        ]
+      },
+      {
+        "fn": "filter",
+        "params": {
+          "max": {
+            "type": "number",
+            "min": 40,
+            "max": 400,
+            "label": "Highest price"
+          },
+          "breakfast": {
+            "type": "bool"
+          },
+          "pets": {
+            "type": "bool"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=max]",
+            "param": "max"
+          },
+          {
+            "op": "check",
+            "target": "css:input[name=breakfast]",
+            "param": "breakfast"
+          },
+          {
+            "op": "check",
+            "target": "css:input[name=pets]",
+            "param": "pets"
+          },
+          {
+            "op": "click",
+            "target": "css:main > div:nth-of-type(1) > button"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Account",
+        "fn": "open_account",
+        "items": [
+          {
+            "name": "Trips",
+            "url": "/trips"
+          },
+          {
+            "more": 2,
+            "expand": "n1@1"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "status",
+        "name": "live",
+        "text": "3 rooms free"
+      },
+      {
+        "id": "n4",
+        "kind": "list",
+        "count": 3,
+        "fields": {
+          "title": "text",
+          "text": "text",
+          "price": "money",
+          "text_2": "text",
+          "url": "url"
+        },
+        "items": [
+          {
+            "title": "Attic room",
+            "text": "Two windows over the tram line",
+            "price": "€84",
+            "text_2": "Reserve",
+            "url": "/book/attic"
+          },
+          {
+            "title": "Garden room",
+            "text": "Ground floor, opens on the lemon tree",
+            "price": "€97",
+            "text_2": "Reserve",
+            "url": "/book/garden"
+          },
+          {
+            "more": 1,
+            "expand": "n4@2"
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Stayfar",
+            "url": "/"
+          }
+        ]
+      }
+    ]
+  }
+}

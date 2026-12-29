@@ -1,0 +1,319 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/settings-profile",
+    "title": "Settings | Orbit",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "open_main",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n1"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Main]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "save_profile",
+        "node": "n2",
+        "effect": "idempotent",
+        "params": {
+          "display_name": {
+            "type": "string",
+            "default": "Ines",
+            "label": "Display name"
+          },
+          "bio": {
+            "type": "string",
+            "label": "Bio"
+          },
+          "time_zone": {
+            "type": "enum",
+            "values": [
+              "UTC",
+              "Europe/Paris",
+              "Europe/Lisbon"
+            ],
+            "labels": [
+              "UTC",
+              "Paris",
+              "Lisbon"
+            ],
+            "default": "Europe/Paris",
+            "label": "Time zone"
+          },
+          "digest": {
+            "type": "bool",
+            "default": "true",
+            "label": "Send me a weekly digest"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#display",
+            "param": "display_name"
+          },
+          {
+            "op": "fill",
+            "target": "css:#bio",
+            "param": "bio"
+          },
+          {
+            "op": "select",
+            "target": "css:#tz",
+            "param": "time_zone"
+          },
+          {
+            "op": "check",
+            "target": "css:input[name=digest]",
+            "param": "digest"
+          },
+          {
+            "op": "submit",
+            "target": "css:#profile"
+          }
+        ]
+      },
+      {
+        "fn": "change_password",
+        "node": "n3",
+        "effect": "idempotent",
+        "params": {
+          "current": {
+            "type": "string",
+            "required": true,
+            "format": "password",
+            "label": "Current password"
+          },
+          "new": {
+            "type": "string",
+            "required": true,
+            "format": "password",
+            "label": "New password"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#old",
+            "param": "current"
+          },
+          {
+            "op": "fill",
+            "target": "css:#new",
+            "param": "new"
+          },
+          {
+            "op": "submit",
+            "target": "css:#change-password"
+          }
+        ]
+      },
+      {
+        "fn": "delete_my_account",
+        "node": "n4",
+        "effect": "idempotent",
+        "params": {},
+        "do": [
+          {
+            "op": "click",
+            "target": "css:#delete-account"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Main",
+        "at": "nav[aria-label=Main]",
+        "fn": [
+          "open_main"
+        ],
+        "items": [
+          {
+            "name": "Inbox",
+            "url": "/inbox"
+          },
+          {
+            "name": "Projects",
+            "url": "/projects"
+          },
+          {
+            "name": "Settings",
+            "url": "/settings"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "form_generic",
+        "name": "Profile",
+        "at": "#profile",
+        "fn": [
+          "save_profile"
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "form_generic",
+        "name": "Password",
+        "at": "#change-password",
+        "fn": [
+          "change_password"
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "action",
+        "name": "Delete my account",
+        "at": "#delete-account",
+        "fn": [
+          "delete_my_account"
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/settings-profile",
+    "title": "Settings | Orbit",
+    "lang": "en",
+    "lod": 3,
+    "fns": [
+      {
+        "fn": "save_profile",
+        "effect": "idempotent",
+        "params": {
+          "display_name": {
+            "type": "string",
+            "default": "Ines"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "time_zone": {
+            "type": "enum",
+            "values": [
+              "UTC",
+              "Europe/Paris",
+              "Europe/Lisbon"
+            ],
+            "labels": [
+              "UTC",
+              "Paris",
+              "Lisbon"
+            ],
+            "default": "Europe/Paris"
+          },
+          "digest": {
+            "type": "bool",
+            "default": "true"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#display",
+            "param": "display_name"
+          },
+          {
+            "op": "fill",
+            "target": "css:#bio",
+            "param": "bio"
+          },
+          {
+            "op": "select",
+            "target": "css:#tz",
+            "param": "time_zone"
+          },
+          {
+            "op": "check",
+            "target": "css:input[name=digest]",
+            "param": "digest"
+          },
+          {
+            "op": "submit",
+            "target": "css:#profile"
+          }
+        ]
+      },
+      {
+        "fn": "change_password",
+        "effect": "idempotent",
+        "params": {
+          "current": {
+            "type": "string",
+            "required": true,
+            "format": "password"
+          },
+          "new": {
+            "type": "string",
+            "required": true,
+            "format": "password"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#old",
+            "param": "current"
+          },
+          {
+            "op": "fill",
+            "target": "css:#new",
+            "param": "new"
+          },
+          {
+            "op": "submit",
+            "target": "css:#change-password"
+          }
+        ]
+      },
+      {
+        "fn": "delete_my_account",
+        "effect": "idempotent",
+        "do": [
+          {
+            "op": "click",
+            "target": "css:#delete-account"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Main",
+        "fn": "open_main",
+        "items": [
+          {
+            "name": "Inbox",
+            "url": "/inbox"
+          },
+          {
+            "name": "Projects",
+            "url": "/projects"
+          },
+          {
+            "name": "Settings",
+            "url": "/settings"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,400 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/shop-checkout",
+    "title": "Checkout | Northkiln",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "search",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true,
+            "label": "Search products"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#q",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:#site-search"
+          }
+        ]
+      },
+      {
+        "fn": "open_main",
+        "node": "n2",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n2"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Main]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "pay",
+        "node": "n4",
+        "effect": "payment",
+        "params": {
+          "full_name": {
+            "type": "string",
+            "required": true,
+            "label": "Full name"
+          },
+          "address": {
+            "type": "string",
+            "required": true,
+            "label": "Address"
+          },
+          "delivery": {
+            "type": "enum",
+            "values": [
+              "standard",
+              "express"
+            ],
+            "default": "standard",
+            "label": "Delivery"
+          },
+          "card_number": {
+            "type": "string",
+            "required": true,
+            "label": "Card number"
+          },
+          "cvc": {
+            "type": "string",
+            "required": true,
+            "label": "Security code"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#full-name",
+            "param": "full_name"
+          },
+          {
+            "op": "fill",
+            "target": "css:#address",
+            "param": "address"
+          },
+          {
+            "op": "choose",
+            "target": "css:#checkout",
+            "param": "delivery",
+            "name": "delivery"
+          },
+          {
+            "op": "fill",
+            "target": "css:#card",
+            "param": "card_number"
+          },
+          {
+            "op": "fill",
+            "target": "css:#cvc",
+            "param": "cvc"
+          },
+          {
+            "op": "submit",
+            "target": "css:#checkout"
+          }
+        ]
+      },
+      {
+        "fn": "open_footer",
+        "node": "n5",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n5"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:footer",
+            "param": "to"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "search",
+        "name": "Search products",
+        "at": "#site-search",
+        "fn": [
+          "search"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "at": "nav[aria-label=Main]",
+        "fn": [
+          "open_main"
+        ],
+        "items": [
+          {
+            "name": "Tableware",
+            "url": "/c/tableware"
+          },
+          {
+            "name": "Lighting",
+            "url": "/c/lighting"
+          },
+          {
+            "name": "Textiles",
+            "url": "/c/textiles"
+          },
+          {
+            "name": "Sale",
+            "url": "/sale"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "status",
+        "name": "cart count",
+        "at": "#cart-count",
+        "info": {
+          "text": "2"
+        }
+      },
+      {
+        "id": "n4",
+        "kind": "form_generic",
+        "name": "Payment",
+        "at": "#checkout",
+        "fn": [
+          "pay"
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "navigate",
+        "name": "Footer",
+        "at": "footer",
+        "fn": [
+          "open_footer"
+        ],
+        "items": [
+          {
+            "name": "Delivery",
+            "url": "/help/delivery"
+          },
+          {
+            "name": "Returns",
+            "url": "/help/returns"
+          },
+          {
+            "name": "About us",
+            "url": "/about"
+          },
+          {
+            "name": "Contact",
+            "url": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Northkiln",
+            "url": "/"
+          },
+          {
+            "name": "Cart 2",
+            "url": "/cart"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/shop-checkout",
+    "title": "Checkout | Northkiln",
+    "lang": "en",
+    "lod": 3,
+    "fns": [
+      {
+        "fn": "search",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#q",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:#site-search"
+          }
+        ]
+      },
+      {
+        "fn": "pay",
+        "effect": "payment",
+        "params": {
+          "full_name": {
+            "type": "string",
+            "required": true
+          },
+          "address": {
+            "type": "string",
+            "required": true
+          },
+          "delivery": {
+            "type": "enum",
+            "values": [
+              "standard",
+              "express"
+            ],
+            "default": "standard"
+          },
+          "card_number": {
+            "type": "string",
+            "required": true
+          },
+          "cvc": {
+            "type": "string",
+            "required": true,
+            "label": "Security code"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#full-name",
+            "param": "full_name"
+          },
+          {
+            "op": "fill",
+            "target": "css:#address",
+            "param": "address"
+          },
+          {
+            "op": "choose",
+            "target": "css:#checkout",
+            "param": "delivery",
+            "name": "delivery"
+          },
+          {
+            "op": "fill",
+            "target": "css:#card",
+            "param": "card_number"
+          },
+          {
+            "op": "fill",
+            "target": "css:#cvc",
+            "param": "cvc"
+          },
+          {
+            "op": "submit",
+            "target": "css:#checkout"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "fn": "open_main",
+        "items": [
+          {
+            "name": "Tableware",
+            "url": "/c/tableware"
+          },
+          {
+            "name": "Lighting",
+            "url": "/c/lighting"
+          },
+          {
+            "name": "Textiles",
+            "url": "/c/textiles"
+          },
+          {
+            "name": "Sale",
+            "url": "/sale"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "name": "Delivery",
+            "url": "/help/delivery"
+          },
+          {
+            "name": "Returns",
+            "url": "/help/returns"
+          },
+          {
+            "name": "About us",
+            "url": "/about"
+          },
+          {
+            "name": "Contact",
+            "url": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "status",
+        "name": "cart count",
+        "text": "2"
+      },
+      {
+        "id": "n6",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Northkiln",
+            "url": "/"
+          },
+          {
+            "name": "Cart 2",
+            "url": "/cart"
+          }
+        ]
+      }
+    ]
+  }
+}

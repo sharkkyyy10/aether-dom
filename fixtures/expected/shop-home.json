@@ -1,0 +1,410 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/shop-home",
+    "title": "Northkiln: things for the table",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "search",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true,
+            "label": "Search products"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#q",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:#site-search"
+          }
+        ]
+      },
+      {
+        "fn": "open_main",
+        "node": "n2",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n2"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Main]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "subscribe",
+        "node": "n6",
+        "effect": "mutating",
+        "params": {
+          "email": {
+            "type": "string",
+            "required": true,
+            "format": "email",
+            "label": "Email"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=email]",
+            "param": "email"
+          },
+          {
+            "op": "submit",
+            "target": "css:#main > form"
+          }
+        ]
+      },
+      {
+        "fn": "open_footer",
+        "node": "n7",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n7"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:footer",
+            "param": "to"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "search",
+        "name": "Search products",
+        "at": "#site-search",
+        "fn": [
+          "search"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "at": "nav[aria-label=Main]",
+        "fn": [
+          "open_main"
+        ],
+        "items": [
+          {
+            "name": "Tableware",
+            "url": "/c/tableware"
+          },
+          {
+            "name": "Lighting",
+            "url": "/c/lighting"
+          },
+          {
+            "name": "Textiles",
+            "url": "/c/textiles"
+          },
+          {
+            "name": "Sale",
+            "url": "/sale"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "status",
+        "name": "cart count",
+        "at": "#cart-count",
+        "info": {
+          "text": "0"
+        }
+      },
+      {
+        "id": "n4",
+        "kind": "content",
+        "at": "#main",
+        "info": {
+          "title": "Made slowly, used daily",
+          "lead": "Northkiln works with eleven small studios in the north of England. Every piece is thrown, blown or woven by hand, checked by one person and sent out in paper packaging that you can compost.",
+          "outline": [
+            "New this week"
+          ]
+        },
+        "items": [
+          {
+            "h": "Made slowly, used daily"
+          },
+          {
+            "p": "Northkiln works with eleven small studios in the north of England. Every piece is thrown, blown or woven by hand, checked by one person and sent out in paper packaging that you can compost."
+          },
+          {
+            "p": "Shop tableware"
+          },
+          {
+            "h": "New this week"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "list",
+        "at": "#main > div",
+        "info": {
+          "count": 4,
+          "fields": {
+            "title": "text",
+            "price": "money",
+            "url": "url"
+          }
+        },
+        "items": [
+          {
+            "title": "Ash bowl",
+            "price": "£24.00",
+            "url": "/p/ash-bowl"
+          },
+          {
+            "title": "Fen jug",
+            "price": "£38.50",
+            "url": "/p/fen-jug"
+          },
+          {
+            "title": "Moor plates",
+            "price": "£52.00",
+            "url": "/p/moor-plates"
+          },
+          {
+            "title": "Tarn glass",
+            "price": "£16.00",
+            "url": "/p/tarn-glass"
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "form_generic",
+        "name": "Letters from the kiln",
+        "at": "#main > form",
+        "fn": [
+          "subscribe"
+        ]
+      },
+      {
+        "id": "n7",
+        "kind": "navigate",
+        "name": "Footer",
+        "at": "footer",
+        "fn": [
+          "open_footer"
+        ],
+        "items": [
+          {
+            "name": "Delivery",
+            "url": "/help/delivery"
+          },
+          {
+            "name": "Returns",
+            "url": "/help/returns"
+          },
+          {
+            "name": "About us",
+            "url": "/about"
+          },
+          {
+            "name": "Contact",
+            "url": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "n8",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Northkiln",
+            "url": "/"
+          },
+          {
+            "name": "Cart 0",
+            "url": "/cart"
+          },
+          {
+            "name": "Shop tableware",
+            "url": "/c/tableware"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/shop-home",
+    "title": "Northkiln: things for the table",
+    "lang": "en",
+    "lod": 1,
+    "fns": [
+      {
+        "fn": "search",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#q",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:#site-search"
+          }
+        ]
+      },
+      {
+        "fn": "subscribe",
+        "effect": "mutating",
+        "params": {
+          "email": {
+            "type": "string",
+            "required": true,
+            "format": "email"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=email]",
+            "param": "email"
+          },
+          {
+            "op": "submit",
+            "target": "css:#main > form"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "fn": "open_main",
+        "items": [
+          {
+            "more": 4,
+            "expand": "n2"
+          }
+        ]
+      },
+      {
+        "id": "n7",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "more": 4,
+            "expand": "n7"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "status",
+        "name": "cart count",
+        "text": "0"
+      },
+      {
+        "id": "n4",
+        "kind": "content",
+        "title": "Made slowly, used daily",
+        "lead": "Northkiln works with eleven small studios in the north of England. Every piece is thrown, blown or woven by hand, checked by one person and sent out in paper packaging that you can compost.",
+        "outline": [
+          "New this week"
+        ],
+        "items": [
+          {
+            "h": "Made slowly, used daily"
+          },
+          {
+            "p": "Northkiln works with eleven small studios in the north of England. Every piece is thrown, blown or woven by hand, checked by one person and sent out in paper packaging that you can compost."
+          },
+          {
+            "p": "Shop tableware"
+          },
+          {
+            "h": "New this week"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "list",
+        "count": 4,
+        "fields": {
+          "title": "text",
+          "price": "money",
+          "url": "url"
+        },
+        "items": [
+          {
+            "title": "Ash bowl",
+            "price": "£24.00",
+            "url": "/p/ash-bowl"
+          },
+          {
+            "title": "Fen jug",
+            "price": "£38.50",
+            "url": "/p/fen-jug"
+          },
+          {
+            "title": "Moor plates",
+            "price": "£52.00",
+            "url": "/p/moor-plates"
+          },
+          {
+            "more": 1,
+            "expand": "n5@3"
+          }
+        ]
+      },
+      {
+        "id": "n8",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Northkiln",
+            "url": "/"
+          },
+          {
+            "more": 2,
+            "expand": "n8@1"
+          }
+        ]
+      }
+    ]
+  }
+}

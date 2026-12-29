@@ -1,0 +1,225 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/legacy-directory",
+    "title": "Ashby Village Business Directory",
+    "functions": [
+      {
+        "fn": "search",
+        "node": "n3",
+        "effect": "read",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=query]",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:form"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "content",
+        "at": "body > table > tbody > tr > td:nth-of-type(2)",
+        "info": {
+          "title": "Trades",
+          "lead": "This list is kept by the parish office and is brought up to date each spring. To add your business, ring the office on a weekday morning or leave a note with the clerk."
+        },
+        "items": [
+          {
+            "h": "Trades"
+          },
+          {
+            "p": "This list is kept by the parish office and is brought up to date each spring. To add your business, ring the office on a weekday morning or leave a note with the clerk."
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "table",
+        "at": "#trades",
+        "info": {
+          "rows": 4,
+          "columns": {
+            "Name": "text",
+            "Trade": "text",
+            "Telephone": "number",
+            "Since": "number"
+          }
+        },
+        "items": [
+          [
+            "J. Alder",
+            "Joiner",
+            "01530 555 101",
+            "1988"
+          ],
+          [
+            "Birch & Son",
+            "Plumber",
+            "01530 555 140",
+            "1974"
+          ],
+          [
+            "M. Hazel",
+            "Electrician",
+            "01530 555 122",
+            "2003"
+          ],
+          [
+            "Rowan Glass",
+            "Glazier",
+            "01530 555 177",
+            "1996"
+          ]
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "search",
+        "at": "form",
+        "fn": [
+          "search"
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Home",
+            "url": "index.htm"
+          },
+          {
+            "name": "Shops",
+            "url": "shops.htm"
+          },
+          {
+            "name": "Trades",
+            "url": "trades.htm"
+          },
+          {
+            "name": "Map",
+            "url": "map.htm"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/legacy-directory",
+    "title": "Ashby Village Business Directory",
+    "lod": 3,
+    "fns": [
+      {
+        "fn": "search",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=query]",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:form"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "content",
+        "title": "Trades",
+        "lead": "This list is kept by the parish office and is brought up to date each spring. To add your business, ring the office on a weekday morning or leave a note with the clerk.",
+        "items": [
+          {
+            "h": "Trades"
+          },
+          {
+            "p": "This list is kept by the parish office and is brought up to date each spring. To add your business, ring the office on a weekday morning or leave a note with the clerk."
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "table",
+        "rows": 4,
+        "columns": {
+          "Name": "text",
+          "Trade": "text",
+          "Telephone": "number",
+          "Since": "number"
+        },
+        "items": [
+          [
+            "J. Alder",
+            "Joiner",
+            "01530 555 101",
+            "1988"
+          ],
+          [
+            "Birch & Son",
+            "Plumber",
+            "01530 555 140",
+            "1974"
+          ],
+          [
+            "M. Hazel",
+            "Electrician",
+            "01530 555 122",
+            "2003"
+          ],
+          [
+            "Rowan Glass",
+            "Glazier",
+            "01530 555 177",
+            "1996"
+          ]
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Home",
+            "url": "index.htm"
+          },
+          {
+            "name": "Shops",
+            "url": "shops.htm"
+          },
+          {
+            "name": "Trades",
+            "url": "trades.htm"
+          },
+          {
+            "name": "Map",
+            "url": "map.htm"
+          }
+        ]
+      }
+    ]
+  }
+}

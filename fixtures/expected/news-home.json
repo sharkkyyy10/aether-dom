@@ -1,0 +1,261 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/news-home",
+    "title": "The Estuary Post",
+    "lang": "en-GB",
+    "functions": [
+      {
+        "fn": "open_sections",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n1"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Sections]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "open_footer",
+        "node": "n3",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n3"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:footer",
+            "param": "to"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Sections",
+        "at": "nav[aria-label=Sections]",
+        "fn": [
+          "open_sections"
+        ],
+        "items": [
+          {
+            "name": "Local",
+            "url": "/local"
+          },
+          {
+            "name": "Business",
+            "url": "/business"
+          },
+          {
+            "name": "Sport",
+            "url": "/sport"
+          },
+          {
+            "name": "Culture",
+            "url": "/culture"
+          },
+          {
+            "name": "Weather",
+            "url": "/weather"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "list",
+        "at": "main > section",
+        "info": {
+          "count": 4,
+          "fields": {
+            "title": "text",
+            "text": "text",
+            "date": "text",
+            "url": "url"
+          }
+        },
+        "items": [
+          {
+            "title": "Ferry returns after nine years",
+            "text": "The first crossing left at dawn with 140 people on board.",
+            "date": "06:10",
+            "url": "/local/ferry-returns"
+          },
+          {
+            "title": "Boatyard takes on thirty apprentices",
+            "text": "A full order book until 2029 means the yard is hiring again.",
+            "date": "Yesterday",
+            "url": "/business/boatyard-orders"
+          },
+          {
+            "title": "Church organ plays again",
+            "text": "Volunteers spent four winters on 1,900 pipes.",
+            "date": "Yesterday",
+            "url": "/culture/organ-restored"
+          },
+          {
+            "title": "Rowers win by a canvas",
+            "text": "The women's eight held on against the tide.",
+            "date": "Tuesday",
+            "url": "/sport/rowers-win"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "navigate",
+        "name": "Footer",
+        "at": "footer",
+        "fn": [
+          "open_footer"
+        ],
+        "items": [
+          {
+            "name": "About",
+            "url": "/about"
+          },
+          {
+            "name": "Corrections",
+            "url": "/corrections"
+          },
+          {
+            "name": "Jobs",
+            "url": "/jobs"
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "The Estuary Post home",
+            "url": "/"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/news-home",
+    "title": "The Estuary Post",
+    "lang": "en-GB",
+    "lod": 3,
+    "fns": [],
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Sections",
+        "fn": "open_sections",
+        "items": [
+          {
+            "name": "Local",
+            "url": "/local"
+          },
+          {
+            "name": "Business",
+            "url": "/business"
+          },
+          {
+            "name": "Sport",
+            "url": "/sport"
+          },
+          {
+            "name": "Culture",
+            "url": "/culture"
+          },
+          {
+            "name": "Weather",
+            "url": "/weather"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "name": "About",
+            "url": "/about"
+          },
+          {
+            "name": "Corrections",
+            "url": "/corrections"
+          },
+          {
+            "name": "Jobs",
+            "url": "/jobs"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "list",
+        "count": 4,
+        "fields": {
+          "title": "text",
+          "text": "text",
+          "date": "text",
+          "url": "url"
+        },
+        "items": [
+          {
+            "title": "Ferry returns after nine years",
+            "text": "The first crossing left at dawn with 140 people on board.",
+            "date": "06:10",
+            "url": "/local/ferry-returns"
+          },
+          {
+            "title": "Boatyard takes on thirty apprentices",
+            "text": "A full order book until 2029 means the yard is hiring again.",
+            "date": "Yesterday",
+            "url": "/business/boatyard-orders"
+          },
+          {
+            "title": "Church organ plays again",
+            "text": "Volunteers spent four winters on 1,900 pipes.",
+            "date": "Yesterday",
+            "url": "/culture/organ-restored"
+          },
+          {
+            "title": "Rowers win by a canvas",
+            "text": "The women's eight held on against the tide.",
+            "date": "Tuesday",
+            "url": "/sport/rowers-win"
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "The Estuary Post home",
+            "url": "/"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,338 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/news-article",
+    "title": "Ferry returns after nine years | The Estuary Post",
+    "lang": "en-GB",
+    "functions": [
+      {
+        "fn": "open_sections",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n1"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Sections]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "post_comment",
+        "node": "n4",
+        "effect": "mutating",
+        "params": {
+          "nickname": {
+            "type": "string",
+            "required": true,
+            "label": "Name"
+          },
+          "comment": {
+            "type": "string",
+            "required": true,
+            "label": "Comment"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=nickname]",
+            "param": "nickname"
+          },
+          {
+            "op": "fill",
+            "target": "css:textarea[name=comment]",
+            "param": "comment"
+          },
+          {
+            "op": "submit",
+            "target": "css:#comment"
+          }
+        ]
+      },
+      {
+        "fn": "open_footer",
+        "node": "n5",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n5"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:footer",
+            "param": "to"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Sections",
+        "at": "nav[aria-label=Sections]",
+        "fn": [
+          "open_sections"
+        ],
+        "items": [
+          {
+            "name": "Local",
+            "url": "/local"
+          },
+          {
+            "name": "Business",
+            "url": "/business"
+          },
+          {
+            "name": "Sport",
+            "url": "/sport"
+          },
+          {
+            "name": "Culture",
+            "url": "/culture"
+          },
+          {
+            "name": "Weather",
+            "url": "/weather"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "content",
+        "at": "article",
+        "info": {
+          "title": "Ferry returns after nine years",
+          "lead": "The first passenger ferry since 2017 crossed the estuary at dawn on Thursday, with 140 people on board and a good many more watching from the sea wall. The service was withdrawn when the old pier failed its inspection. Two public campaigns and one storm later, the council agreed…",
+          "outline": [
+            "Cheaper than the bridge",
+            "What happens next"
+          ]
+        },
+        "items": [
+          {
+            "h": "Ferry returns after nine years"
+          },
+          {
+            "p": "By Nell Harker, 3 December 2026"
+          },
+          {
+            "p": "The first crossing in nine years."
+          },
+          {
+            "p": "The first passenger ferry since 2017 crossed the estuary at dawn on Thursday, with 140 people on board and a good many more watching from the sea wall."
+          },
+          {
+            "p": "The service was withdrawn when the old pier failed its inspection. Two public campaigns and one storm later, the council agreed to pay for a floating pontoon instead of a new pier."
+          },
+          {
+            "h": "Cheaper than the bridge"
+          },
+          {
+            "p": "A return ticket costs £3.20, a little less than the toll for a car. Bicycles travel free. The boat runs every forty minutes until eight in the evening, and until eleven on Fridays."
+          },
+          {
+            "h": "What happens next"
+          },
+          {
+            "p": "The trial lasts eighteen months. If 400 people a day use it, the council will order a second boat."
+          },
+          {
+            "p": "I met my husband on the old ferry. I was not going to miss this one."
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "media",
+        "at": "article > figure > img",
+        "items": [
+          {
+            "image": "Passengers board the ferry at dawn"
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "form_generic",
+        "name": "Leave a comment",
+        "at": "#comment",
+        "fn": [
+          "post_comment"
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "navigate",
+        "name": "Footer",
+        "at": "footer",
+        "fn": [
+          "open_footer"
+        ],
+        "items": [
+          {
+            "name": "About",
+            "url": "/about"
+          },
+          {
+            "name": "Corrections",
+            "url": "/corrections"
+          },
+          {
+            "name": "Jobs",
+            "url": "/jobs"
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "The Estuary Post home",
+            "url": "/"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/news-article",
+    "title": "Ferry returns after nine years | The Estuary Post",
+    "lang": "en-GB",
+    "lod": 1,
+    "fns": [
+      {
+        "fn": "post_comment",
+        "effect": "mutating",
+        "params": {
+          "nickname": {
+            "type": "string",
+            "required": true,
+            "label": "Name"
+          },
+          "comment": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=nickname]",
+            "param": "nickname"
+          },
+          {
+            "op": "fill",
+            "target": "css:textarea[name=comment]",
+            "param": "comment"
+          },
+          {
+            "op": "submit",
+            "target": "css:#comment"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Sections",
+        "fn": "open_sections",
+        "items": [
+          {
+            "name": "Local",
+            "url": "/local"
+          },
+          {
+            "more": 4,
+            "expand": "n1@1"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "name": "About",
+            "url": "/about"
+          },
+          {
+            "more": 2,
+            "expand": "n5@1"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "content",
+        "title": "Ferry returns after nine years",
+        "lead": "The first passenger ferry since 2017 crossed the estuary at dawn on Thursday, with 140 people on board and a good many more watching from the sea wall. The service was withdrawn when the old pier failed its inspection. Two public campaigns and one storm later, the council agreed…",
+        "outline": [
+          "Cheaper than the bridge",
+          "What happens next"
+        ],
+        "items": [
+          {
+            "h": "Ferry returns after nine years"
+          },
+          {
+            "p": "By Nell Harker, 3 December 2026"
+          },
+          {
+            "p": "The first crossing in nine years."
+          },
+          {
+            "p": "The first passenger ferry since 2017 crossed the estuary at dawn on Thursday, with 140 people on board and a good many more watching from the sea wall."
+          },
+          {
+            "p": "The service was withdrawn when the old pier failed its inspection. Two public campaigns and one storm later, the council agreed to pay for a floating pontoon instead of a new pier."
+          },
+          {
+            "more": 5,
+            "expand": "n2@5"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "media",
+        "items": [
+          {
+            "more": 1,
+            "expand": "n3"
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "more": 1,
+            "expand": "n6"
+          }
+        ]
+      }
+    ]
+  }
+}

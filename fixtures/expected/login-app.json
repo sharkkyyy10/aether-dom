@@ -1,0 +1,127 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/login-app",
+    "title": "Log in to Orbit",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "continue_with_your_company",
+        "node": "n1",
+        "effect": "mutating",
+        "params": {},
+        "do": [
+          {
+            "op": "click",
+            "target": "css:[data-testid=sso-button]"
+          }
+        ]
+      },
+      {
+        "fn": "login",
+        "node": "n2",
+        "effect": "idempotent",
+        "params": {
+          "identifier": {
+            "type": "string",
+            "required": true,
+            "label": "Work email"
+          },
+          "password": {
+            "type": "string",
+            "required": true,
+            "format": "password",
+            "label": "Password"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=identifier]",
+            "param": "identifier"
+          },
+          {
+            "op": "fill",
+            "target": "css:#root > div > div > div:nth-of-type(2) > input:nth-of-type(2)",
+            "param": "password"
+          },
+          {
+            "op": "click",
+            "target": "css:#root > div > div > div:nth-of-type(2) > button:nth-of-type(2)"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "action",
+        "name": "Continue with your company account",
+        "at": "[data-testid=sso-button]",
+        "fn": [
+          "continue_with_your_company"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "login",
+        "name": "Log in",
+        "at": "#root > div > div > div:nth-of-type(2)",
+        "fn": [
+          "login"
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/login-app",
+    "title": "Log in to Orbit",
+    "lang": "en",
+    "lod": 3,
+    "fns": [
+      {
+        "fn": "login",
+        "effect": "idempotent",
+        "params": {
+          "identifier": {
+            "type": "string",
+            "required": true,
+            "label": "Work email"
+          },
+          "password": {
+            "type": "string",
+            "required": true,
+            "format": "password"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=identifier]",
+            "param": "identifier"
+          },
+          {
+            "op": "fill",
+            "target": "css:#root > div > div > div:nth-of-type(2) > input:nth-of-type(2)",
+            "param": "password"
+          },
+          {
+            "op": "click",
+            "target": "css:#root > div > div > div:nth-of-type(2) > button:nth-of-type(2)"
+          }
+        ]
+      },
+      {
+        "fn": "continue_with_your_company",
+        "effect": "mutating",
+        "do": [
+          {
+            "op": "click",
+            "target": "css:[data-testid=sso-button]"
+          }
+        ]
+      }
+    ],
+    "nodes": []
+  }
+}

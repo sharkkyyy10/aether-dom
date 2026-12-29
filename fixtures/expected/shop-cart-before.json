@@ -1,0 +1,371 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/shop-cart-before",
+    "title": "Your cart | Northkiln",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "search",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true,
+            "label": "Search products"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#q",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:#site-search"
+          }
+        ]
+      },
+      {
+        "fn": "open_main",
+        "node": "n2",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n2"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Main]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "apply_code",
+        "node": "n6",
+        "effect": "idempotent",
+        "params": {
+          "code": {
+            "type": "string",
+            "label": "Promo code"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#code",
+            "param": "code"
+          },
+          {
+            "op": "submit",
+            "target": "css:#promo"
+          }
+        ]
+      },
+      {
+        "fn": "open_footer",
+        "node": "n7",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n7"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:footer",
+            "param": "to"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "search",
+        "name": "Search products",
+        "at": "#site-search",
+        "fn": [
+          "search"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "at": "nav[aria-label=Main]",
+        "fn": [
+          "open_main"
+        ],
+        "items": [
+          {
+            "name": "Tableware",
+            "url": "/c/tableware"
+          },
+          {
+            "name": "Lighting",
+            "url": "/c/lighting"
+          },
+          {
+            "name": "Textiles",
+            "url": "/c/textiles"
+          },
+          {
+            "name": "Sale",
+            "url": "/sale"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "status",
+        "name": "cart count",
+        "at": "#cart-count",
+        "info": {
+          "text": "1"
+        }
+      },
+      {
+        "id": "n4",
+        "kind": "table",
+        "at": "#cart-lines",
+        "info": {
+          "rows": 1,
+          "columns": {
+            "Item": "text",
+            "Quantity": "number",
+            "Price": "money"
+          }
+        },
+        "items": [
+          [
+            "Ash bowl",
+            "1",
+            "£24.00"
+          ]
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "status",
+        "name": "cart total",
+        "at": "#cart-total",
+        "info": {
+          "text": "£24.00"
+        }
+      },
+      {
+        "id": "n6",
+        "kind": "form_generic",
+        "name": "Apply code",
+        "at": "#promo",
+        "fn": [
+          "apply_code"
+        ]
+      },
+      {
+        "id": "n7",
+        "kind": "navigate",
+        "name": "Footer",
+        "at": "footer",
+        "fn": [
+          "open_footer"
+        ],
+        "items": [
+          {
+            "name": "Delivery",
+            "url": "/help/delivery"
+          },
+          {
+            "name": "Returns",
+            "url": "/help/returns"
+          },
+          {
+            "name": "About us",
+            "url": "/about"
+          },
+          {
+            "name": "Contact",
+            "url": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "n8",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Northkiln",
+            "url": "/"
+          },
+          {
+            "name": "Cart 1",
+            "url": "/cart"
+          },
+          {
+            "name": "Go to checkout",
+            "url": "/checkout"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/shop-cart-before",
+    "title": "Your cart | Northkiln",
+    "lang": "en",
+    "lod": 3,
+    "fns": [
+      {
+        "fn": "search",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#q",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:#site-search"
+          }
+        ]
+      },
+      {
+        "fn": "apply_code",
+        "effect": "idempotent",
+        "params": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#code",
+            "param": "code"
+          },
+          {
+            "op": "submit",
+            "target": "css:#promo"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "fn": "open_main",
+        "items": [
+          {
+            "name": "Tableware",
+            "url": "/c/tableware"
+          },
+          {
+            "name": "Lighting",
+            "url": "/c/lighting"
+          },
+          {
+            "name": "Textiles",
+            "url": "/c/textiles"
+          },
+          {
+            "name": "Sale",
+            "url": "/sale"
+          }
+        ]
+      },
+      {
+        "id": "n7",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "name": "Delivery",
+            "url": "/help/delivery"
+          },
+          {
+            "name": "Returns",
+            "url": "/help/returns"
+          },
+          {
+            "name": "About us",
+            "url": "/about"
+          },
+          {
+            "name": "Contact",
+            "url": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "status",
+        "name": "cart count",
+        "text": "1"
+      },
+      {
+        "id": "n5",
+        "kind": "status",
+        "name": "cart total",
+        "text": "£24.00"
+      },
+      {
+        "id": "n4",
+        "kind": "table",
+        "rows": 1,
+        "columns": {
+          "Item": "text",
+          "Quantity": "number",
+          "Price": "money"
+        },
+        "items": [
+          [
+            "Ash bowl",
+            "1",
+            "£24.00"
+          ]
+        ]
+      },
+      {
+        "id": "n8",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Northkiln",
+            "url": "/"
+          },
+          {
+            "name": "Cart 1",
+            "url": "/cart"
+          },
+          {
+            "name": "Go to checkout",
+            "url": "/checkout"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,371 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/feed-infinite",
+    "title": "Home / Nearby",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "open_app",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n1"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=App]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "compose",
+        "node": "n2",
+        "effect": "mutating",
+        "params": {
+          "text": {
+            "type": "string",
+            "required": true,
+            "label": "What is going on?"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:textarea[name=text]",
+            "param": "text"
+          },
+          {
+            "op": "submit",
+            "target": "css:#compose"
+          }
+        ]
+      },
+      {
+        "fn": "like",
+        "node": "n3",
+        "effect": "mutating",
+        "params": {
+          "item": {
+            "type": "string",
+            "required": true,
+            "of": "n3"
+          }
+        },
+        "do": [
+          {
+            "op": "click_in_item",
+            "target": "css:#feed",
+            "param": "item",
+            "inner": "button[aria-label=Like]"
+          }
+        ]
+      },
+      {
+        "fn": "load_more",
+        "node": "n4",
+        "effect": "read",
+        "params": {},
+        "do": [
+          {
+            "op": "click",
+            "target": "css:#more"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "App",
+        "at": "nav[aria-label=App]",
+        "fn": [
+          "open_app"
+        ],
+        "items": [
+          {
+            "name": "Home",
+            "url": "/home"
+          },
+          {
+            "name": "Explore",
+            "url": "/explore"
+          },
+          {
+            "name": "Messages",
+            "url": "/messages"
+          },
+          {
+            "name": "Profile",
+            "url": "/me"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "form_generic",
+        "name": "Post",
+        "at": "#compose",
+        "fn": [
+          "compose"
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "list",
+        "at": "#feed",
+        "fn": [
+          "like"
+        ],
+        "info": {
+          "count": 12,
+          "fields": {
+            "title": "text",
+            "body": "text",
+            "likes": "number",
+            "url": "url"
+          }
+        },
+        "items": [
+          {
+            "title": "Marta",
+            "body": "Finally got the sourdough to rise in a cold kitchen. Twelve hours, no shortcuts.",
+            "likes": "14",
+            "url": "/u/marta"
+          },
+          {
+            "title": "Jon",
+            "body": "The night train is back from March. Booking opens on Tuesday.",
+            "likes": "203",
+            "url": "/u/jon"
+          },
+          {
+            "title": "Priya",
+            "body": "Reading group is moving to Thursdays, same room.",
+            "likes": "5",
+            "url": "/u/priya"
+          },
+          {
+            "title": "Olek",
+            "body": "Swapped the bike chain myself for the first time.",
+            "likes": "41",
+            "url": "/u/olek"
+          },
+          {
+            "title": "Hana",
+            "body": "Does anyone have a ladder I could borrow this weekend?",
+            "likes": "3",
+            "url": "/u/hana"
+          },
+          {
+            "title": "Ben",
+            "body": "Rain again. The allotment is thrilled, I am not.",
+            "likes": "27",
+            "url": "/u/ben"
+          },
+          {
+            "title": "Zoe",
+            "body": "New mural on Canal Street, by the bakery.",
+            "likes": "88",
+            "url": "/u/zoe"
+          },
+          {
+            "title": "Ravi",
+            "body": "Lost cat found. He was in the airing cupboard.",
+            "likes": "512",
+            "url": "/u/ravi"
+          },
+          {
+            "title": "Ines",
+            "body": "The library extended its opening hours until nine.",
+            "likes": "64",
+            "url": "/u/ines"
+          },
+          {
+            "title": "Kit",
+            "body": "Tried to fix the tap. Called a plumber.",
+            "likes": "119",
+            "url": "/u/kit"
+          },
+          {
+            "title": "Noor",
+            "body": "First frost this morning, cover your plants.",
+            "likes": "22",
+            "url": "/u/noor"
+          },
+          {
+            "title": "Liam",
+            "body": "Choir needs two more tenors by January.",
+            "likes": "8",
+            "url": "/u/liam"
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "paginate",
+        "at": "#more",
+        "fn": [
+          "load_more"
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/feed-infinite",
+    "title": "Home / Nearby",
+    "lang": "en",
+    "lod": 2,
+    "fns": [
+      {
+        "fn": "compose",
+        "effect": "mutating",
+        "params": {
+          "text": {
+            "type": "string",
+            "required": true,
+            "label": "What is going on?"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:textarea[name=text]",
+            "param": "text"
+          },
+          {
+            "op": "submit",
+            "target": "css:#compose"
+          }
+        ]
+      },
+      {
+        "fn": "load_more",
+        "do": [
+          {
+            "op": "click",
+            "target": "css:#more"
+          }
+        ]
+      },
+      {
+        "fn": "like",
+        "effect": "mutating",
+        "params": {
+          "item": {
+            "type": "string",
+            "required": true,
+            "of": "n3"
+          }
+        },
+        "do": [
+          {
+            "op": "click_in_item",
+            "target": "css:#feed",
+            "param": "item",
+            "inner": "button[aria-label=Like]"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "App",
+        "fn": "open_app",
+        "items": [
+          {
+            "name": "Home",
+            "url": "/home"
+          },
+          {
+            "name": "Explore",
+            "url": "/explore"
+          },
+          {
+            "name": "Messages",
+            "url": "/messages"
+          },
+          {
+            "name": "Profile",
+            "url": "/me"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "list",
+        "fn": "like",
+        "count": 12,
+        "fields": {
+          "title": "text",
+          "body": "text",
+          "likes": "number",
+          "url": "url"
+        },
+        "items": [
+          {
+            "title": "Marta",
+            "body": "Finally got the sourdough to rise in a cold kitchen. Twelve hours, no shortcuts.",
+            "likes": "14",
+            "url": "/u/marta"
+          },
+          {
+            "title": "Jon",
+            "body": "The night train is back from March. Booking opens on Tuesday.",
+            "likes": "203",
+            "url": "/u/jon"
+          },
+          {
+            "title": "Priya",
+            "body": "Reading group is moving to Thursdays, same room.",
+            "likes": "5",
+            "url": "/u/priya"
+          },
+          {
+            "title": "Olek",
+            "body": "Swapped the bike chain myself for the first time.",
+            "likes": "41",
+            "url": "/u/olek"
+          },
+          {
+            "title": "Hana",
+            "body": "Does anyone have a ladder I could borrow this weekend?",
+            "likes": "3",
+            "url": "/u/hana"
+          },
+          {
+            "title": "Ben",
+            "body": "Rain again. The allotment is thrilled, I am not.",
+            "likes": "27",
+            "url": "/u/ben"
+          },
+          {
+            "title": "Zoe",
+            "body": "New mural on Canal Street, by the bakery.",
+            "likes": "88",
+            "url": "/u/zoe"
+          },
+          {
+            "title": "Ravi",
+            "body": "Lost cat found. He was in the airing cupboard.",
+            "likes": "512",
+            "url": "/u/ravi"
+          },
+          {
+            "more": 4,
+            "expand": "n3@8"
+          }
+        ]
+      }
+    ]
+  }
+}

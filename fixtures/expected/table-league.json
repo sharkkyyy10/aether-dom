@@ -1,0 +1,522 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/table-league",
+    "title": "Sunday League, Division Two",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "open_menu",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n1"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav",
+            "param": "to"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Menu",
+        "at": "nav",
+        "fn": [
+          "open_menu"
+        ],
+        "items": [
+          {
+            "name": "Division One",
+            "url": "/d1"
+          },
+          {
+            "name": "Division Two",
+            "url": "/d2"
+          },
+          {
+            "name": "Cup",
+            "url": "/cup"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "table",
+        "at": "main > section:nth-of-type(1) > table",
+        "info": {
+          "rows": 12,
+          "columns": {
+            "Pos": "number",
+            "Team": "text",
+            "P": "number",
+            "W": "number",
+            "D": "number",
+            "L": "number",
+            "Pts": "number"
+          }
+        },
+        "items": [
+          [
+            "1",
+            "Harbour",
+            "14",
+            "11",
+            "0",
+            "3",
+            "33"
+          ],
+          [
+            "2",
+            "Millfield",
+            "14",
+            "10",
+            "2",
+            "2",
+            "32"
+          ],
+          [
+            "3",
+            "Quarry Bank",
+            "14",
+            "9",
+            "4",
+            "1",
+            "31"
+          ],
+          [
+            "4",
+            "Eastgate",
+            "14",
+            "8",
+            "1",
+            "5",
+            "25"
+          ],
+          [
+            "5",
+            "Riverside",
+            "14",
+            "7",
+            "3",
+            "4",
+            "24"
+          ],
+          [
+            "6",
+            "Old Town",
+            "14",
+            "6",
+            "0",
+            "8",
+            "18"
+          ],
+          [
+            "7",
+            "Parkhead",
+            "14",
+            "5",
+            "2",
+            "7",
+            "17"
+          ],
+          [
+            "8",
+            "Westway",
+            "14",
+            "5",
+            "4",
+            "5",
+            "19"
+          ],
+          [
+            "9",
+            "Castle",
+            "14",
+            "4",
+            "1",
+            "9",
+            "13"
+          ],
+          [
+            "10",
+            "Northmoor",
+            "14",
+            "3",
+            "3",
+            "8",
+            "12"
+          ],
+          [
+            "11",
+            "Lowfield",
+            "14",
+            "2",
+            "0",
+            "12",
+            "6"
+          ],
+          [
+            "12",
+            "Station Road",
+            "14",
+            "1",
+            "2",
+            "11",
+            "5"
+          ]
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "table",
+        "at": "main > section:nth-of-type(2) > table",
+        "info": {
+          "rows": 4,
+          "columns": {
+            "Date": "date",
+            "Home": "text",
+            "Away": "text",
+            "Kick-off": "text"
+          }
+        },
+        "items": [
+          [
+            "2027-01-09",
+            "Harbour",
+            "Castle",
+            "15:00"
+          ],
+          [
+            "2027-01-09",
+            "Millfield",
+            "Westway",
+            "15:00"
+          ],
+          [
+            "2027-01-10",
+            "Eastgate",
+            "Old Town",
+            "14:00"
+          ],
+          [
+            "2027-01-10",
+            "Quarry Bank",
+            "Lowfield",
+            "16:30"
+          ]
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Harbour",
+            "url": "/team/harbour"
+          },
+          {
+            "name": "Millfield",
+            "url": "/team/millfield"
+          },
+          {
+            "name": "Quarry Bank",
+            "url": "/team/quarry-bank"
+          },
+          {
+            "name": "Eastgate",
+            "url": "/team/eastgate"
+          },
+          {
+            "name": "Riverside",
+            "url": "/team/riverside"
+          },
+          {
+            "name": "Old Town",
+            "url": "/team/old-town"
+          },
+          {
+            "name": "Parkhead",
+            "url": "/team/parkhead"
+          },
+          {
+            "name": "Westway",
+            "url": "/team/westway"
+          },
+          {
+            "name": "Castle",
+            "url": "/team/castle"
+          },
+          {
+            "name": "Northmoor",
+            "url": "/team/northmoor"
+          },
+          {
+            "name": "Lowfield",
+            "url": "/team/lowfield"
+          },
+          {
+            "name": "Station Road",
+            "url": "/team/station-road"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/table-league",
+    "title": "Sunday League, Division Two",
+    "lang": "en",
+    "lod": 2,
+    "fns": [],
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Menu",
+        "fn": "open_menu",
+        "items": [
+          {
+            "name": "Division One",
+            "url": "/d1"
+          },
+          {
+            "name": "Division Two",
+            "url": "/d2"
+          },
+          {
+            "name": "Cup",
+            "url": "/cup"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "table",
+        "rows": 12,
+        "columns": {
+          "Pos": "number",
+          "Team": "text",
+          "P": "number",
+          "W": "number",
+          "D": "number",
+          "L": "number",
+          "Pts": "number"
+        },
+        "items": [
+          [
+            "1",
+            "Harbour",
+            "14",
+            "11",
+            "0",
+            "3",
+            "33"
+          ],
+          [
+            "2",
+            "Millfield",
+            "14",
+            "10",
+            "2",
+            "2",
+            "32"
+          ],
+          [
+            "3",
+            "Quarry Bank",
+            "14",
+            "9",
+            "4",
+            "1",
+            "31"
+          ],
+          [
+            "4",
+            "Eastgate",
+            "14",
+            "8",
+            "1",
+            "5",
+            "25"
+          ],
+          [
+            "5",
+            "Riverside",
+            "14",
+            "7",
+            "3",
+            "4",
+            "24"
+          ],
+          [
+            "6",
+            "Old Town",
+            "14",
+            "6",
+            "0",
+            "8",
+            "18"
+          ],
+          [
+            "7",
+            "Parkhead",
+            "14",
+            "5",
+            "2",
+            "7",
+            "17"
+          ],
+          [
+            "8",
+            "Westway",
+            "14",
+            "5",
+            "4",
+            "5",
+            "19"
+          ],
+          [
+            "9",
+            "Castle",
+            "14",
+            "4",
+            "1",
+            "9",
+            "13"
+          ],
+          [
+            "10",
+            "Northmoor",
+            "14",
+            "3",
+            "3",
+            "8",
+            "12"
+          ],
+          [
+            "11",
+            "Lowfield",
+            "14",
+            "2",
+            "0",
+            "12",
+            "6"
+          ],
+          [
+            "12",
+            "Station Road",
+            "14",
+            "1",
+            "2",
+            "11",
+            "5"
+          ]
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "table",
+        "rows": 4,
+        "columns": {
+          "Date": "date",
+          "Home": "text",
+          "Away": "text",
+          "Kick-off": "text"
+        },
+        "items": [
+          [
+            "2027-01-09",
+            "Harbour",
+            "Castle",
+            "15:00"
+          ],
+          [
+            "2027-01-09",
+            "Millfield",
+            "Westway",
+            "15:00"
+          ],
+          [
+            "2027-01-10",
+            "Eastgate",
+            "Old Town",
+            "14:00"
+          ],
+          [
+            "2027-01-10",
+            "Quarry Bank",
+            "Lowfield",
+            "16:30"
+          ]
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Harbour",
+            "url": "/team/harbour"
+          },
+          {
+            "name": "Millfield",
+            "url": "/team/millfield"
+          },
+          {
+            "name": "Quarry Bank",
+            "url": "/team/quarry-bank"
+          },
+          {
+            "name": "Eastgate",
+            "url": "/team/eastgate"
+          },
+          {
+            "name": "Riverside",
+            "url": "/team/riverside"
+          },
+          {
+            "name": "Old Town",
+            "url": "/team/old-town"
+          },
+          {
+            "name": "Parkhead",
+            "url": "/team/parkhead"
+          },
+          {
+            "name": "Westway",
+            "url": "/team/westway"
+          },
+          {
+            "name": "Castle",
+            "url": "/team/castle"
+          },
+          {
+            "name": "Northmoor",
+            "url": "/team/northmoor"
+          },
+          {
+            "name": "Lowfield",
+            "url": "/team/lowfield"
+          },
+          {
+            "more": 1,
+            "expand": "n4@11"
+          }
+        ]
+      }
+    ]
+  }
+}

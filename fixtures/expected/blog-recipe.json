@@ -1,0 +1,237 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/blog-recipe",
+    "title": "Leek and barley soup - Small Pan",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "rate",
+        "node": "n3",
+        "effect": "mutating",
+        "params": {
+          "stars": {
+            "type": "enum",
+            "values": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "label": "Rate this recipe"
+          }
+        },
+        "do": [
+          {
+            "op": "choose",
+            "target": "css:form",
+            "param": "stars",
+            "name": "stars"
+          },
+          {
+            "op": "submit",
+            "target": "css:form"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "media",
+        "at": "html",
+        "items": [
+          {
+            "image": "A bowl of leek and barley soup"
+          },
+          {
+            "video": "How thick the soup should look"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "content",
+        "at": "body > div > div:nth-of-type(2)",
+        "info": {
+          "title": "Leek and barley soup",
+          "lead": "This is the soup I make when the week has been long and the fridge is nearly empty. It needs one pan, forty minutes and almost no attention, and it is better on the second day.",
+          "outline": [
+            "Ingredients",
+            "Method"
+          ]
+        },
+        "items": [
+          {
+            "h": "Leek and barley soup"
+          },
+          {
+            "p": "This is the soup I make when the week has been long and the fridge is nearly empty. It needs one pan, forty minutes and almost no attention, and it is better on the second day."
+          },
+          {
+            "h": "Ingredients"
+          },
+          {
+            "li": "3 leeks"
+          },
+          {
+            "li": "120 g pearl barley"
+          },
+          {
+            "li": "1.2 l vegetable stock"
+          },
+          {
+            "li": "1 bay leaf"
+          },
+          {
+            "li": "Butter"
+          },
+          {
+            "h": "Method"
+          },
+          {
+            "li": "Slice the leeks and soften them in butter for ten minutes, with a lid on."
+          },
+          {
+            "li": "Add the barley, the stock and the bay leaf, and simmer for half an hour."
+          },
+          {
+            "li": "Season late. The stock will have reduced and may be salty enough."
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "form_generic",
+        "name": "Rate this recipe",
+        "at": "form",
+        "fn": [
+          "rate"
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Small Pan",
+            "url": "/"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/blog-recipe",
+    "title": "Leek and barley soup - Small Pan",
+    "lang": "en",
+    "lod": 3,
+    "fns": [
+      {
+        "fn": "rate",
+        "effect": "mutating",
+        "params": {
+          "stars": {
+            "type": "enum",
+            "values": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "label": "Rate this recipe"
+          }
+        },
+        "do": [
+          {
+            "op": "choose",
+            "target": "css:form",
+            "param": "stars",
+            "name": "stars"
+          },
+          {
+            "op": "submit",
+            "target": "css:form"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n2",
+        "kind": "content",
+        "title": "Leek and barley soup",
+        "lead": "This is the soup I make when the week has been long and the fridge is nearly empty. It needs one pan, forty minutes and almost no attention, and it is better on the second day.",
+        "outline": [
+          "Ingredients",
+          "Method"
+        ],
+        "items": [
+          {
+            "h": "Leek and barley soup"
+          },
+          {
+            "p": "This is the soup I make when the week has been long and the fridge is nearly empty. It needs one pan, forty minutes and almost no attention, and it is better on the second day."
+          },
+          {
+            "h": "Ingredients"
+          },
+          {
+            "li": "3 leeks"
+          },
+          {
+            "li": "120 g pearl barley"
+          },
+          {
+            "li": "1.2 l vegetable stock"
+          },
+          {
+            "li": "1 bay leaf"
+          },
+          {
+            "li": "Butter"
+          },
+          {
+            "h": "Method"
+          },
+          {
+            "li": "Slice the leeks and soften them in butter for ten minutes, with a lid on."
+          },
+          {
+            "li": "Add the barley, the stock and the bay leaf, and simmer for half an hour."
+          },
+          {
+            "li": "Season late. The stock will have reduced and may be salty enough."
+          }
+        ]
+      },
+      {
+        "id": "n1",
+        "kind": "media",
+        "items": [
+          {
+            "image": "A bowl of leek and barley soup"
+          },
+          {
+            "video": "How thick the soup should look"
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Small Pan",
+            "url": "/"
+          }
+        ]
+      }
+    ]
+  }
+}

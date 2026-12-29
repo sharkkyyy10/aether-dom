@@ -502,7 +502,6 @@ impl Finder<'_> {
             params: IndexMap::from([("to".to_owned(), to)]),
             steps: vec![Step::new(Op::ClickText, &doc.selector(at)).with_param("to")],
         });
-        found.info.insert("count".into(), json!(items.len()));
         found.items = items;
         self.found.push(found);
         // Only the links are explained. A cart counter or a button in the same bar is still open.
@@ -1128,7 +1127,6 @@ impl Finder<'_> {
             Kind::Media,
             String::new(),
         );
-        found.info.insert("count".into(), json!(items.len()));
         found.items = items;
         self.found.push(found);
     }
@@ -1161,7 +1159,6 @@ impl Finder<'_> {
         }
         let body = doc.nodes.iter().find(|n| n.is("body")).map_or(0, |n| n.id);
         let mut found = Found::new(body, Kind::Links, "Other links".into());
-        found.info.insert("count".into(), json!(items.len()));
         found.items = items;
         self.found.push(found);
     }

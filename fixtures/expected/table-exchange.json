@@ -1,0 +1,437 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/table-exchange",
+    "title": "Exchange rates | Tidewater Bank",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "open_primary",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n1"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Primary]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "convert",
+        "node": "n3",
+        "effect": "read",
+        "params": {
+          "amount": {
+            "type": "number",
+            "min": 1,
+            "default": "100",
+            "label": "Amount"
+          },
+          "from": {
+            "type": "enum",
+            "values": [
+              "EUR",
+              "GBP",
+              "CHF",
+              "SEK",
+              "NOK",
+              "PLN",
+              "DKK"
+            ],
+            "labels": [
+              "Euro",
+              "Pound sterling",
+              "Swiss franc",
+              "Swedish krona",
+              "Norwegian krone",
+              "Polish zloty",
+              "Danish krone"
+            ],
+            "label": "From"
+          },
+          "to": {
+            "type": "enum",
+            "values": [
+              "EUR",
+              "GBP",
+              "CHF",
+              "SEK",
+              "NOK",
+              "PLN",
+              "DKK"
+            ],
+            "labels": [
+              "Euro",
+              "Pound sterling",
+              "Swiss franc",
+              "Swedish krona",
+              "Norwegian krone",
+              "Polish zloty",
+              "Danish krone"
+            ],
+            "label": "To"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=amount]",
+            "param": "amount"
+          },
+          {
+            "op": "select",
+            "target": "css:select[name=from]",
+            "param": "from"
+          },
+          {
+            "op": "select",
+            "target": "css:select[name=to]",
+            "param": "to"
+          },
+          {
+            "op": "submit",
+            "target": "css:#convert"
+          }
+        ]
+      },
+      {
+        "fn": "open_footer",
+        "node": "n5",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n5"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:footer",
+            "param": "to"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Primary",
+        "at": "nav[aria-label=Primary]",
+        "fn": [
+          "open_primary"
+        ],
+        "items": [
+          {
+            "name": "Accounts",
+            "url": "/accounts"
+          },
+          {
+            "name": "Cards",
+            "url": "/cards"
+          },
+          {
+            "name": "Rates",
+            "url": "/rates"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "content",
+        "at": "main",
+        "info": {
+          "title": "Exchange rates",
+          "lead": "These are the rates we use for transfers between accounts. They are set at 09:00 on every working day and stay fixed until the next morning, even when the market moves."
+        },
+        "items": [
+          {
+            "h": "Exchange rates"
+          },
+          {
+            "p": "These are the rates we use for transfers between accounts. They are set at 09:00 on every working day and stay fixed until the next morning, even when the market moves."
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "form_generic",
+        "name": "Convert",
+        "at": "#convert",
+        "fn": [
+          "convert"
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "table",
+        "name": "Rates against the US dollar",
+        "at": "#rates",
+        "info": {
+          "rows": 7,
+          "columns": {
+            "Code": "text",
+            "Currency": "text",
+            "Rate": "number",
+            "Minimum transfer": "money",
+            "Updated": "date"
+          }
+        },
+        "items": [
+          [
+            "EUR",
+            "Euro",
+            "1.1740",
+            "€1,000.00",
+            "02/12/2026"
+          ],
+          [
+            "GBP",
+            "Pound sterling",
+            "1.3420",
+            "£1,000.00",
+            "02/12/2026"
+          ],
+          [
+            "CHF",
+            "Swiss franc",
+            "1.2510",
+            "CHF 1,000.00",
+            "01/12/2026"
+          ],
+          [
+            "SEK",
+            "Swedish krona",
+            "0.1070",
+            "SEK 10,000.00",
+            "02/12/2026"
+          ],
+          [
+            "NOK",
+            "Norwegian krone",
+            "0.0990",
+            "NOK 10,000.00",
+            "30/11/2026"
+          ],
+          [
+            "PLN",
+            "Polish zloty",
+            "0.2760",
+            "PLN 5,000.00",
+            "02/12/2026"
+          ],
+          [
+            "DKK",
+            "Danish krone",
+            "0.1570",
+            "DKK 10,000.00",
+            "02/12/2026"
+          ]
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "navigate",
+        "name": "Footer",
+        "at": "footer",
+        "fn": [
+          "open_footer"
+        ],
+        "items": [
+          {
+            "name": "Legal",
+            "url": "/legal"
+          },
+          {
+            "name": "Security",
+            "url": "/security"
+          },
+          {
+            "name": "Branches",
+            "url": "/branches"
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Tidewater",
+            "url": "/"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/table-exchange",
+    "title": "Exchange rates | Tidewater Bank",
+    "lang": "en",
+    "lod": 1,
+    "fns": [
+      {
+        "fn": "convert",
+        "params": {
+          "amount": {
+            "type": "number",
+            "min": 1,
+            "default": "100"
+          },
+          "from": {
+            "type": "enum",
+            "values": [
+              "EUR",
+              "GBP",
+              "CHF",
+              "SEK",
+              "NOK",
+              "PLN",
+              "DKK"
+            ],
+            "labels": [
+              "Euro",
+              "Pound sterling",
+              "Swiss franc",
+              "Swedish krona",
+              "Norwegian krone",
+              "Polish zloty",
+              "Danish krone"
+            ]
+          },
+          "to": {
+            "type": "enum",
+            "values": [
+              "EUR",
+              "GBP",
+              "CHF",
+              "SEK",
+              "NOK",
+              "PLN",
+              "DKK"
+            ],
+            "labels": [
+              "Euro",
+              "Pound sterling",
+              "Swiss franc",
+              "Swedish krona",
+              "Norwegian krone",
+              "Polish zloty",
+              "Danish krone"
+            ]
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=amount]",
+            "param": "amount"
+          },
+          {
+            "op": "select",
+            "target": "css:select[name=from]",
+            "param": "from"
+          },
+          {
+            "op": "select",
+            "target": "css:select[name=to]",
+            "param": "to"
+          },
+          {
+            "op": "submit",
+            "target": "css:#convert"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Primary",
+        "fn": "open_primary",
+        "items": [
+          {
+            "more": 3,
+            "expand": "n1"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "more": 3,
+            "expand": "n5"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "content",
+        "title": "Exchange rates",
+        "lead": "These are the rates we use for transfers between accounts. They are set at 09:00 on every working day and stay fixed until the next morning, even when the market moves.",
+        "items": [
+          {
+            "h": "Exchange rates"
+          },
+          {
+            "p": "These are the rates we use for transfers between accounts. They are set at 09:00 on every working day and stay fixed until the next morning, even when the market moves."
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "table",
+        "name": "Rates against the US dollar",
+        "rows": 7,
+        "columns": {
+          "Code": "text",
+          "Currency": "text",
+          "Rate": "number",
+          "Minimum transfer": "money",
+          "Updated": "date"
+        },
+        "items": [
+          [
+            "EUR",
+            "Euro",
+            "1.1740",
+            "€1,000.00",
+            "02/12/2026"
+          ],
+          {
+            "more": 6,
+            "expand": "n4@1"
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "more": 1,
+            "expand": "n6"
+          }
+        ]
+      }
+    ]
+  }
+}

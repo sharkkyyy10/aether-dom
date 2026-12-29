@@ -1,0 +1,230 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/signup",
+    "title": "Create your Paperstack account",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "signup",
+        "node": "n1",
+        "effect": "mutating",
+        "params": {
+          "name": {
+            "type": "string",
+            "required": true,
+            "label": "Your name"
+          },
+          "email": {
+            "type": "string",
+            "required": true,
+            "format": "email",
+            "label": "Email"
+          },
+          "password": {
+            "type": "string",
+            "required": true,
+            "format": "password",
+            "label": "Password"
+          },
+          "password_confirmation": {
+            "type": "string",
+            "required": true,
+            "format": "password",
+            "label": "Confirm password"
+          },
+          "country": {
+            "type": "enum",
+            "values": [
+              "FR",
+              "GB",
+              "IE",
+              "PT"
+            ],
+            "labels": [
+              "France",
+              "United Kingdom",
+              "Ireland",
+              "Portugal"
+            ],
+            "label": "Country"
+          },
+          "terms": {
+            "type": "bool",
+            "required": true,
+            "label": "I agree to the terms"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#su-name",
+            "param": "name"
+          },
+          {
+            "op": "fill",
+            "target": "css:#su-email",
+            "param": "email"
+          },
+          {
+            "op": "fill",
+            "target": "css:#su-pass",
+            "param": "password"
+          },
+          {
+            "op": "fill",
+            "target": "css:#su-pass2",
+            "param": "password_confirmation"
+          },
+          {
+            "op": "select",
+            "target": "css:#su-country",
+            "param": "country"
+          },
+          {
+            "op": "check",
+            "target": "css:input[name=terms]",
+            "param": "terms"
+          },
+          {
+            "op": "submit",
+            "target": "css:[data-testid=signup-form]"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "signup",
+        "name": "Create account",
+        "at": "[data-testid=signup-form]",
+        "fn": [
+          "signup"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Paperstack",
+            "url": "/"
+          },
+          {
+            "name": "Sign in",
+            "url": "/login"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/signup",
+    "title": "Create your Paperstack account",
+    "lang": "en",
+    "lod": 3,
+    "fns": [
+      {
+        "fn": "signup",
+        "effect": "mutating",
+        "params": {
+          "name": {
+            "type": "string",
+            "required": true
+          },
+          "email": {
+            "type": "string",
+            "required": true,
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "required": true,
+            "format": "password"
+          },
+          "password_confirmation": {
+            "type": "string",
+            "required": true,
+            "format": "password",
+            "label": "Confirm password"
+          },
+          "country": {
+            "type": "enum",
+            "values": [
+              "FR",
+              "GB",
+              "IE",
+              "PT"
+            ],
+            "labels": [
+              "France",
+              "United Kingdom",
+              "Ireland",
+              "Portugal"
+            ]
+          },
+          "terms": {
+            "type": "bool",
+            "required": true
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#su-name",
+            "param": "name"
+          },
+          {
+            "op": "fill",
+            "target": "css:#su-email",
+            "param": "email"
+          },
+          {
+            "op": "fill",
+            "target": "css:#su-pass",
+            "param": "password"
+          },
+          {
+            "op": "fill",
+            "target": "css:#su-pass2",
+            "param": "password_confirmation"
+          },
+          {
+            "op": "select",
+            "target": "css:#su-country",
+            "param": "country"
+          },
+          {
+            "op": "check",
+            "target": "css:input[name=terms]",
+            "param": "terms"
+          },
+          {
+            "op": "submit",
+            "target": "css:[data-testid=signup-form]"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n2",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Paperstack",
+            "url": "/"
+          },
+          {
+            "name": "Sign in",
+            "url": "/login"
+          }
+        ]
+      }
+    ]
+  }
+}

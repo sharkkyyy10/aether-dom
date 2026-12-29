@@ -1,0 +1,167 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/search-home",
+    "title": "Lantern Search",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "search",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true,
+            "label": "Search the web"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=q]",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:form"
+          }
+        ]
+      },
+      {
+        "fn": "open_footer",
+        "node": "n2",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n2"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:footer",
+            "param": "to"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "search",
+        "name": "Search the web",
+        "at": "form",
+        "fn": [
+          "search"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Footer",
+        "at": "footer",
+        "fn": [
+          "open_footer"
+        ],
+        "items": [
+          {
+            "name": "Privacy",
+            "url": "/privacy"
+          },
+          {
+            "name": "Terms",
+            "url": "/terms"
+          },
+          {
+            "name": "Settings",
+            "url": "/settings"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Images",
+            "url": "/images"
+          },
+          {
+            "name": "Maps",
+            "url": "/maps"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/search-home",
+    "title": "Lantern Search",
+    "lang": "en",
+    "lod": 3,
+    "fns": [
+      {
+        "fn": "search",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=q]",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:form"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "name": "Privacy",
+            "url": "/privacy"
+          },
+          {
+            "name": "Terms",
+            "url": "/terms"
+          },
+          {
+            "name": "Settings",
+            "url": "/settings"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Images",
+            "url": "/images"
+          },
+          {
+            "name": "Maps",
+            "url": "/maps"
+          }
+        ]
+      }
+    ]
+  }
+}

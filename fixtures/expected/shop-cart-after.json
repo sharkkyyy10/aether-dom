@@ -1,0 +1,394 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/shop-cart-after",
+    "title": "Your cart | Northkiln",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "search",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true,
+            "label": "Search products"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#q",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:#site-search"
+          }
+        ]
+      },
+      {
+        "fn": "open_main",
+        "node": "n2",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n2"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Main]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "apply_code",
+        "node": "n7",
+        "effect": "idempotent",
+        "params": {
+          "code": {
+            "type": "string",
+            "label": "Promo code"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#code",
+            "param": "code"
+          },
+          {
+            "op": "submit",
+            "target": "css:#promo"
+          }
+        ]
+      },
+      {
+        "fn": "open_footer",
+        "node": "n8",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n8"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:footer",
+            "param": "to"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "search",
+        "name": "Search products",
+        "at": "#site-search",
+        "fn": [
+          "search"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "at": "nav[aria-label=Main]",
+        "fn": [
+          "open_main"
+        ],
+        "items": [
+          {
+            "name": "Tableware",
+            "url": "/c/tableware"
+          },
+          {
+            "name": "Lighting",
+            "url": "/c/lighting"
+          },
+          {
+            "name": "Textiles",
+            "url": "/c/textiles"
+          },
+          {
+            "name": "Sale",
+            "url": "/sale"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "status",
+        "name": "cart count",
+        "at": "#cart-count",
+        "info": {
+          "text": "2"
+        }
+      },
+      {
+        "id": "n4",
+        "kind": "status",
+        "at": "#main > div",
+        "info": {
+          "text": "Added"
+        }
+      },
+      {
+        "id": "n5",
+        "kind": "table",
+        "at": "#cart-lines",
+        "info": {
+          "rows": 2,
+          "columns": {
+            "Item": "text",
+            "Quantity": "number",
+            "Price": "money"
+          }
+        },
+        "items": [
+          [
+            "Ash bowl",
+            "1",
+            "£24.00"
+          ],
+          [
+            "Stoneware mug",
+            "1",
+            "£18.00"
+          ]
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "status",
+        "name": "cart total",
+        "at": "#cart-total",
+        "info": {
+          "text": "£42.00"
+        }
+      },
+      {
+        "id": "n7",
+        "kind": "form_generic",
+        "name": "Apply code",
+        "at": "#promo",
+        "fn": [
+          "apply_code"
+        ]
+      },
+      {
+        "id": "n8",
+        "kind": "navigate",
+        "name": "Footer",
+        "at": "footer",
+        "fn": [
+          "open_footer"
+        ],
+        "items": [
+          {
+            "name": "Delivery",
+            "url": "/help/delivery"
+          },
+          {
+            "name": "Returns",
+            "url": "/help/returns"
+          },
+          {
+            "name": "About us",
+            "url": "/about"
+          },
+          {
+            "name": "Contact",
+            "url": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "n9",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Northkiln",
+            "url": "/"
+          },
+          {
+            "name": "Cart 2",
+            "url": "/cart"
+          },
+          {
+            "name": "Go to checkout",
+            "url": "/checkout"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/shop-cart-after",
+    "title": "Your cart | Northkiln",
+    "lang": "en",
+    "lod": 3,
+    "fns": [
+      {
+        "fn": "search",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#q",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:#site-search"
+          }
+        ]
+      },
+      {
+        "fn": "apply_code",
+        "effect": "idempotent",
+        "params": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#code",
+            "param": "code"
+          },
+          {
+            "op": "submit",
+            "target": "css:#promo"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "fn": "open_main",
+        "items": [
+          {
+            "name": "Tableware",
+            "url": "/c/tableware"
+          },
+          {
+            "name": "Lighting",
+            "url": "/c/lighting"
+          },
+          {
+            "name": "Textiles",
+            "url": "/c/textiles"
+          },
+          {
+            "name": "Sale",
+            "url": "/sale"
+          }
+        ]
+      },
+      {
+        "id": "n8",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "name": "Delivery",
+            "url": "/help/delivery"
+          },
+          {
+            "name": "Returns",
+            "url": "/help/returns"
+          },
+          {
+            "name": "About us",
+            "url": "/about"
+          },
+          {
+            "name": "Contact",
+            "url": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "status",
+        "name": "cart count",
+        "text": "2"
+      },
+      {
+        "id": "n4",
+        "kind": "status",
+        "text": "Added"
+      },
+      {
+        "id": "n6",
+        "kind": "status",
+        "name": "cart total",
+        "text": "£42.00"
+      },
+      {
+        "id": "n5",
+        "kind": "table",
+        "rows": 2,
+        "columns": {
+          "Item": "text",
+          "Quantity": "number",
+          "Price": "money"
+        },
+        "items": [
+          [
+            "Ash bowl",
+            "1",
+            "£24.00"
+          ],
+          [
+            "Stoneware mug",
+            "1",
+            "£18.00"
+          ]
+        ]
+      },
+      {
+        "id": "n9",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Northkiln",
+            "url": "/"
+          },
+          {
+            "name": "Cart 2",
+            "url": "/cart"
+          },
+          {
+            "name": "Go to checkout",
+            "url": "/checkout"
+          }
+        ]
+      }
+    ]
+  }
+}

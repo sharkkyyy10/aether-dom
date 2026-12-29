@@ -1,0 +1,310 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/docs-guide",
+    "title": "Installation - Ferrous Queue docs",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "search",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true,
+            "label": "Search the docs"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[aria-label='Search the docs']",
+            "param": "query"
+          },
+          {
+            "op": "click",
+            "target": "css:button[aria-label='Run search']"
+          }
+        ]
+      },
+      {
+        "fn": "open_docs",
+        "node": "n2",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n2"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Docs]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "previous_page",
+        "node": "n4",
+        "effect": "read",
+        "params": {},
+        "do": [
+          {
+            "op": "click",
+            "target": "css:main > div > a:nth-of-type(1)"
+          }
+        ]
+      },
+      {
+        "fn": "next_page",
+        "node": "n4",
+        "effect": "read",
+        "params": {},
+        "do": [
+          {
+            "op": "click",
+            "target": "css:main > div > a:nth-of-type(2)"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "search",
+        "name": "Search the docs",
+        "at": "header > div",
+        "fn": [
+          "search"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Docs",
+        "at": "nav[aria-label=Docs]",
+        "fn": [
+          "open_docs"
+        ],
+        "items": [
+          {
+            "name": "Installation",
+            "url": "/docs/install"
+          },
+          {
+            "name": "Your first job",
+            "url": "/docs/first-job"
+          },
+          {
+            "name": "Retries",
+            "url": "/docs/retries"
+          },
+          {
+            "name": "Schedules",
+            "url": "/docs/schedules"
+          },
+          {
+            "name": "Deploying",
+            "url": "/docs/deploy"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "content",
+        "at": "article",
+        "info": {
+          "title": "Installation",
+          "lead": "Ferrous Queue is a single binary that keeps its state in one file. You can run it on a laptop, on a small server or next to your application in a container. You need 64 MB of memory and a disk that honours fsync. Network file systems usually do not, so keep the data file on a lo…",
+          "outline": [
+            "Requirements",
+            "Install on Linux",
+            "Upgrade"
+          ]
+        },
+        "items": [
+          {
+            "h": "Installation"
+          },
+          {
+            "p": "Ferrous Queue is a single binary that keeps its state in one file. You can run it on a laptop, on a small server or next to your application in a container."
+          },
+          {
+            "h": "Requirements"
+          },
+          {
+            "p": "You need 64 MB of memory and a disk that honours fsync. Network file systems usually do not, so keep the data file on a local volume."
+          },
+          {
+            "h": "Install on Linux"
+          },
+          {
+            "code": "curl -LO https://fq.example/fq && chmod +x fq ./fq serve --data ./queue.db"
+          },
+          {
+            "p": "The server listens on port 7711. Check it with fq ping, which prints the version and the number of waiting jobs."
+          },
+          {
+            "h": "Upgrade"
+          },
+          {
+            "li": "Stop the server."
+          },
+          {
+            "li": "Replace the binary."
+          },
+          {
+            "li": "Start it again. The data file is migrated in place."
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "paginate",
+        "at": "main > div",
+        "fn": [
+          "previous_page",
+          "next_page"
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Ferrous Queue",
+            "url": "/"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/docs-guide",
+    "title": "Installation - Ferrous Queue docs",
+    "lang": "en",
+    "lod": 2,
+    "fns": [
+      {
+        "fn": "search",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[aria-label='Search the docs']",
+            "param": "query"
+          },
+          {
+            "op": "click",
+            "target": "css:button[aria-label='Run search']"
+          }
+        ]
+      },
+      {
+        "fn": "previous_page",
+        "do": [
+          {
+            "op": "click",
+            "target": "css:main > div > a:nth-of-type(1)"
+          }
+        ]
+      },
+      {
+        "fn": "next_page",
+        "do": [
+          {
+            "op": "click",
+            "target": "css:main > div > a:nth-of-type(2)"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Docs",
+        "fn": "open_docs",
+        "items": [
+          {
+            "name": "Installation",
+            "url": "/docs/install"
+          },
+          {
+            "name": "Your first job",
+            "url": "/docs/first-job"
+          },
+          {
+            "name": "Retries",
+            "url": "/docs/retries"
+          },
+          {
+            "name": "Schedules",
+            "url": "/docs/schedules"
+          },
+          {
+            "name": "Deploying",
+            "url": "/docs/deploy"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "content",
+        "title": "Installation",
+        "lead": "Ferrous Queue is a single binary that keeps its state in one file. You can run it on a laptop, on a small server or next to your application in a container. You need 64 MB of memory and a disk that honours fsync. Network file systems usually do not, so keep the data file on a lo…",
+        "outline": [
+          "Requirements",
+          "Install on Linux",
+          "Upgrade"
+        ],
+        "items": [
+          {
+            "h": "Installation"
+          },
+          {
+            "p": "Ferrous Queue is a single binary that keeps its state in one file. You can run it on a laptop, on a small server or next to your application in a container."
+          },
+          {
+            "h": "Requirements"
+          },
+          {
+            "p": "You need 64 MB of memory and a disk that honours fsync. Network file systems usually do not, so keep the data file on a local volume."
+          },
+          {
+            "h": "Install on Linux"
+          },
+          {
+            "code": "curl -LO https://fq.example/fq && chmod +x fq ./fq serve --data ./queue.db"
+          },
+          {
+            "more": 5,
+            "expand": "n3@6"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Ferrous Queue",
+            "url": "/"
+          }
+        ]
+      }
+    ]
+  }
+}

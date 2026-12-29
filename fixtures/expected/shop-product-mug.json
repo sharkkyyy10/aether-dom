@@ -1,0 +1,455 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/shop-product-mug",
+    "title": "Stoneware mug | Northkiln",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "search",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true,
+            "label": "Search products"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#q",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:#site-search"
+          }
+        ]
+      },
+      {
+        "fn": "open_main",
+        "node": "n2",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n2"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Main]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "add_to_cart",
+        "node": "n6",
+        "effect": "mutating",
+        "params": {
+          "finish": {
+            "type": "enum",
+            "required": true,
+            "values": [
+              "ash",
+              "ink",
+              "raw"
+            ],
+            "labels": [
+              "Ash glaze",
+              "Ink glaze",
+              "Unglazed"
+            ],
+            "label": "Finish"
+          },
+          "qty": {
+            "type": "number",
+            "required": true,
+            "min": 1,
+            "max": 12,
+            "default": "1",
+            "label": "Quantity"
+          }
+        },
+        "do": [
+          {
+            "op": "select",
+            "target": "css:#finish",
+            "param": "finish"
+          },
+          {
+            "op": "fill",
+            "target": "css:#qty",
+            "param": "qty"
+          },
+          {
+            "op": "submit",
+            "target": "css:#add-form"
+          }
+        ]
+      },
+      {
+        "fn": "open_footer",
+        "node": "n8",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n8"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:footer",
+            "param": "to"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "search",
+        "name": "Search products",
+        "at": "#site-search",
+        "fn": [
+          "search"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "at": "nav[aria-label=Main]",
+        "fn": [
+          "open_main"
+        ],
+        "items": [
+          {
+            "name": "Tableware",
+            "url": "/c/tableware"
+          },
+          {
+            "name": "Lighting",
+            "url": "/c/lighting"
+          },
+          {
+            "name": "Textiles",
+            "url": "/c/textiles"
+          },
+          {
+            "name": "Sale",
+            "url": "/sale"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "status",
+        "name": "cart count",
+        "at": "#cart-count",
+        "info": {
+          "text": "0"
+        }
+      },
+      {
+        "id": "n4",
+        "kind": "content",
+        "at": "article",
+        "info": {
+          "title": "Stoneware mug",
+          "lead": "A straight-sided mug with a thumb rest, thrown in a grey stoneware that keeps tea warm for longer than you expect. Each one weighs a little under 400 grams and stacks two high."
+        },
+        "items": [
+          {
+            "h": "Stoneware mug"
+          },
+          {
+            "p": "£18.00"
+          },
+          {
+            "p": "In stock"
+          },
+          {
+            "p": "A straight-sided mug with a thumb rest, thrown in a grey stoneware that keeps tea warm for longer than you expect. Each one weighs a little under 400 grams and stacks two high."
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "media",
+        "at": "article > img",
+        "items": [
+          {
+            "image": "Grey stoneware mug with a thumb rest"
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "add_to_cart",
+        "name": "Add to cart",
+        "at": "#add-form",
+        "fn": [
+          "add_to_cart"
+        ]
+      },
+      {
+        "id": "n7",
+        "kind": "table",
+        "at": "table",
+        "info": {
+          "rows": 3,
+          "columns": {
+            "Detail": "text",
+            "Value": "text"
+          }
+        },
+        "items": [
+          [
+            "Height",
+            "9 cm"
+          ],
+          [
+            "Volume",
+            "320 ml"
+          ],
+          [
+            "Dishwasher",
+            "Yes"
+          ]
+        ]
+      },
+      {
+        "id": "n8",
+        "kind": "navigate",
+        "name": "Footer",
+        "at": "footer",
+        "fn": [
+          "open_footer"
+        ],
+        "items": [
+          {
+            "name": "Delivery",
+            "url": "/help/delivery"
+          },
+          {
+            "name": "Returns",
+            "url": "/help/returns"
+          },
+          {
+            "name": "About us",
+            "url": "/about"
+          },
+          {
+            "name": "Contact",
+            "url": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "n9",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Northkiln",
+            "url": "/"
+          },
+          {
+            "name": "Cart 0",
+            "url": "/cart"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/shop-product-mug",
+    "title": "Stoneware mug | Northkiln",
+    "lang": "en",
+    "lod": 1,
+    "fns": [
+      {
+        "fn": "search",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#q",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:#site-search"
+          }
+        ]
+      },
+      {
+        "fn": "add_to_cart",
+        "effect": "mutating",
+        "params": {
+          "finish": {
+            "type": "enum",
+            "required": true,
+            "values": [
+              "ash",
+              "ink",
+              "raw"
+            ],
+            "labels": [
+              "Ash glaze",
+              "Ink glaze",
+              "Unglazed"
+            ]
+          },
+          "qty": {
+            "type": "number",
+            "required": true,
+            "min": 1,
+            "max": 12,
+            "default": "1",
+            "label": "Quantity"
+          }
+        },
+        "do": [
+          {
+            "op": "select",
+            "target": "css:#finish",
+            "param": "finish"
+          },
+          {
+            "op": "fill",
+            "target": "css:#qty",
+            "param": "qty"
+          },
+          {
+            "op": "submit",
+            "target": "css:#add-form"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "fn": "open_main",
+        "items": [
+          {
+            "name": "Tableware",
+            "url": "/c/tableware"
+          },
+          {
+            "more": 3,
+            "expand": "n2@1"
+          }
+        ]
+      },
+      {
+        "id": "n8",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "name": "Delivery",
+            "url": "/help/delivery"
+          },
+          {
+            "more": 3,
+            "expand": "n8@1"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "status",
+        "name": "cart count",
+        "text": "0"
+      },
+      {
+        "id": "n4",
+        "kind": "content",
+        "title": "Stoneware mug",
+        "lead": "A straight-sided mug with a thumb rest, thrown in a grey stoneware that keeps tea warm for longer than you expect. Each one weighs a little under 400 grams and stacks two high.",
+        "items": [
+          {
+            "h": "Stoneware mug"
+          },
+          {
+            "p": "£18.00"
+          },
+          {
+            "p": "In stock"
+          },
+          {
+            "more": 1,
+            "expand": "n4@3"
+          }
+        ]
+      },
+      {
+        "id": "n7",
+        "kind": "table",
+        "rows": 3,
+        "columns": {
+          "Detail": "text",
+          "Value": "text"
+        },
+        "items": [
+          [
+            "Height",
+            "9 cm"
+          ],
+          [
+            "Volume",
+            "320 ml"
+          ],
+          [
+            "Dishwasher",
+            "Yes"
+          ]
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "media",
+        "items": [
+          {
+            "image": "Grey stoneware mug with a thumb rest"
+          }
+        ]
+      },
+      {
+        "id": "n9",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Northkiln",
+            "url": "/"
+          },
+          {
+            "more": 1,
+            "expand": "n9@1"
+          }
+        ]
+      }
+    ]
+  }
+}

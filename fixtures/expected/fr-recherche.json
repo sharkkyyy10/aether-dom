@@ -1,0 +1,310 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/fr-recherche",
+    "title": "Résultats pour « phare » | Bibliothèque de Brest",
+    "lang": "fr",
+    "functions": [
+      {
+        "fn": "search",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true,
+            "default": "phare",
+            "label": "Rechercher un livre"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#recherche",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:header > form"
+          }
+        ]
+      },
+      {
+        "fn": "filter",
+        "node": "n2",
+        "effect": "read",
+        "params": {
+          "langue": {
+            "type": "enum",
+            "values": [
+              "fr",
+              "br"
+            ],
+            "labels": [
+              "Français",
+              "Breton"
+            ],
+            "label": "Langue"
+          },
+          "disponible": {
+            "type": "bool",
+            "label": "Disponible maintenant"
+          }
+        },
+        "do": [
+          {
+            "op": "select",
+            "target": "css:select[name=langue]",
+            "param": "langue"
+          },
+          {
+            "op": "check",
+            "target": "css:input[name=disponible]",
+            "param": "disponible"
+          },
+          {
+            "op": "submit",
+            "target": "css:main > form"
+          }
+        ]
+      },
+      {
+        "fn": "previous_page",
+        "node": "n4",
+        "effect": "read",
+        "params": {},
+        "do": [
+          {
+            "op": "click",
+            "target": "css:main > ul > li:nth-of-type(1) > a"
+          }
+        ]
+      },
+      {
+        "fn": "next_page",
+        "node": "n4",
+        "effect": "read",
+        "params": {},
+        "do": [
+          {
+            "op": "click",
+            "target": "css:main > ul > li:nth-of-type(2) > a"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "search",
+        "name": "Rechercher un livre",
+        "at": "header > form",
+        "fn": [
+          "search"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "filter",
+        "name": "Filtrer",
+        "at": "main > form",
+        "fn": [
+          "filter"
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "list",
+        "at": "main > ol",
+        "info": {
+          "count": 4,
+          "fields": {
+            "title": "text",
+            "auteur": "text",
+            "annee": "number",
+            "url": "url"
+          }
+        },
+        "items": [
+          {
+            "title": "Les Gardiens du phare",
+            "auteur": "Yann Le Goff",
+            "annee": "2011",
+            "url": "/livre/gardiens"
+          },
+          {
+            "title": "La Lumière d’Ouessant",
+            "auteur": "Maëlle Kerbrat",
+            "annee": "2019",
+            "url": "/livre/lumiere"
+          },
+          {
+            "title": "Tempête sur la pointe",
+            "auteur": "Hervé Tanguy",
+            "annee": "1998",
+            "url": "/livre/tempete"
+          },
+          {
+            "title": "Feux et balises",
+            "auteur": "Anne Riou",
+            "annee": "2004",
+            "url": "/livre/feux"
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "paginate",
+        "at": "main > ul",
+        "fn": [
+          "previous_page",
+          "next_page"
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Bibliothèque de Brest",
+            "url": "/"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/fr-recherche",
+    "title": "Résultats pour « phare » | Bibliothèque de Brest",
+    "lang": "fr",
+    "lod": 3,
+    "fns": [
+      {
+        "fn": "search",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true,
+            "default": "phare"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#recherche",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:header > form"
+          }
+        ]
+      },
+      {
+        "fn": "filter",
+        "params": {
+          "langue": {
+            "type": "enum",
+            "values": [
+              "fr",
+              "br"
+            ],
+            "labels": [
+              "Français",
+              "Breton"
+            ]
+          },
+          "disponible": {
+            "type": "bool"
+          }
+        },
+        "do": [
+          {
+            "op": "select",
+            "target": "css:select[name=langue]",
+            "param": "langue"
+          },
+          {
+            "op": "check",
+            "target": "css:input[name=disponible]",
+            "param": "disponible"
+          },
+          {
+            "op": "submit",
+            "target": "css:main > form"
+          }
+        ]
+      },
+      {
+        "fn": "previous_page",
+        "do": [
+          {
+            "op": "click",
+            "target": "css:main > ul > li:nth-of-type(1) > a"
+          }
+        ]
+      },
+      {
+        "fn": "next_page",
+        "do": [
+          {
+            "op": "click",
+            "target": "css:main > ul > li:nth-of-type(2) > a"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n3",
+        "kind": "list",
+        "count": 4,
+        "fields": {
+          "title": "text",
+          "auteur": "text",
+          "annee": "number",
+          "url": "url"
+        },
+        "items": [
+          {
+            "title": "Les Gardiens du phare",
+            "auteur": "Yann Le Goff",
+            "annee": "2011",
+            "url": "/livre/gardiens"
+          },
+          {
+            "title": "La Lumière d’Ouessant",
+            "auteur": "Maëlle Kerbrat",
+            "annee": "2019",
+            "url": "/livre/lumiere"
+          },
+          {
+            "title": "Tempête sur la pointe",
+            "auteur": "Hervé Tanguy",
+            "annee": "1998",
+            "url": "/livre/tempete"
+          },
+          {
+            "title": "Feux et balises",
+            "auteur": "Anne Riou",
+            "annee": "2004",
+            "url": "/livre/feux"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Bibliothèque de Brest",
+            "url": "/"
+          }
+        ]
+      }
+    ]
+  }
+}

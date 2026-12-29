@@ -1,0 +1,288 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/fr-boutique",
+    "title": "Savon à l’olive | Maison Lavande",
+    "lang": "fr",
+    "functions": [
+      {
+        "fn": "open_navigation_principale",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n1"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label='Navigation principale']",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "add_to_cart",
+        "node": "n4",
+        "effect": "mutating",
+        "params": {
+          "quantite": {
+            "type": "number",
+            "min": 1,
+            "default": "1",
+            "label": "Quantité"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#quantite",
+            "param": "quantite"
+          },
+          {
+            "op": "submit",
+            "target": "css:#achat"
+          }
+        ]
+      },
+      {
+        "fn": "open_footer",
+        "node": "n5",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n5"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:footer",
+            "param": "to"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Navigation principale",
+        "at": "nav[aria-label='Navigation principale']",
+        "fn": [
+          "open_navigation_principale"
+        ],
+        "items": [
+          {
+            "name": "Savons",
+            "url": "/savons"
+          },
+          {
+            "name": "Huiles",
+            "url": "/huiles"
+          },
+          {
+            "name": "Coffrets",
+            "url": "/coffrets"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "content",
+        "at": "main",
+        "info": {
+          "title": "Savon à l’olive",
+          "lead": "Un savon dur, cuit au chaudron pendant dix jours et séché à l’air libre. Il contient 72 % d’huile d’olive et rien d’autre que de l’eau, du sel et de la soude."
+        },
+        "items": [
+          {
+            "h": "Savon à l’olive"
+          },
+          {
+            "p": "8,50 €"
+          },
+          {
+            "p": "Un savon dur, cuit au chaudron pendant dix jours et séché à l’air libre. Il contient 72 % d’huile d’olive et rien d’autre que de l’eau, du sel et de la soude."
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "media",
+        "at": "main > img",
+        "items": [
+          {
+            "image": "Savon vert posé sur une serviette"
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "add_to_cart",
+        "name": "Ajouter au panier",
+        "at": "#achat",
+        "fn": [
+          "add_to_cart"
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "navigate",
+        "name": "Footer",
+        "at": "footer",
+        "fn": [
+          "open_footer"
+        ],
+        "items": [
+          {
+            "name": "Livraison",
+            "url": "/livraison"
+          },
+          {
+            "name": "Mentions légales",
+            "url": "/mentions-legales"
+          },
+          {
+            "name": "Contact",
+            "url": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Maison Lavande",
+            "url": "/"
+          },
+          {
+            "name": "Panier (0)",
+            "url": "/panier"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/fr-boutique",
+    "title": "Savon à l’olive | Maison Lavande",
+    "lang": "fr",
+    "lod": 3,
+    "fns": [
+      {
+        "fn": "add_to_cart",
+        "effect": "mutating",
+        "params": {
+          "quantite": {
+            "type": "number",
+            "min": 1,
+            "default": "1"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#quantite",
+            "param": "quantite"
+          },
+          {
+            "op": "submit",
+            "target": "css:#achat"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "Navigation principale",
+        "fn": "open_navigation_principale",
+        "items": [
+          {
+            "name": "Savons",
+            "url": "/savons"
+          },
+          {
+            "name": "Huiles",
+            "url": "/huiles"
+          },
+          {
+            "name": "Coffrets",
+            "url": "/coffrets"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "name": "Livraison",
+            "url": "/livraison"
+          },
+          {
+            "name": "Mentions légales",
+            "url": "/mentions-legales"
+          },
+          {
+            "name": "Contact",
+            "url": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "content",
+        "title": "Savon à l’olive",
+        "lead": "Un savon dur, cuit au chaudron pendant dix jours et séché à l’air libre. Il contient 72 % d’huile d’olive et rien d’autre que de l’eau, du sel et de la soude.",
+        "items": [
+          {
+            "h": "Savon à l’olive"
+          },
+          {
+            "p": "8,50 €"
+          },
+          {
+            "p": "Un savon dur, cuit au chaudron pendant dix jours et séché à l’air libre. Il contient 72 % d’huile d’olive et rien d’autre que de l’eau, du sel et de la soude."
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "media",
+        "items": [
+          {
+            "image": "Savon vert posé sur une serviette"
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Maison Lavande",
+            "url": "/"
+          },
+          {
+            "name": "Panier (0)",
+            "url": "/panier"
+          }
+        ]
+      }
+    ]
+  }
+}

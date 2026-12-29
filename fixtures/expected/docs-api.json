@@ -1,0 +1,340 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/docs-api",
+    "title": "Jobs API - Ferrous Queue docs",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "search",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true,
+            "label": "Search the docs"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[aria-label='Search the docs']",
+            "param": "query"
+          },
+          {
+            "op": "click",
+            "target": "css:button[aria-label='Run search']"
+          }
+        ]
+      },
+      {
+        "fn": "open_docs",
+        "node": "n2",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n2"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Docs]",
+            "param": "to"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "search",
+        "name": "Search the docs",
+        "at": "header > div",
+        "fn": [
+          "search"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Docs",
+        "at": "nav[aria-label=Docs]",
+        "fn": [
+          "open_docs"
+        ],
+        "items": [
+          {
+            "name": "Jobs",
+            "url": "/docs/api/jobs"
+          },
+          {
+            "name": "Queues",
+            "url": "/docs/api/queues"
+          },
+          {
+            "name": "Workers",
+            "url": "/docs/api/workers"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "content",
+        "at": "article",
+        "info": {
+          "title": "Jobs API",
+          "lead": "A job is a name, a payload and a time to run. Every request needs a bearer token, and every response is JSON. Timestamps are in UTC and use ISO 8601. Send a POST request to /v1/jobs. The server answers with the job and a location header.",
+          "outline": [
+            "Create a job",
+            "Errors"
+          ]
+        },
+        "items": [
+          {
+            "h": "Jobs API"
+          },
+          {
+            "p": "A job is a name, a payload and a time to run. Every request needs a bearer token, and every response is JSON. Timestamps are in UTC and use ISO 8601."
+          },
+          {
+            "h": "Create a job"
+          },
+          {
+            "p": "Send a POST request to /v1/jobs. The server answers with the job and a location header."
+          },
+          {
+            "h": "Errors"
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "table",
+        "name": "Job fields",
+        "at": "#job-fields",
+        "info": {
+          "rows": 4,
+          "columns": {
+            "Field": "text",
+            "Type": "text",
+            "Required": "text",
+            "Meaning": "text"
+          }
+        },
+        "items": [
+          [
+            "name",
+            "string",
+            "yes",
+            "The handler that runs the job"
+          ],
+          [
+            "payload",
+            "object",
+            "no",
+            "Anything up to 64 kB"
+          ],
+          [
+            "run_at",
+            "timestamp",
+            "no",
+            "Earliest start time"
+          ],
+          [
+            "retries",
+            "integer",
+            "no",
+            "Attempts before the job is parked"
+          ]
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "table",
+        "at": "#errors-table",
+        "info": {
+          "rows": 3,
+          "columns": {
+            "Status": "number",
+            "Meaning": "text"
+          }
+        },
+        "items": [
+          [
+            "400",
+            "The body is not valid JSON"
+          ],
+          [
+            "401",
+            "The token is missing or expired"
+          ],
+          [
+            "409",
+            "A job with this key exists"
+          ]
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Ferrous Queue",
+            "url": "/"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/docs-api",
+    "title": "Jobs API - Ferrous Queue docs",
+    "lang": "en",
+    "lod": 1,
+    "fns": [
+      {
+        "fn": "search",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[aria-label='Search the docs']",
+            "param": "query"
+          },
+          {
+            "op": "click",
+            "target": "css:button[aria-label='Run search']"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Docs",
+        "fn": "open_docs",
+        "items": [
+          {
+            "name": "Jobs",
+            "url": "/docs/api/jobs"
+          },
+          {
+            "more": 2,
+            "expand": "n2@1"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "content",
+        "title": "Jobs API",
+        "lead": "A job is a name, a payload and a time to run. Every request needs a bearer token, and every response is JSON. Timestamps are in UTC and use ISO 8601. Send a POST request to /v1/jobs. The server answers with the job and a location header.",
+        "outline": [
+          "Create a job",
+          "Errors"
+        ],
+        "items": [
+          {
+            "h": "Jobs API"
+          },
+          {
+            "p": "A job is a name, a payload and a time to run. Every request needs a bearer token, and every response is JSON. Timestamps are in UTC and use ISO 8601."
+          },
+          {
+            "h": "Create a job"
+          },
+          {
+            "p": "Send a POST request to /v1/jobs. The server answers with the job and a location header."
+          },
+          {
+            "h": "Errors"
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "table",
+        "name": "Job fields",
+        "rows": 4,
+        "columns": {
+          "Field": "text",
+          "Type": "text",
+          "Required": "text",
+          "Meaning": "text"
+        },
+        "items": [
+          [
+            "name",
+            "string",
+            "yes",
+            "The handler that runs the job"
+          ],
+          [
+            "payload",
+            "object",
+            "no",
+            "Anything up to 64 kB"
+          ],
+          [
+            "run_at",
+            "timestamp",
+            "no",
+            "Earliest start time"
+          ],
+          [
+            "retries",
+            "integer",
+            "no",
+            "Attempts before the job is parked"
+          ]
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "table",
+        "rows": 3,
+        "columns": {
+          "Status": "number",
+          "Meaning": "text"
+        },
+        "items": [
+          [
+            "400",
+            "The body is not valid JSON"
+          ],
+          [
+            "401",
+            "The token is missing or expired"
+          ],
+          [
+            "409",
+            "A job with this key exists"
+          ]
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "more": 1,
+            "expand": "n6"
+          }
+        ]
+      }
+    ]
+  }
+}

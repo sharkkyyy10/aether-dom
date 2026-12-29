@@ -1,0 +1,603 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/shop-category",
+    "title": "Tableware | Northkiln",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "search",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true,
+            "label": "Search products"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#q",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:#site-search"
+          }
+        ]
+      },
+      {
+        "fn": "open_main",
+        "node": "n2",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n2"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Main]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "open_breadcrumb",
+        "node": "n4",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n4"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Breadcrumb]",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "filter",
+        "node": "n5",
+        "effect": "read",
+        "params": {
+          "material": {
+            "type": "enum",
+            "values": [
+              "stoneware",
+              "glass",
+              "wood"
+            ],
+            "multiple": true,
+            "label": "Material"
+          },
+          "price_max": {
+            "type": "number",
+            "min": 0,
+            "max": 100,
+            "default": "60",
+            "label": "Highest price"
+          },
+          "sort": {
+            "type": "enum",
+            "values": [
+              "popular",
+              "price-asc",
+              "price-desc"
+            ],
+            "labels": [
+              "Most popular",
+              "Price, low to high",
+              "Price, high to low"
+            ],
+            "default": "popular",
+            "label": "Sort by"
+          },
+          "in_stock": {
+            "type": "bool",
+            "label": "In stock only"
+          }
+        },
+        "do": [
+          {
+            "op": "choose",
+            "target": "css:#filters",
+            "param": "material",
+            "name": "material"
+          },
+          {
+            "op": "fill",
+            "target": "css:#price_max",
+            "param": "price_max"
+          },
+          {
+            "op": "select",
+            "target": "css:#sort",
+            "param": "sort"
+          },
+          {
+            "op": "check",
+            "target": "css:input[name=in_stock]",
+            "param": "in_stock"
+          },
+          {
+            "op": "submit",
+            "target": "css:#filters"
+          }
+        ]
+      },
+      {
+        "fn": "add_to_cart",
+        "node": "n6",
+        "effect": "mutating",
+        "params": {
+          "item": {
+            "type": "string",
+            "required": true,
+            "of": "n6"
+          }
+        },
+        "do": [
+          {
+            "op": "click_in_item",
+            "target": "css:#products",
+            "param": "item",
+            "inner": "button.product__add"
+          }
+        ]
+      },
+      {
+        "fn": "previous_page",
+        "node": "n8",
+        "effect": "read",
+        "params": {},
+        "do": [
+          {
+            "op": "click",
+            "target": "css:nav[aria-label=Pages] > a:nth-of-type(1)"
+          }
+        ]
+      },
+      {
+        "fn": "next_page",
+        "node": "n8",
+        "effect": "read",
+        "params": {},
+        "do": [
+          {
+            "op": "click",
+            "target": "css:nav[aria-label=Pages] > a:nth-of-type(5)"
+          }
+        ]
+      },
+      {
+        "fn": "go_to_page",
+        "node": "n8",
+        "effect": "read",
+        "params": {
+          "page": {
+            "type": "enum",
+            "required": true,
+            "values": [
+              "1",
+              "2",
+              "3"
+            ]
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Pages]",
+            "param": "page"
+          }
+        ]
+      },
+      {
+        "fn": "open_footer",
+        "node": "n9",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n9"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:footer",
+            "param": "to"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "search",
+        "name": "Search products",
+        "at": "#site-search",
+        "fn": [
+          "search"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "at": "nav[aria-label=Main]",
+        "fn": [
+          "open_main"
+        ],
+        "items": [
+          {
+            "name": "Tableware",
+            "url": "/c/tableware"
+          },
+          {
+            "name": "Lighting",
+            "url": "/c/lighting"
+          },
+          {
+            "name": "Textiles",
+            "url": "/c/textiles"
+          },
+          {
+            "name": "Sale",
+            "url": "/sale"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "status",
+        "name": "cart count",
+        "at": "#cart-count",
+        "info": {
+          "text": "2"
+        }
+      },
+      {
+        "id": "n4",
+        "kind": "navigate",
+        "name": "Breadcrumb",
+        "at": "nav[aria-label=Breadcrumb]",
+        "fn": [
+          "open_breadcrumb"
+        ],
+        "items": [
+          {
+            "name": "Home",
+            "url": "/"
+          },
+          {
+            "name": "Shop",
+            "url": "/c"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "filter",
+        "name": "Material",
+        "at": "#filters",
+        "fn": [
+          "filter"
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "add_to_cart",
+        "name": "Add to cart",
+        "at": "#products",
+        "fn": [
+          "add_to_cart"
+        ]
+      },
+      {
+        "id": "n7",
+        "kind": "list",
+        "at": "#products",
+        "info": {
+          "count": 7,
+          "fields": {
+            "title": "text",
+            "price": "money",
+            "rating": "number",
+            "url": "url"
+          }
+        },
+        "items": [
+          {
+            "title": "Stoneware mug",
+            "price": "£18.00",
+            "rating": "4.8",
+            "url": "/p/stoneware-mug"
+          },
+          {
+            "title": "Ash bowl",
+            "price": "£24.00",
+            "rating": "4.6",
+            "url": "/p/ash-bowl"
+          },
+          {
+            "title": "Fen jug",
+            "price": "£38.50",
+            "rating": "4.9",
+            "url": "/p/fen-jug"
+          },
+          {
+            "title": "Moor plate",
+            "price": "£14.00",
+            "rating": "4.2",
+            "url": "/p/moor-plate"
+          },
+          {
+            "title": "Tarn glass",
+            "price": "£16.00",
+            "rating": "4.4",
+            "url": "/p/tarn-glass"
+          },
+          {
+            "title": "Beck teapot",
+            "price": "£46.00",
+            "rating": "4.7",
+            "url": "/p/beck-teapot"
+          },
+          {
+            "title": "Fell dish",
+            "price": "£29.00",
+            "rating": "4.1",
+            "url": "/p/fell-dish"
+          }
+        ]
+      },
+      {
+        "id": "n8",
+        "kind": "paginate",
+        "name": "Pages",
+        "at": "nav[aria-label=Pages]",
+        "fn": [
+          "previous_page",
+          "next_page",
+          "go_to_page"
+        ]
+      },
+      {
+        "id": "n9",
+        "kind": "navigate",
+        "name": "Footer",
+        "at": "footer",
+        "fn": [
+          "open_footer"
+        ],
+        "items": [
+          {
+            "name": "Delivery",
+            "url": "/help/delivery"
+          },
+          {
+            "name": "Returns",
+            "url": "/help/returns"
+          },
+          {
+            "name": "About us",
+            "url": "/about"
+          },
+          {
+            "name": "Contact",
+            "url": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "n10",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Northkiln",
+            "url": "/"
+          },
+          {
+            "name": "Cart 2",
+            "url": "/cart"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/shop-category",
+    "title": "Tableware | Northkiln",
+    "lang": "en",
+    "lod": 0,
+    "fns": [
+      {
+        "fn": "search",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:#q",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:#site-search"
+          }
+        ]
+      },
+      {
+        "fn": "add_to_cart",
+        "effect": "mutating",
+        "params": {
+          "item": {
+            "type": "string",
+            "required": true,
+            "of": "n6"
+          }
+        },
+        "do": [
+          {
+            "op": "click_in_item",
+            "target": "css:#products",
+            "param": "item",
+            "inner": "button.product__add"
+          }
+        ]
+      },
+      {
+        "sig": "filter(material?: enum, price_max?: number, sort?: enum, in_stock?: bool)",
+        "expand": "filter"
+      },
+      {
+        "fn": "previous_page",
+        "do": [
+          {
+            "op": "click",
+            "target": "css:nav[aria-label=Pages] > a:nth-of-type(1)"
+          }
+        ]
+      },
+      {
+        "fn": "next_page",
+        "do": [
+          {
+            "op": "click",
+            "target": "css:nav[aria-label=Pages] > a:nth-of-type(5)"
+          }
+        ]
+      },
+      {
+        "fn": "go_to_page",
+        "params": {
+          "page": {
+            "type": "enum",
+            "required": true,
+            "values": [
+              "1",
+              "2",
+              "3"
+            ]
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:nav[aria-label=Pages]",
+            "param": "page"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n2",
+        "kind": "navigate",
+        "name": "Main",
+        "fn": "open_main",
+        "items": [
+          {
+            "more": 4,
+            "expand": "n2"
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "navigate",
+        "name": "Breadcrumb",
+        "fn": "open_breadcrumb",
+        "items": [
+          {
+            "more": 2,
+            "expand": "n4"
+          }
+        ]
+      },
+      {
+        "id": "n9",
+        "kind": "navigate",
+        "name": "Footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "more": 4,
+            "expand": "n9"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "status",
+        "name": "cart count",
+        "text": "2"
+      },
+      {
+        "id": "n7",
+        "kind": "list",
+        "count": 7,
+        "fields": {
+          "title": "text",
+          "price": "money",
+          "rating": "number",
+          "url": "url"
+        },
+        "items": [
+          {
+            "title": "Stoneware mug",
+            "price": "£18.00",
+            "rating": "4.8",
+            "url": "/p/stoneware-mug"
+          },
+          {
+            "title": "Ash bowl",
+            "price": "£24.00",
+            "rating": "4.6",
+            "url": "/p/ash-bowl"
+          },
+          {
+            "title": "Fen jug",
+            "price": "£38.50",
+            "rating": "4.9",
+            "url": "/p/fen-jug"
+          },
+          {
+            "more": 4,
+            "expand": "n7@3"
+          }
+        ]
+      },
+      {
+        "id": "n10",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "more": 2,
+            "expand": "n10"
+          }
+        ]
+      }
+    ]
+  }
+}

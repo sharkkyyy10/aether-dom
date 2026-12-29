@@ -1,0 +1,404 @@
+{
+  "graph": {
+    "aether": "1.0.0",
+    "url": "https://fixtures.example/forum-thread",
+    "title": "Best way to seal slate? - Trowel forum",
+    "lang": "en",
+    "functions": [
+      {
+        "fn": "open_menu",
+        "node": "n1",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n1"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:#menu",
+            "param": "to"
+          }
+        ]
+      },
+      {
+        "fn": "search",
+        "node": "n2",
+        "effect": "read",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true,
+            "label": "Search the forum"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=keywords]",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:#header > form"
+          }
+        ]
+      },
+      {
+        "fn": "post_reply",
+        "node": "n4",
+        "effect": "mutating",
+        "params": {
+          "message": {
+            "type": "string",
+            "label": "Your reply"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:textarea[name=message]",
+            "param": "message"
+          },
+          {
+            "op": "submit",
+            "target": "css:#reply"
+          }
+        ]
+      },
+      {
+        "fn": "next_page",
+        "node": "n5",
+        "effect": "read",
+        "params": {},
+        "do": [
+          {
+            "op": "click",
+            "target": "css:body > div:nth-of-type(3) > a:nth-of-type(3)"
+          }
+        ]
+      },
+      {
+        "fn": "go_to_page",
+        "node": "n5",
+        "effect": "read",
+        "params": {
+          "page": {
+            "type": "enum",
+            "required": true,
+            "values": [
+              "1",
+              "2"
+            ]
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:body > div:nth-of-type(3)",
+            "param": "page"
+          }
+        ]
+      },
+      {
+        "fn": "open_footer",
+        "node": "n6",
+        "effect": "read",
+        "params": {
+          "to": {
+            "type": "string",
+            "required": true,
+            "of": "n6"
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:#footer",
+            "param": "to"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "menu",
+        "at": "#menu",
+        "fn": [
+          "open_menu"
+        ],
+        "items": [
+          {
+            "name": "New posts",
+            "url": "/new"
+          },
+          {
+            "name": "Tiling",
+            "url": "/tiling"
+          },
+          {
+            "name": "Plastering",
+            "url": "/plaster"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "search",
+        "name": "Search the forum",
+        "at": "#header > form",
+        "fn": [
+          "search"
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "list",
+        "at": "#content",
+        "info": {
+          "count": 4,
+          "fields": {
+            "title": "text",
+            "date": "date",
+            "text": "text"
+          }
+        },
+        "items": [
+          {
+            "title": "dalesman",
+            "date": "2 Nov 2026",
+            "text": "Riven slate hearth, never sealed. Is oil still the answer, or have the modern sealers caught up?"
+          },
+          {
+            "title": "gritstone",
+            "date": "2 Nov 2026",
+            "text": "Oil looks best for a year, then it needs doing again. A solvent sealer lasts five."
+          },
+          {
+            "title": "potter_jo",
+            "date": "3 Nov 2026",
+            "text": "Try a corner first. Some sealers turn green slate almost black."
+          },
+          {
+            "title": "dalesman",
+            "date": "5 Nov 2026",
+            "text": "Tried a corner. It turned black. Going with oil, thank you both."
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "form_generic",
+        "name": "Reply",
+        "at": "#reply",
+        "fn": [
+          "post_reply"
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "paginate",
+        "at": "body > div:nth-of-type(3)",
+        "fn": [
+          "next_page",
+          "go_to_page"
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "navigate",
+        "name": "footer",
+        "at": "#footer",
+        "fn": [
+          "open_footer"
+        ],
+        "items": [
+          {
+            "name": "Rules",
+            "url": "/rules"
+          },
+          {
+            "name": "Contact",
+            "url": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "n7",
+        "kind": "links",
+        "name": "Other links",
+        "at": "body",
+        "items": [
+          {
+            "name": "Trowel",
+            "url": "/"
+          }
+        ]
+      }
+    ]
+  },
+  "view_500": {
+    "url": "https://fixtures.example/forum-thread",
+    "title": "Best way to seal slate? - Trowel forum",
+    "lang": "en",
+    "lod": 1,
+    "fns": [
+      {
+        "fn": "search",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:input[name=keywords]",
+            "param": "query"
+          },
+          {
+            "op": "submit",
+            "target": "css:#header > form"
+          }
+        ]
+      },
+      {
+        "fn": "post_reply",
+        "effect": "mutating",
+        "params": {
+          "message": {
+            "type": "string",
+            "label": "Your reply"
+          }
+        },
+        "do": [
+          {
+            "op": "fill",
+            "target": "css:textarea[name=message]",
+            "param": "message"
+          },
+          {
+            "op": "submit",
+            "target": "css:#reply"
+          }
+        ]
+      },
+      {
+        "fn": "next_page",
+        "do": [
+          {
+            "op": "click",
+            "target": "css:body > div:nth-of-type(3) > a:nth-of-type(3)"
+          }
+        ]
+      },
+      {
+        "fn": "go_to_page",
+        "params": {
+          "page": {
+            "type": "enum",
+            "required": true,
+            "values": [
+              "1",
+              "2"
+            ]
+          }
+        },
+        "do": [
+          {
+            "op": "click_text",
+            "target": "css:body > div:nth-of-type(3)",
+            "param": "page"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "navigate",
+        "name": "menu",
+        "fn": "open_menu",
+        "items": [
+          {
+            "name": "New posts",
+            "url": "/new"
+          },
+          {
+            "name": "Tiling",
+            "url": "/tiling"
+          },
+          {
+            "more": 1,
+            "expand": "n1@2"
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "navigate",
+        "name": "footer",
+        "fn": "open_footer",
+        "items": [
+          {
+            "name": "Rules",
+            "url": "/rules"
+          },
+          {
+            "more": 1,
+            "expand": "n6@1"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "list",
+        "count": 4,
+        "fields": {
+          "title": "text",
+          "date": "date",
+          "text": "text"
+        },
+        "items": [
+          {
+            "title": "dalesman",
+            "date": "2 Nov 2026",
+            "text": "Riven slate hearth, never sealed. Is oil still the answer, or have the modern sealers caught up?"
+          },
+          {
+            "title": "gritstone",
+            "date": "2 Nov 2026",
+            "text": "Oil looks best for a year, then it needs doing again. A solvent sealer lasts five."
+          },
+          {
+            "title": "potter_jo",
+            "date": "3 Nov 2026",
+            "text": "Try a corner first. Some sealers turn green slate almost black."
+          },
+          {
+            "title": "dalesman",
+            "date": "5 Nov 2026",
+            "text": "Tried a corner. It turned black. Going with oil, thank you both."
+          }
+        ]
+      },
+      {
+        "id": "n7",
+        "kind": "links",
+        "name": "Other links",
+        "items": [
+          {
+            "name": "Trowel",
+            "url": "/"
+          }
+        ]
+      }
+    ]
+  }
+}
