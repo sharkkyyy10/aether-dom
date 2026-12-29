@@ -1,0 +1,16 @@
+.env
+.env.*
+node_modules/
+dist/
+target/
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.zig-cache/
+zig-out/
+.aether/
+playwright-report/
+test-results/
+site/public/wasm/

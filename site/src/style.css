@@ -1,0 +1,16 @@
+body {
+  margin: 0;
+  background: #06080b;
+  color: #d7e3ea;
+  font-family: "JetBrains Mono", monospace;
+}
+
+main {
+  max-width: 72ch;
+  margin: 0 auto;
+  padding: 64px 24px;
+}
+
+h1 {
+  font-family: "Space Grotesk", sans-serif;
+}

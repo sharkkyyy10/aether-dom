@@ -1,0 +1,27 @@
+[package]
+name = "aether-core"
+description = "HTML to a compact intent graph with typed, callable functions."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# Links zig/scan.zig when `zig` is on PATH; without it the Rust scanner is used.
+zig-accel = []
+
+[dependencies]
+ego-tree.workspace = true
+memchr.workspace = true
+scraper.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url.workspace = true
+xxhash-rust.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

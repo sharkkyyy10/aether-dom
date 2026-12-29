@@ -1,0 +1,18 @@
+[package]
+name = "aether-cli"
+description = "Command line for Aether-DOM."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "aether"
+path = "src/main.rs"
+
+[dependencies]
+aether-core.workspace = true
+
+[lints]
+workspace = true
