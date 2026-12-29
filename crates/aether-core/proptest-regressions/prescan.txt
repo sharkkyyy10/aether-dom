@@ -1,0 +1,3 @@
+# Inputs that once broke the scan. proptest replays them before trying new ones.
+cc 467b3b58da394a914d4fe1fc82479b352c90a3adf2ddfe3b9108cca4c6fd1a20 # shrinks to parts = ["<", "/"]
+cc 8b6617bbbb8508aa610a6c1ee5aa73c6c4691e11963a2fca02b4e9ee628ef5f7 # shrinks to parts = ["<", "<?php ?>", "!"]

@@ -1,5 +1,11 @@
 //! Compiles web pages into typed, callable functions.
 
+pub mod clean;
+pub mod extract;
+pub mod prescan;
+pub mod selector;
+pub mod text;
+
 /// Version of the engine and of every document it writes.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 

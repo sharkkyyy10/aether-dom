@@ -732,6 +732,7 @@ dependencies = [
  "cssparser",
  "ego-tree",
  "html5ever",
+ "indexmap",
  "precomputed-hash",
  "selectors",
 ]
