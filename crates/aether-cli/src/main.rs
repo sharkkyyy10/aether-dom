@@ -1,5 +1,236 @@
 //! The `aether` command.
 
-fn main() {
-    println!("aether {}", aether_core::VERSION);
+mod bench;
+mod fetch;
+mod robots;
+mod store;
+mod verify;
+
+use aether_core::budget::{MAX_LEVEL, MIN_BUDGET, expand, render};
+use aether_core::extract::Doc;
+use aether_core::graph::IntentGraph;
+use aether_core::intents::graph;
+use aether_core::signature::Sites;
+use clap::{Args, Parser, Subcommand};
+use serde_json::{Value, json};
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+/// Compiles web pages into typed, callable functions that fit a token budget.
+#[derive(Parser)]
+#[command(name = "aether", version, max_term_width = 100)]
+struct Cli {
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Args)]
+struct View {
+    /// Most tokens to print (one token is counted as four bytes)
+    #[arg(long, default_value_t = 500, value_parser = budget)]
+    budget: usize,
+    /// Highest level of detail: auto, 0, 1, 2 or 3
+    #[arg(long, default_value = "auto", value_parser = level)]
+    level: u8,
+    /// Also write the complete graph to this file, for `expand` and `diff`
+    #[arg(long, value_name = "FILE")]
+    save: Option<PathBuf>,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Fetch a page and print its intent graph
+    Fetch {
+        url: String,
+        #[command(flatten)]
+        view: View,
+        /// Remember templates here; later pages of a known template print only their data
+        #[arg(long, value_name = "FILE")]
+        site_cache: Option<PathBuf>,
+    },
+    /// Print the intent graph of a saved page
+    File {
+        path: PathBuf,
+        #[command(flatten)]
+        view: View,
+        /// Address the page came from
+        #[arg(long, default_value = "")]
+        base_url: String,
+        /// Remember templates here; needs --base-url
+        #[arg(long, value_name = "FILE", requires = "base_url")]
+        site_cache: Option<PathBuf>,
+    },
+    /// Show one part of a graph written with --save
+    Expand {
+        graph: PathBuf,
+        /// An id from an `expand` marker, such as n5, n5@20, search or fns@4
+        id: String,
+        #[arg(long, default_value_t = 300, value_parser = budget)]
+        budget: usize,
+    },
+    /// Print what changed between two graphs written with --save
+    Diff { before: PathBuf, after: PathBuf },
+    /// Fetch the pages behind the compiled templates again and report drift
+    Verify {
+        #[arg(long, value_name = "FILE", default_value = ".aether/sites.json")]
+        site_cache: PathBuf,
+    },
+    /// Compare tokens of raw HTML and of graphs
+    Bench {
+        /// Folder with .html files, or a list of addresses with --live
+        source: PathBuf,
+        #[arg(long, default_value_t = 500, value_parser = budget)]
+        budget: usize,
+        /// Write the result here instead of printing it
+        #[arg(long, value_name = "FILE")]
+        out: Option<PathBuf>,
+        /// Read addresses from SOURCE and fetch them; DATE is recorded in the result
+        #[arg(long, value_name = "DATE")]
+        live: Option<String>,
+    },
+}
+
+fn budget(s: &str) -> Result<usize, String> {
+    let n: usize = s.parse().map_err(|_| "not a number".to_owned())?;
+    if n < MIN_BUDGET {
+        Err(format!("the smallest budget is {MIN_BUDGET}"))
+    } else {
+        Ok(n)
+    }
+}
+
+fn level(s: &str) -> Result<u8, String> {
+    match s {
+        "auto" => Ok(MAX_LEVEL),
+        _ => s
+            .parse()
+            .ok()
+            .filter(|n| *n <= MAX_LEVEL)
+            .ok_or_else(|| "use auto, 0, 1, 2 or 3".to_owned()),
+    }
+}
+
+fn main() -> ExitCode {
+    match run(Cli::parse().command) {
+        Ok(code) => code,
+        Err(message) => {
+            eprintln!("aether: {message}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+/// Prints one compact JSON line. A closed pipe, as in `aether … | head`, is not an error.
+fn print(v: &Value) {
+    let _ = writeln!(std::io::stdout(), "{v}");
+}
+
+fn run(command: Command) -> Result<ExitCode, String> {
+    match command {
+        Command::Fetch {
+            url,
+            view,
+            site_cache,
+        } => {
+            let page = fetch::Fetcher::new(fetch::Limits::default())?.get(&url)?;
+            show(&page.html, &page.url, &view, site_cache.as_deref())?;
+        }
+        Command::File {
+            path,
+            view,
+            base_url,
+            site_cache,
+        } => {
+            show(
+                &store::read_text(&path)?,
+                &base_url,
+                &view,
+                site_cache.as_deref(),
+            )?;
+        }
+        Command::Expand { graph, id, budget } => {
+            let g = load(&graph)?;
+            print(
+                &expand(&g, &id, budget)
+                    .ok_or_else(|| format!("there is no {id} in {}", graph.display()))?,
+            );
+        }
+        Command::Diff { before, after } => {
+            print(&json!(aether_core::diff::diff(
+                &load(&before)?,
+                &load(&after)?
+            )));
+        }
+        Command::Verify { site_cache } => {
+            let mut sites = sites(&site_cache, true)?;
+            let (reports, good) = verify::verify(&mut sites)?;
+            reports.iter().for_each(print);
+            if !good {
+                save_sites(&site_cache, &sites)?;
+                return Ok(ExitCode::FAILURE);
+            }
+        }
+        Command::Bench {
+            source,
+            budget,
+            out,
+            live,
+        } => {
+            let result = match live {
+                Some(date) => bench::live(&source, budget, &date)?,
+                None => bench::folder(&source, budget)?,
+            };
+            match out {
+                Some(path) => store::write_json(&path, &result)?,
+                None => print(&result),
+            }
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+fn show(html: &str, url: &str, view: &View, cache: Option<&Path>) -> Result<(), String> {
+    let doc = Doc::parse(html);
+    let g = graph(&doc, url);
+    if let Some(path) = &view.save {
+        store::write_json(path, &serde_json::to_value(&g).map_err(|e| e.to_string())?)?;
+    }
+    if let Some(path) = cache {
+        let mut sites = sites(path, false)?;
+        let hit = sites.visit(&doc, &g);
+        save_sites(path, &sites)?;
+        if let Some(data) = hit {
+            print(&data);
+            return Ok(());
+        }
+    }
+    print(&render(&g, view.budget, view.level));
+    Ok(())
+}
+
+fn load(path: &Path) -> Result<IntentGraph, String> {
+    let v = store::read_json(path)?;
+    if v.get("lod").is_some() {
+        return Err(format!(
+            "{} is a shortened view; write the complete graph with --save",
+            path.display()
+        ));
+    }
+    serde_json::from_value(v).map_err(|e| format!("{} is not an intent graph: {e}", path.display()))
+}
+
+fn sites(path: &Path, must_exist: bool) -> Result<Sites, String> {
+    if !path.exists() && !must_exist {
+        return Ok(Sites::default());
+    }
+    serde_json::from_value(store::read_json(path)?)
+        .map_err(|e| format!("{} is not a site cache: {e}", path.display()))
+}
+
+fn save_sites(path: &Path, sites: &Sites) -> Result<(), String> {
+    store::write_json(
+        path,
+        &serde_json::to_value(sites).map_err(|e| e.to_string())?,
+    )
 }

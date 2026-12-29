@@ -1,0 +1,25 @@
+# Public pages used for the live measurement, chosen for variety before any was tried.
+https://en.wikipedia.org/wiki/Tide
+https://fr.wikipedia.org/wiki/Phare
+https://developer.mozilla.org/en-US/docs/Web/HTML/Element/form
+https://docs.python.org/3/library/json.html
+https://doc.rust-lang.org/std/vec/struct.Vec.html
+https://news.ycombinator.com/
+https://www.gov.uk/browse/driving
+https://www.gov.uk/book-theory-test
+https://www.w3.org/TR/wai-aria-1.2/
+https://books.toscrape.com/
+https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html
+https://quotes.toscrape.com/
+https://quotes.toscrape.com/login
+https://github.com/rust-lang/rust
+https://github.com/login
+https://pypi.org/project/requests/
+https://www.gutenberg.org/ebooks/1342
+https://arxiv.org/list/cs.IR/recent
+https://www.bbc.co.uk/news
+https://www.service-public.fr/
+https://www.debian.org/
+https://www.openstreetmap.org/about
+https://stackoverflow.com/questions/11227809
+https://www.nasa.gov/

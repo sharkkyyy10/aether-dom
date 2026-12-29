@@ -1,0 +1,252 @@
+{
+  "aether": "1.0.0",
+  "source": "hand-written fixture pages",
+  "estimate": "ceil(bytes / 4)",
+  "budget": 500,
+  "median_html_tokens": 468.0,
+  "median_graph_tokens": 389.0,
+  "median_ratio": 1.21,
+  "median_ratio_full": 1.13,
+  "pages": [
+    {
+      "page": "blog-recipe",
+      "html_tokens": 362,
+      "graph_tokens": 356,
+      "full_tokens": 356,
+      "ratio": 1.02,
+      "lod": 3
+    },
+    {
+      "page": "booking-hotel",
+      "html_tokens": 423,
+      "graph_tokens": 452,
+      "full_tokens": 471,
+      "ratio": 0.94,
+      "lod": 1
+    },
+    {
+      "page": "dashboard-analytics",
+      "html_tokens": 591,
+      "graph_tokens": 385,
+      "full_tokens": 385,
+      "ratio": 1.54,
+      "lod": 3
+    },
+    {
+      "page": "dashboard-users",
+      "html_tokens": 580,
+      "graph_tokens": 412,
+      "full_tokens": 412,
+      "ratio": 1.41,
+      "lod": 3
+    },
+    {
+      "page": "docs-api",
+      "html_tokens": 493,
+      "graph_tokens": 437,
+      "full_tokens": 452,
+      "ratio": 1.13,
+      "lod": 1
+    },
+    {
+      "page": "docs-guide",
+      "html_tokens": 458,
+      "graph_tokens": 441,
+      "full_tokens": 498,
+      "ratio": 1.04,
+      "lod": 2
+    },
+    {
+      "page": "feed-infinite",
+      "html_tokens": 895,
+      "graph_tokens": 446,
+      "full_tokens": 537,
+      "ratio": 2.01,
+      "lod": 2
+    },
+    {
+      "page": "forum-thread",
+      "html_tokens": 450,
+      "graph_tokens": 443,
+      "full_tokens": 446,
+      "ratio": 1.02,
+      "lod": 1
+    },
+    {
+      "page": "fr-boutique",
+      "html_tokens": 278,
+      "graph_tokens": 350,
+      "full_tokens": 350,
+      "ratio": 0.79,
+      "lod": 3
+    },
+    {
+      "page": "fr-inscription",
+      "html_tokens": 236,
+      "graph_tokens": 217,
+      "full_tokens": 217,
+      "ratio": 1.09,
+      "lod": 3
+    },
+    {
+      "page": "fr-mairie",
+      "html_tokens": 373,
+      "graph_tokens": 392,
+      "full_tokens": 392,
+      "ratio": 0.95,
+      "lod": 3
+    },
+    {
+      "page": "fr-recherche",
+      "html_tokens": 372,
+      "graph_tokens": 352,
+      "full_tokens": 352,
+      "ratio": 1.06,
+      "lod": 3
+    },
+    {
+      "page": "legacy-directory",
+      "html_tokens": 252,
+      "graph_tokens": 296,
+      "full_tokens": 296,
+      "ratio": 0.85,
+      "lod": 3
+    },
+    {
+      "page": "login-app",
+      "html_tokens": 264,
+      "graph_tokens": 162,
+      "full_tokens": 162,
+      "ratio": 1.63,
+      "lod": 3
+    },
+    {
+      "page": "login",
+      "html_tokens": 195,
+      "graph_tokens": 179,
+      "full_tokens": 179,
+      "ratio": 1.09,
+      "lod": 3
+    },
+    {
+      "page": "news-article",
+      "html_tokens": 478,
+      "graph_tokens": 449,
+      "full_tokens": 599,
+      "ratio": 1.06,
+      "lod": 1
+    },
+    {
+      "page": "news-home",
+      "html_tokens": 443,
+      "graph_tokens": 330,
+      "full_tokens": 330,
+      "ratio": 1.34,
+      "lod": 3
+    },
+    {
+      "page": "search-home",
+      "html_tokens": 172,
+      "graph_tokens": 135,
+      "full_tokens": 135,
+      "ratio": 1.27,
+      "lod": 3
+    },
+    {
+      "page": "search-results",
+      "html_tokens": 539,
+      "graph_tokens": 463,
+      "full_tokens": 501,
+      "ratio": 1.16,
+      "lod": 1
+    },
+    {
+      "page": "settings-profile",
+      "html_tokens": 352,
+      "graph_tokens": 317,
+      "full_tokens": 317,
+      "ratio": 1.11,
+      "lod": 3
+    },
+    {
+      "page": "shop-cart-after",
+      "html_tokens": 596,
+      "graph_tokens": 341,
+      "full_tokens": 341,
+      "ratio": 1.75,
+      "lod": 3
+    },
+    {
+      "page": "shop-cart-before",
+      "html_tokens": 569,
+      "graph_tokens": 323,
+      "full_tokens": 323,
+      "ratio": 1.76,
+      "lod": 3
+    },
+    {
+      "page": "shop-category",
+      "html_tokens": 1486,
+      "graph_tokens": 450,
+      "full_tokens": 732,
+      "ratio": 3.3,
+      "lod": 0
+    },
+    {
+      "page": "shop-checkout",
+      "html_tokens": 663,
+      "graph_tokens": 386,
+      "full_tokens": 386,
+      "ratio": 1.72,
+      "lod": 3
+    },
+    {
+      "page": "shop-home",
+      "html_tokens": 760,
+      "graph_tokens": 433,
+      "full_tokens": 518,
+      "ratio": 1.76,
+      "lod": 1
+    },
+    {
+      "page": "shop-product-lamp",
+      "html_tokens": 790,
+      "graph_tokens": 426,
+      "full_tokens": 506,
+      "ratio": 1.85,
+      "lod": 1
+    },
+    {
+      "page": "shop-product-mug",
+      "html_tokens": 795,
+      "graph_tokens": 431,
+      "full_tokens": 503,
+      "ratio": 1.84,
+      "lod": 1
+    },
+    {
+      "page": "signup",
+      "html_tokens": 307,
+      "graph_tokens": 276,
+      "full_tokens": 276,
+      "ratio": 1.11,
+      "lod": 3
+    },
+    {
+      "page": "table-exchange",
+      "html_tokens": 653,
+      "graph_tokens": 456,
+      "full_tokens": 568,
+      "ratio": 1.43,
+      "lod": 1
+    },
+    {
+      "page": "table-league",
+      "html_tokens": 609,
+      "graph_tokens": 442,
+      "full_tokens": 442,
+      "ratio": 1.38,
+      "lod": 3
+    }
+  ]
+}
