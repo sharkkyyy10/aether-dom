@@ -4,41 +4,61 @@ on:
     tags: ["v*"]
 permissions:
   contents: write
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  GH_REPO: ${{ github.repository }}
+  TAG: ${{ github.ref_name }}
 jobs:
-  build:
+  # The release appears first. Every file is then added on its own, so one slow platform holds up nothing else.
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: gh release view "$TAG" || gh release create "$TAG" --generate-notes
+  binary:
+    needs: release
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, target: linux-x64, ext: "" }
-          - { os: ubuntu-24.04-arm, target: linux-arm64, ext: "" }
-          - { os: macos-latest, target: macos-arm64, ext: "" }
-          - { os: windows-latest, target: windows-x64, ext: ".exe" }
+          - { os: ubuntu-latest, name: aether-linux-x64 }
+          - { os: ubuntu-24.04-arm, name: aether-linux-arm64 }
+          - { os: macos-latest, name: aether-macos-arm64 }
+          - { os: windows-latest, name: aether-windows-x64.exe }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      NAME: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo build --release -p aether-cli
-      - name: Package
-        shell: bash
-        run: |
-          mkdir -p dist
-          cp "target/release/aether${{ matrix.ext }}" "dist/aether-${{ matrix.target }}${{ matrix.ext }}"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: aether-${{ matrix.target }}
-          path: dist/*
-  publish:
-    needs: build
+      - run: cargo build --release --locked -p aether-cli
+      - run: |
+          cp target/release/aether* . 2>/dev/null || true
+          if [[ -f aether.exe ]]; then mv aether.exe "$NAME"; else mv aether "$NAME"; fi
+          "./$NAME" --version
+          if command -v sha256sum >/dev/null; then sha256sum "$NAME"; else shasum -a 256 "$NAME"; fi > "$NAME.sha256"
+          gh release upload "$TAG" "$NAME" "$NAME.sha256" --clobber
+  extension:
+    needs: release
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          path: dist
-          merge-multiple: true
-      - name: Create release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          cd dist && sha256sum -- * > SHA256SUMS
-          gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" --generate-notes ./*
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - run: bash scripts/setup.sh
+      - run: bash scripts/wasm.sh aether-wasm aether
+      - run: node tools/extension.ts
+        working-directory: site
+      - run: |
+          (cd site/dist-extension && zip -qr ../../aether-extension.zip .)
+          sha256sum aether-extension.zip > aether-extension.zip.sha256
+          gh release upload "$TAG" aether-extension.zip aether-extension.zip.sha256 --clobber
