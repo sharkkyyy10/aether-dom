@@ -104,7 +104,7 @@ fn is_false(b: &bool) -> bool {
 
 /// Writes whole numbers without a fraction: `12`, not `12.0`.
 #[allow(clippy::cast_possible_truncation, clippy::ref_option)] // Guarded by the range check; signature set by serde.
-fn plain_number<S: serde::Serializer>(v: &Option<f64>, s: S) -> Result<S::Ok, S::Error> {
+pub(crate) fn plain_number<S: serde::Serializer>(v: &Option<f64>, s: S) -> Result<S::Ok, S::Error> {
     match v {
         Some(n) if n.fract() == 0.0 && n.abs() < 9e15 => s.serialize_i64(*n as i64),
         Some(n) => s.serialize_f64(*n),

@@ -358,3 +358,146 @@ fn the_committed_benchmark_is_current() {
         "run: cargo run -p aether-cli -- bench fixtures/pages --out site/public/samples/bench.json"
     );
 }
+
+#[test]
+fn an_annotation_patch_applies_with_git() {
+    let temp = Temp::new("annotate");
+    let site = temp.path("site");
+    std::fs::create_dir_all(format!("{site}/sub folder")).unwrap();
+    for name in ["shop-category", "login", "fr-inscription", "shop-checkout"] {
+        std::fs::copy(fixture(name), format!("{site}/{name}.html")).unwrap();
+    }
+    // Windows line ends, a name with spaces, and no line end at the end of the file.
+    let form = "<p>x</p>\r\n<form method=post><input name=mail type=email>\r\n<button>Subscribe</button></form>";
+    std::fs::write(format!("{site}/sub folder/a b.html"), form).unwrap();
+    std::fs::write(format!("{site}/plain.html"), "<p>no forms</p>").unwrap();
+
+    let out = aether(&["annotate", &site]);
+    assert!(out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("6 pages, 5 pages changed"));
+    std::fs::write(temp.path("tools.patch"), &out.stdout).unwrap();
+
+    let written = temp.path("out");
+    assert!(
+        aether(&["annotate", &site, "--out", &written])
+            .status
+            .success()
+    );
+    let git = Command::new("git")
+        .args(["apply", "--whitespace=nowarn", "../tools.patch"])
+        .current_dir(&site)
+        .env("GIT_CEILING_DIRECTORIES", &temp.0)
+        .output()
+        .unwrap();
+    assert!(
+        git.status.success(),
+        "{}",
+        String::from_utf8_lossy(&git.stderr)
+    );
+    for name in [
+        "shop-category.html",
+        "login.html",
+        "shop-checkout.html",
+        "sub folder/a b.html",
+    ] {
+        let read = |dir: &str| std::fs::read(format!("{dir}/{name}")).unwrap();
+        assert_eq!(read(&site), read(&written), "{name}");
+        assert!(
+            String::from_utf8_lossy(&read(&site)).contains(" toolname=\""),
+            "{name}"
+        );
+    }
+    assert!(!Path::new(&format!("{written}/plain.html")).exists());
+
+    // Everything is annotated now, so there is nothing left to do.
+    let again = aether(&["annotate", &site, "--write"]);
+    assert!(String::from_utf8_lossy(&again.stderr).contains(" 0 pages changed"));
+}
+
+#[test]
+fn a_breaking_contract_needs_a_major_version() {
+    let temp = Temp::new("contract");
+    let form = |field: &str| {
+        format!("<form role=search><input name={field}><button>Search</button></form>")
+    };
+    let (old, new, page) = (
+        temp.path("old.json"),
+        temp.path("new.json"),
+        temp.path("p.html"),
+    );
+    std::fs::write(&page, form("q")).unwrap();
+    assert!(aether(&["contract", &page, "--out", &old]).status.success());
+    std::fs::write(&page, form("query")).unwrap();
+    for (version, code) in [("1.1.0", 1), ("2.0.0", 0)] {
+        let made = aether(&[
+            "contract",
+            &page,
+            "--contract-version",
+            version,
+            "--out",
+            &new,
+        ]);
+        assert!(made.status.success());
+        let out = aether(&["diff-contract", &old, &new]);
+        assert_eq!(out.status.code(), Some(code), "{version}");
+        let text = String::from_utf8_lossy(&out.stdout).into_owned();
+        assert!(text.contains("major  search.q was removed"), "{text}");
+    }
+    assert_eq!(
+        ok(&["diff-contract", &old, &new, "--json"])["next"],
+        "2.0.0"
+    );
+    fails(&["diff-contract", &new, &old], "goes back");
+    fails(
+        &["diff-contract", &old, &fixture("login")],
+        "not valid JSON",
+    );
+    fails(
+        &["contract", temp.0.join("nothing").to_str().unwrap()],
+        "cannot read",
+    );
+}
+
+#[test]
+fn the_sample_contract_history_is_current() {
+    let temp = Temp::new("history");
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+    let (site, out) = (temp.path("site"), temp.path("agent-contract.json"));
+    std::fs::create_dir_all(&site).unwrap();
+    for version in ["1.0.0", "1.1.0", "2.0.0", "2.1.0", "3.0.0"] {
+        std::fs::copy(
+            format!("{root}/fixtures/versions/{version}.html"),
+            format!("{site}/index.html"),
+        )
+        .unwrap();
+        let made = aether(&[
+            "contract",
+            &site,
+            "--contract-version",
+            version,
+            "--history",
+            &out,
+        ]);
+        assert!(
+            made.status.success(),
+            "{}",
+            String::from_utf8_lossy(&made.stderr)
+        );
+    }
+    let saved = format!("{root}/site/public/samples/northkiln/.well-known/agent-contract.json");
+    assert_eq!(
+        std::fs::read_to_string(&out).unwrap(),
+        std::fs::read_to_string(saved).unwrap(),
+        "run scripts/versions.sh"
+    );
+    // A published history is a contract too, so the next release can be compared with it.
+    assert_eq!(
+        ok(&["diff-contract", &out, &out, "--json"])["needs"],
+        "none"
+    );
+    let last: Value = serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+    assert_eq!(
+        last["history"][1]["migrations"]["rename"]["search_v1"],
+        "search"
+    );
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Northkiln workshop</title>
+<h1>Northkiln workshop</h1>
+<form toolname="search_v1" action="/search">
+  <label>Search products <input name="q" required></label>
+  <button>Search</button>
+</form>
+<form toolname="legacy_cart" method="post" action="/basket">
+  <label>Product code <input name="code" required></label>
+  <label>Quantity <input name="qty" type="number" min="1" max="20"></label>
+  <button>Put into basket</button>
+</form>
+<form toolname="subscribe" method="post" action="/letter">
+  <label>Email <input name="email" type="email" required></label>
+  <button>Subscribe</button>
+</form>

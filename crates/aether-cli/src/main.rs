@@ -1,7 +1,9 @@
 //! The `aether` command.
 
+mod annotate;
 mod bench;
 mod cdp;
+mod contract;
 mod fetch;
 mod robots;
 mod store;
@@ -17,6 +19,12 @@ use serde_json::{Value, json};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+
+/// Migrations are part of the command line unless it is built with `MOONSHOT=0`.
+const MOONSHOT: bool = match option_env!("MOONSHOT") {
+    Some(v) => !matches!(v.as_bytes(), b"0"),
+    None => true,
+};
 
 /// Compiles web pages into typed, callable functions that fit a token budget.
 #[derive(Parser)]
@@ -79,6 +87,44 @@ enum Command {
     Verify {
         #[arg(long, value_name = "FILE", default_value = ".aether/sites.json")]
         site_cache: PathBuf,
+    },
+    /// Describe the forms of built pages to agents with WebMCP attributes; prints a patch
+    Annotate {
+        /// A page, or a folder with the built site
+        source: PathBuf,
+        /// Change the files in place instead of printing a patch
+        #[arg(long, conflicts_with = "out")]
+        write: bool,
+        /// Write the changed pages into this folder
+        #[arg(long, value_name = "DIR")]
+        out: Option<PathBuf>,
+    },
+    /// Write the agent contract of a built site: tools, parameters, types and side effects
+    Contract {
+        /// A page, or a folder with the built site
+        source: PathBuf,
+        /// Version of the contract
+        #[arg(
+            long = "contract-version",
+            value_name = "X.Y.Z",
+            default_value = "1.0.0"
+        )]
+        number: String,
+        /// Write the contract here instead of printing it
+        #[arg(long, value_name = "FILE")]
+        out: Option<PathBuf>,
+        /// Add this version to a published history, such as dist/.well-known/agent-contract.json, with the
+        /// migrations from the version before
+        #[arg(long, value_name = "FILE", conflicts_with = "out", hide = !MOONSHOT)]
+        history: Option<PathBuf>,
+    },
+    /// Compare two contracts; fails when the new version number is too small for the changes
+    DiffContract {
+        old: PathBuf,
+        new: PathBuf,
+        /// Print the report as JSON
+        #[arg(long)]
+        json: bool,
     },
     /// Compare tokens of raw HTML and of graphs
     Bench {
@@ -181,6 +227,54 @@ fn run(command: Command) -> Result<ExitCode, String> {
             reports.iter().for_each(print);
             if !good {
                 save_sites(&site_cache, &sites)?;
+                return Ok(ExitCode::FAILURE);
+            }
+        }
+        Command::Annotate { source, write, out } => {
+            let sources = annotate::sources(&source)?;
+            let (pages, note) = annotate::run(&sources);
+            if write || out.is_some() {
+                annotate::write(&pages, out.as_deref())?;
+            } else {
+                for p in &pages {
+                    let patch = annotate::patch(&p.source.name, &p.source.html, &p.html);
+                    let _ = write!(std::io::stdout(), "{patch}");
+                }
+            }
+            eprintln!("{note}");
+        }
+        Command::Contract {
+            source,
+            number,
+            out,
+            history,
+        } => {
+            let contract = contract::build(&source, &number)?;
+            if let Some(path) = history {
+                contract::publish_to(&path, contract)?;
+                return Ok(ExitCode::SUCCESS);
+            }
+            let value = serde_json::to_value(&contract).map_err(|e| e.to_string())?;
+            match out {
+                Some(path) => store::write_json(&path, &value)?,
+                None => print(&value),
+            }
+        }
+        Command::DiffContract { old, new, json } => {
+            let (report, migrations) = contract::diff(&old, &new)?;
+            if json {
+                let mut value = serde_json::to_value(&report).map_err(|e| e.to_string())?;
+                if MOONSHOT {
+                    value["migrations"] = json!(migrations);
+                }
+                print(&value);
+            } else {
+                let _ = write!(std::io::stdout(), "{}", contract::text(&report));
+                if MOONSHOT {
+                    let _ = write!(std::io::stdout(), "{}", contract::advice(&migrations));
+                }
+            }
+            if !report.ok {
                 return Ok(ExitCode::FAILURE);
             }
         }

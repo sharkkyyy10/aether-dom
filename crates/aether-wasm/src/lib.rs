@@ -1,8 +1,12 @@
 //! Browser bindings for the engine. Everything crosses the border as JSON text.
 
 use aether_core::budget::{MAX_LEVEL, expand, render};
+use aether_core::contract::{Contract, build};
 use aether_core::graph::{IntentGraph, Kind};
+use aether_core::migrate::migrations;
+use aether_core::semver::compare;
 use aether_core::serialize::signature;
+use aether_core::webmcp::candidates;
 use serde_json::{Value, json};
 use wasm_bindgen::prelude::wasm_bindgen;
 
@@ -18,6 +22,28 @@ pub fn estimate_tokens(text: &str) -> usize {
 #[must_use]
 pub fn version() -> String {
     aether_core::VERSION.to_owned()
+}
+
+fn contract(html: &str, version: &str) -> Contract {
+    let page = ("index.html".to_owned(), candidates(html));
+    build(version, &[page]).contract
+}
+
+/// Compares the agent contracts of two versions of a page: the report, with the migrations.
+///
+/// # Errors
+/// When a version number cannot be read or goes back.
+#[wasm_bindgen]
+pub fn compare_pages(
+    old: &str,
+    old_version: &str,
+    new: &str,
+    new_version: &str,
+) -> Result<String, String> {
+    let (old, new) = (contract(old, old_version), contract(new, new_version));
+    let mut report = json!(compare(&old, &new)?);
+    report["migrations"] = json!(migrations(&old, &new));
+    Ok(report.to_string())
 }
 
 /// A compiled page.
@@ -76,6 +102,19 @@ impl Page {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn two_pages_are_compared() {
+        let form = |name: &str| format!("<form role=search><input name={name}></form>");
+        let text = compare_pages(&form("q"), "1.0.0", &form("query"), "1.1.0").unwrap();
+        let report: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(
+            (&report["ok"], &report["next"]),
+            (&json!(false), &json!("2.0.0"))
+        );
+        assert_eq!(report["migrations"]["param_map"]["search"]["q"], "query");
+        assert!(compare_pages("", "1", "", "2").is_err());
+    }
 
     #[test]
     fn a_page_answers_in_json() {

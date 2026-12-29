@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Northkiln workshop</title>
+<h1>Northkiln workshop</h1>
+<form toolname="search" action="/search">
+  <label>Search products <input name="query" required></label>
+  <button>Search</button>
+</form>
+<form toolname="subscribe" method="post" action="/letter">
+  <label>Email <input name="email" type="email" required></label>
+  <button>Subscribe</button>
+</form>
+<form toolname="filter" action="/shop">
+  <label>Sort by <select name="sort"><option>Newest<option>Price</select></label>
+  <button>Apply</button>
+</form>
+<form toolname="book_class" method="post" action="/classes">
+  <label>Date <input name="date" type="date" required></label>
+  <label>Seats <input name="seats" type="number" min="1" max="6"></label>
+  <button>Book a class</button>
+</form>

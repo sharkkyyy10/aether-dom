@@ -1,0 +1,428 @@
+{
+  "version": "3.0.0",
+  "tools": {
+    "book_class": {
+      "description": "Book a class.",
+      "effect": "mutating",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Date",
+            "format": "date"
+          },
+          "seats": {
+            "type": "number",
+            "description": "Seats",
+            "minimum": 1,
+            "maximum": 6
+          }
+        },
+        "required": [
+          "date"
+        ]
+      },
+      "pages": [
+        "index.html"
+      ]
+    },
+    "filter": {
+      "description": "Narrow down the list: Apply. Changes nothing.",
+      "effect": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "string",
+            "description": "Sort by",
+            "enum": [
+              "Newest",
+              "Price"
+            ]
+          }
+        }
+      },
+      "pages": [
+        "index.html"
+      ]
+    },
+    "search": {
+      "description": "Search: Search products. Changes nothing.",
+      "effect": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search products"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "pages": [
+        "index.html"
+      ]
+    },
+    "subscribe": {
+      "description": "Subscribe.",
+      "effect": "mutating",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email",
+            "format": "email"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "pages": [
+        "index.html"
+      ]
+    }
+  },
+  "migrations": {
+    "rename": {},
+    "param_map": {
+      "filter": {
+        "sort": "order"
+      }
+    },
+    "removed": [],
+    "since": "3.0.0"
+  },
+  "history": [
+    {
+      "version": "2.1.0",
+      "tools": {
+        "book_class": {
+          "description": "Book a class.",
+          "effect": "mutating",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string",
+                "description": "Date",
+                "format": "date"
+              },
+              "seats": {
+                "type": "number",
+                "description": "Seats",
+                "minimum": 1,
+                "maximum": 6
+              }
+            },
+            "required": [
+              "date"
+            ]
+          },
+          "pages": [
+            "index.html"
+          ]
+        },
+        "filter": {
+          "description": "Narrow down the list: Apply. Changes nothing.",
+          "effect": "read",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "sort": {
+                "type": "string",
+                "description": "Sort by",
+                "enum": [
+                  "Newest",
+                  "Price"
+                ]
+              }
+            }
+          },
+          "pages": [
+            "index.html"
+          ]
+        },
+        "search": {
+          "description": "Search: Search products. Changes nothing.",
+          "effect": "read",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "Search products"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          },
+          "pages": [
+            "index.html"
+          ]
+        },
+        "subscribe": {
+          "description": "Subscribe.",
+          "effect": "mutating",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "Email",
+                "format": "email"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          },
+          "pages": [
+            "index.html"
+          ]
+        }
+      }
+    },
+    {
+      "version": "2.0.0",
+      "tools": {
+        "filter": {
+          "description": "Narrow down the list: Apply. Changes nothing.",
+          "effect": "read",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "sort": {
+                "type": "string",
+                "description": "Sort by",
+                "enum": [
+                  "Newest",
+                  "Price"
+                ]
+              }
+            }
+          },
+          "pages": [
+            "index.html"
+          ]
+        },
+        "search": {
+          "description": "Search: Search products. Changes nothing.",
+          "effect": "read",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "Search products"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          },
+          "pages": [
+            "index.html"
+          ]
+        },
+        "subscribe": {
+          "description": "Subscribe.",
+          "effect": "mutating",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "Email",
+                "format": "email"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          },
+          "pages": [
+            "index.html"
+          ]
+        }
+      },
+      "migrations": {
+        "rename": {
+          "search_v1": "search"
+        },
+        "param_map": {
+          "search": {
+            "q": "query"
+          }
+        },
+        "removed": [
+          "legacy_cart"
+        ],
+        "since": "2.0.0"
+      }
+    },
+    {
+      "version": "1.1.0",
+      "tools": {
+        "filter": {
+          "description": "Narrow down the list: Apply. Changes nothing.",
+          "effect": "read",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "sort": {
+                "type": "string",
+                "description": "Sort by",
+                "enum": [
+                  "Newest",
+                  "Price"
+                ]
+              }
+            }
+          },
+          "pages": [
+            "index.html"
+          ]
+        },
+        "legacy_cart": {
+          "description": "Put into basket.",
+          "effect": "mutating",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Product code"
+              },
+              "qty": {
+                "type": "number",
+                "description": "Quantity",
+                "minimum": 1,
+                "maximum": 20
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "pages": [
+            "index.html"
+          ]
+        },
+        "search_v1": {
+          "description": "Search: Search products. Changes nothing.",
+          "effect": "read",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string",
+                "description": "Search products"
+              }
+            },
+            "required": [
+              "q"
+            ]
+          },
+          "pages": [
+            "index.html"
+          ]
+        },
+        "subscribe": {
+          "description": "Subscribe.",
+          "effect": "mutating",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "Email",
+                "format": "email"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          },
+          "pages": [
+            "index.html"
+          ]
+        }
+      }
+    },
+    {
+      "version": "1.0.0",
+      "tools": {
+        "legacy_cart": {
+          "description": "Put into basket.",
+          "effect": "mutating",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Product code"
+              },
+              "qty": {
+                "type": "number",
+                "description": "Quantity",
+                "minimum": 1,
+                "maximum": 20
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "pages": [
+            "index.html"
+          ]
+        },
+        "search_v1": {
+          "description": "Search: Search products. Changes nothing.",
+          "effect": "read",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string",
+                "description": "Search products"
+              }
+            },
+            "required": [
+              "q"
+            ]
+          },
+          "pages": [
+            "index.html"
+          ]
+        },
+        "subscribe": {
+          "description": "Subscribe.",
+          "effect": "mutating",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "Email",
+                "format": "email"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          },
+          "pages": [
+            "index.html"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -4,16 +4,20 @@
 mod accel;
 pub mod budget;
 pub mod clean;
+pub mod contract;
 pub mod diff;
 pub mod extract;
 pub mod graph;
 pub mod intents;
+pub mod migrate;
 pub mod prescan;
 pub mod schema;
 pub mod selector;
+pub mod semver;
 pub mod serialize;
 pub mod signature;
 pub mod text;
+pub mod webmcp;
 
 /// Version of the engine and of every document it writes.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

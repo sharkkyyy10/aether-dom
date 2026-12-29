@@ -1,0 +1,28 @@
+# Fails a pull request that breaks agents without a major step in agent-contract.json.
+# Copy to .github/workflows/agent-contract.yml and adapt the build step.
+#
+# The version in agent-contract.json is yours to raise. The rest of the file is written by `aether contract`,
+# so commit it together with the change that caused it:
+#   aether contract dist --contract-version 1.3.0 --out agent-contract.json
+name: agent contract
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: npm ci && npm run build # builds the site into dist/
+      - run: cargo install --locked --git https://github.com/sharkkyyy10/aether-dom --tag v1.0.0 aether-cli
+      - name: The committed contract describes this build
+        run: |
+          version="$(jq -r .version agent-contract.json)"
+          aether contract dist --contract-version "$version" --out "$RUNNER_TEMP/built.json"
+          diff agent-contract.json "$RUNNER_TEMP/built.json"
+      - name: The version step fits the changes
+        run: |
+          git show "origin/$GITHUB_BASE_REF:agent-contract.json" > "$RUNNER_TEMP/old.json" || exit 0
+          aether diff-contract "$RUNNER_TEMP/old.json" agent-contract.json
