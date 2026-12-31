@@ -1,5 +1,5 @@
 {
-  "aether": "1.2.0",
+  "aether": "1.2.1",
   "source": "hand-written fixture pages",
   "estimate": "ceil(bytes / 4)",
   "budget": 500,

@@ -1,6 +1,6 @@
 {
   "graph": {
-    "aether": "1.2.0",
+    "aether": "1.2.1",
     "url": "https://fixtures.example/legacy-directory",
     "title": "Ashby Village Business Directory",
     "functions": [
