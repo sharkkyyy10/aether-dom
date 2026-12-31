@@ -19,11 +19,13 @@ and with 1 when it does not. Differences are explained on standard error and lis
 | Part | Examples | When it changes |
 |---|---|---|
 | Destination | form address, `formaction`, `<base>`, method | stops |
-| What is sent | every field, also those in hidden parts of the page or tied to the form from outside; the text of chosen options and ticked boxes | stops |
-| Amounts, conditions, parties | "Total £42.00", "renews monthly", "Sold by Northkiln" | stops, also when one is added |
+| What is sent | every field, also those in hidden parts of the page or tied to the form from outside; the label of a field, the text of chosen options and ticked boxes | stops |
+| Amounts, conditions, parties | "Total £42.00", "renews monthly", "Sold by Northkiln" | stops, also when one is added; fees and totals of the order are read anywhere on the page |
 | Title, dates, references | the item, "15 January 2027", an order number | stops when it changes or goes; a new one is only noted |
 | Button and side effect | "Place order", `payment` | stops |
 | Form tokens | `csrf_token` with a random value | may change |
+| Other tokens | `cart_token`, which can stand for a basket | stops on the same loaded page; reported after a reload |
+| Other sentences | "Our shop dog says hello" | reported |
 | Secrets | passwords, card numbers, files | not recorded; asking for a new one stops |
 | Everything else | layout, classes, ids, scripts, adverts, menus, recommendations, visitor counters | ignored |
 
@@ -68,15 +70,18 @@ and lets a phone sign.
 - It does not judge the terms. A page that lies before the approval gets an approval for the lie.
 - The key must be out of the agent's reach, on another account or machine. An agent that can read it can approve for
   itself. The same holds for `--yes`, `--trust` and the ledger.
-- When a script handles the form, the guard cannot see what that script sends. It answers `sent: "by the page"`.
+- When a script handles the form, the guard cannot see what that script sends. It answers `sent: "by the page"`, and
+  then the values that leave are not bound to the approval.
 - `redeem` reads the page and hands out steps. Whoever runs them should do so at once, or use the guard.
 - Which sentences matter is decided by rules, for English and French. A condition worded in an unusual way, or in
   another language, can be missed. Amounts, addresses and fields do not depend on wording.
-- Outside the form, sections headed "Related", "Reviews", "You may also like" and the like are skipped. A condition
-  placed there after the approval is missed. Inside the form everything is read.
-- Text drawn in images, frames, shadow roots or by style sheets is not read. Elements that look like adverts are
-  skipped, except their form fields.
-- A field called something like `token` with a long random value may change. An IBAN in such a field is still compared.
+- Outside the form, sections headed "Related", "Reviews", "You may also like", adverts, footers and cookie notices are
+  read only for fees, totals and conditions that name the order. Other wording there is missed.
+- In a browser the guard reads what is drawn: text from style sheets, shadow roots, frames of the same site and SVG.
+  Text inside pictures, canvases and frames of other sites is not read, and a visible label can be made hard to see in
+  more ways than the guard knows. `redeem` with a saved page reads the HTML only.
+- After a reload, a swapped basket token looks like a renewed one. It is reported, not stopped.
+- [The study](study/README.md) lists the attacks that got through.
 
 ## Measurements
 
