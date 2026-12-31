@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Checkout recorder for the study",
+  "version": "1.0.0",
+  "description": "Saves the open page to a file when you press the button. It sends nothing and does nothing by itself.",
+  "action": {
+    "default_title": "Save this checkout"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": ["activeTab", "scripting", "downloads"],
+  "web_accessible_resources": [
+    {
+      "resources": ["guard.js"],
+      "matches": ["https://*/*", "http://*/*"],
+      "use_dynamic_url": true
+    }
+  ]
+}

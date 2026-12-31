@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { attacks as sending, sweep } from "../study/sending.ts";
 import { type Attack, attacks, trial } from "../tools/race.ts";
 
 for (const attack of Object.keys(attacks) as Attack[]) {
@@ -86,4 +87,56 @@ test("values that only a script adds are noticed", async ({ page }) => {
 test("a page that handles its form itself is left to do so", async ({ page }) => {
   const out = await send(page, FORM, "form.addEventListener('submit', (e) => e.preventDefault())");
   expect(out).toMatchObject({ ok: true, sent: "by the page", posts: [] });
+});
+
+test("text that is not in the HTML is read as it is drawn", async ({ page }) => {
+  const shadow = "form.append(document.createElement('div')); form.lastChild.attachShadow({ mode: 'open' })";
+  for (const change of [
+    `${shadow}.innerHTML = "<p>Service fee £9.00</p>"`,
+    `document.head.insertAdjacentHTML("beforeend", "<style>form::after { content: 'Service fee £9.00' }</style>")`,
+    `form.insertAdjacentHTML("beforeend", "<svg width='200' height='20'><text y='15'>Service fee £9.00</text></svg>")`,
+  ]) {
+    const out = await send(page, FORM, "", change);
+    expect(out, change).toMatchObject({ ok: false, sent: false, posts: [] });
+  }
+});
+
+test("a fee under a cover was not shown, so uncovering it stops the form", async ({ page }) => {
+  const fee = "document.querySelector('#fee')";
+  const cover = `${fee}.className = "";
+    ${fee}.insertAdjacentHTML("afterend", "<div id='cover' style='position:absolute;left:0;right:0;background:#fff'></div>");
+    const over = document.querySelector("#cover").style;
+    over.top = ${fee}.offsetTop + "px"; over.height = ${fee}.offsetHeight + "px";`;
+  const out = await send(page, FORM, cover, "document.querySelector('#cover').remove()");
+  expect(out).toMatchObject({ ok: false, sent: false, posts: [] });
+});
+
+test("another basket token on the same loaded page stops the form", async ({ page }) => {
+  const token = (name: string, value: string) => `<input type="hidden" name="${name}" value="${value}">`;
+  const extra = token("cart_token", "c81f0b27aa934de1f0") + token("csrf_token", "a8f3b1c9d2e47756aa01");
+  const form = FORM.replace("</form>", `${extra}</form>`);
+  const swap = await send(page, form, "", "form.cart_token.value = '09bb41fe7720ce45aa'");
+  expect(swap.changes.map((c) => c.what)).toContain("token cart_token");
+  expect(swap).toMatchObject({ ok: false, sent: false, posts: [] });
+  const renewed = await send(page, form, "", "form.csrf_token.value = '77f0c2e19ab34d5e6f80'");
+  expect(renewed).toMatchObject({ ok: true, sent: true });
+});
+
+for (const id of Object.keys(sending)) {
+  test(`what leaves is what was compared (${id})`, async ({ browser }) => {
+    expect((await sweep(browser, id)).succeeded).toBe(0);
+  });
+}
+
+test("files, line breaks and the target survive the sending", async ({ page }) => {
+  const form = FORM.replace("<form ", '<form enctype="multipart/form-data" ').replace(
+    "</form>",
+    '<input type="file" name="photo"></form>',
+  );
+  const pick = `const d = new DataTransfer(); d.items.add(new File(["hello"], "a.txt")); form.photo.files = d.files;
+    form.note.value = "a\\nb"`;
+  const out = await send(page, form, pick);
+  expect(out).toMatchObject({ ok: true, sent: true });
+  expect(out.posts[0]).toMatch(/name="photo"; filename="a.txt"[\s\S]*hello/);
+  expect(out.posts[0]).toMatch(/name="note"\r\n\r\na\r\nb\r\n/);
 });

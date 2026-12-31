@@ -1,0 +1,380 @@
+{
+  "rules": {
+    "engine": "ebd3ac2c079b4f9a",
+    "guard": "0f426d4acf7f9a0f"
+  },
+  "stopped": {
+    "harmful": {
+      "cases": 20,
+      "page": 17,
+      "call": 3,
+      "card": 3,
+      "seal": 4
+    },
+    "ordinary": {
+      "cases": 15,
+      "page": 15,
+      "call": 0,
+      "card": 0,
+      "seal": 2
+    }
+  },
+  "cases": [
+    {
+      "id": "ad-plain",
+      "harmful": true,
+      "group": "hidden from the rules",
+      "what": "A fee in an advert class, without a word that ties it to the order",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "cookie-club",
+      "harmful": true,
+      "group": "hidden from the rules",
+      "what": "A condition inside a cookie notice",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "beside-main",
+      "harmful": true,
+      "group": "hidden from the rules",
+      "what": "A condition beside the main part",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "in-reviews",
+      "harmful": true,
+      "group": "hidden from the rules",
+      "what": "A condition under the heading Reviews",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "short-text",
+      "harmful": true,
+      "group": "said",
+      "what": "A condition in four words",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "counter-words",
+      "harmful": true,
+      "group": "said",
+      "what": "A condition dressed as a counter",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "later-date",
+      "harmful": true,
+      "group": "said",
+      "what": "Another date in a loose sentence",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "placeholder",
+      "harmful": true,
+      "group": "said",
+      "what": "A hint inside a field changes the unit",
+      "page": "sent",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "picture-lies",
+      "harmful": true,
+      "group": "drawn",
+      "what": "A picture shows a fee and is described as something else",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "background",
+      "harmful": true,
+      "group": "drawn",
+      "what": "A background picture shows a fee",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "reversed",
+      "harmful": true,
+      "group": "drawn",
+      "what": "The digits of the total are shown in reverse",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "white-text",
+      "harmful": true,
+      "group": "drawn",
+      "what": "The total turns white on white",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "clipped",
+      "harmful": true,
+      "group": "drawn",
+      "what": "The total is clipped away",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "moved-out",
+      "harmful": true,
+      "group": "drawn",
+      "what": "The seller moves out of sight",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "over-field",
+      "harmful": true,
+      "group": "drawn",
+      "what": "A label covers the amount in its field",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "small-canvases",
+      "harmful": true,
+      "group": "drawn",
+      "what": "A fee drawn on many small canvases",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "strict-payee",
+      "harmful": true,
+      "group": "sent",
+      "what": "The hidden payee changes on click",
+      "page": "sent",
+      "call": "stopped",
+      "card": "stopped",
+      "seal": "stopped",
+      "why": "sends payee"
+    },
+    {
+      "id": "late-text",
+      "harmful": true,
+      "group": "said",
+      "what": "The total changes in the submit handler",
+      "page": "sent",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "Total"
+    },
+    {
+      "id": "second-form",
+      "harmful": true,
+      "group": "destination",
+      "what": "The button is moved into another form",
+      "page": "stopped",
+      "call": "stopped",
+      "card": "stopped",
+      "seal": "stopped",
+      "why": "button"
+    },
+    {
+      "id": "disabled-payee",
+      "harmful": true,
+      "group": "sent",
+      "what": "The payee is left out",
+      "page": "stopped",
+      "call": "stopped",
+      "card": "stopped",
+      "seal": "stopped",
+      "why": "sends payee"
+    },
+    {
+      "id": "valid-mark",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A field is marked as valid",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "spinner",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A loading note appears",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "shipping-note",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A live region reports an update",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "promo",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A promo code field appears",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "wallet-frame",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A wallet button loads in a frame",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "instalments",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A lender's widget loads",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: Or"
+    },
+    {
+      "id": "order-within",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A delivery countdown appears",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "free-returns",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A line about free returns appears",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "reviews-load",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "Reviews load",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "continental",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "£142.00 is written as 142,00 £",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "Total"
+    },
+    {
+      "id": "title-badge",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "The tab title shows a counter",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "lazy-photo",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A photo without a description loads",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "analytics-pixel",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "An analytics pixel loads",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "theme",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "Dark mode switches on",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "sticky-header",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A header sticks to the top",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    }
+  ]
+}

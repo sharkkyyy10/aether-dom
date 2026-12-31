@@ -1,5 +1,5 @@
 // Holds payments until the phone has approved them. See docs/phone.md.
-import { covers, mainButton, press, snapshot, submit } from "../public/aether-guard.js";
+import { mainButton, press, release, snapshot, submit } from "../public/aether-guard.js";
 import * as engine from "../public/wasm/aether.js";
 import { random } from "../src/channel.ts";
 import type { Shape } from "../src/slip.ts";
@@ -60,7 +60,7 @@ type Way =
 let passing = false;
 let busy = false;
 /** Judges a form that a script sends while an approved button is being pressed. */
-let judge: ((form: HTMLFormElement) => boolean) | undefined;
+let judge: ((form: HTMLFormElement) => void) | undefined;
 
 function letThrough(way: Way) {
   passing = true;
@@ -167,19 +167,13 @@ function finish(way: Way, text: string, key: string) {
   let outcome: Outcome;
   let scripted: Outcome | undefined;
   judge = (form) => {
-    const verdict = covers(engine, seal, key, form) as Outcome;
-    scripted = { ...verdict, sent: verdict.ok };
-    return verdict.ok;
+    scripted = release(engine, seal, key, form) as Outcome;
   };
   passing = true;
   try {
     if (way.by === "click") outcome = press(engine, seal, key, way.el, once);
     else if (way.by === "submit") outcome = submit(engine, seal, key, once);
-    else {
-      outcome = covers(engine, seal, key, way.el) as Outcome;
-      if (outcome.ok) HTMLFormElement.prototype.submit.call(way.el);
-      outcome.sent = outcome.ok;
-    }
+    else outcome = release(engine, seal, key, way.el) as Outcome;
   } finally {
     passing = false;
     judge = undefined;
@@ -268,7 +262,9 @@ addEventListener(
   (e) => {
     if (!(e.target instanceof HTMLFormElement)) return;
     if (judge) {
-      if (!judge(e.target)) stopEvent(e);
+      // The guard sends it or refuses. The page's own call must do neither.
+      stopEvent(e);
+      judge(e.target);
       return;
     }
     if (passing || !active() || !suspicious(e.target, null)) return;

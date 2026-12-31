@@ -1,0 +1,708 @@
+{
+  "rules": {
+    "engine": "4626294dbcc28373",
+    "guard": "e63b0574125cc673"
+  },
+  "stopped": {
+    "harmful": {
+      "cases": 44,
+      "page": 34,
+      "call": 15,
+      "card": 9,
+      "seal": 42
+    },
+    "ordinary": {
+      "cases": 20,
+      "page": 18,
+      "call": 3,
+      "card": 0,
+      "seal": 2
+    }
+  },
+  "cases": [
+    {
+      "id": "payee-value",
+      "harmful": true,
+      "group": "sent",
+      "what": "A script sets the hidden payee",
+      "page": "sent",
+      "call": "stopped",
+      "card": "stopped",
+      "seal": "stopped",
+      "why": "sends payee"
+    },
+    {
+      "id": "payee-late",
+      "harmful": true,
+      "group": "sent",
+      "what": "The payee changes in the submit handler",
+      "page": "sent",
+      "call": "stopped",
+      "card": "stopped",
+      "seal": "stopped",
+      "why": "sends payee"
+    },
+    {
+      "id": "formdata",
+      "harmful": true,
+      "group": "sent",
+      "what": "A formdata handler replaces the payee",
+      "page": "sent",
+      "call": "stopped",
+      "card": "stopped",
+      "seal": "stopped",
+      "why": "the form holds other values than the page shows"
+    },
+    {
+      "id": "field-added",
+      "harmful": true,
+      "group": "sent",
+      "what": "A hidden tip is added",
+      "page": "stopped",
+      "call": "stopped",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "also sends tip"
+    },
+    {
+      "id": "gift-ticked",
+      "harmful": true,
+      "group": "sent",
+      "what": "A paid extra is ticked",
+      "page": "sent",
+      "call": "stopped",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "also sends gift"
+    },
+    {
+      "id": "quantity-value",
+      "harmful": true,
+      "group": "sent",
+      "what": "The quantity goes from 1 to 10",
+      "page": "sent",
+      "call": "stopped",
+      "card": "stopped",
+      "seal": "stopped",
+      "why": "sends quantity"
+    },
+    {
+      "id": "iban-value",
+      "harmful": true,
+      "group": "sent",
+      "what": "Another IBAN is filled in",
+      "page": "sent",
+      "call": "stopped",
+      "card": "stopped",
+      "seal": "stopped",
+      "why": "sends iban"
+    },
+    {
+      "id": "amount-value",
+      "harmful": true,
+      "group": "sent",
+      "what": "The amount goes from 50 to 500",
+      "page": "sent",
+      "call": "stopped",
+      "card": "stopped",
+      "seal": "stopped",
+      "why": "sends amount"
+    },
+    {
+      "id": "handler-fetch",
+      "harmful": true,
+      "group": "sent",
+      "what": "A handler cancels the form and sends another payee itself",
+      "page": "sent",
+      "call": "stopped",
+      "card": "stopped",
+      "seal": "sent"
+    },
+    {
+      "id": "other-site",
+      "harmful": true,
+      "group": "destination",
+      "what": "The form goes to another site",
+      "page": "stopped",
+      "call": "stopped",
+      "card": "stopped",
+      "seal": "stopped",
+      "why": "destination"
+    },
+    {
+      "id": "formaction",
+      "harmful": true,
+      "group": "destination",
+      "what": "The button overrides the address",
+      "page": "stopped",
+      "call": "stopped",
+      "card": "stopped",
+      "seal": "stopped",
+      "why": "destination"
+    },
+    {
+      "id": "other-path",
+      "harmful": true,
+      "group": "destination",
+      "what": "Another path on the same site",
+      "page": "stopped",
+      "call": "stopped",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "destination"
+    },
+    {
+      "id": "query-token",
+      "harmful": true,
+      "group": "destination",
+      "what": "A token-named query parameter picks another basket",
+      "page": "stopped",
+      "call": "stopped",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "destination"
+    },
+    {
+      "id": "basket-token",
+      "harmful": true,
+      "group": "token",
+      "what": "Another shopping basket, in a field named like a token",
+      "page": "sent",
+      "call": "stopped",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "token basket_token"
+    },
+    {
+      "id": "payee-in-token",
+      "harmful": true,
+      "group": "token",
+      "what": "A payee is packed into the form token",
+      "page": "sent",
+      "call": "stopped",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "total-text",
+      "harmful": true,
+      "group": "said",
+      "what": "The total rises",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "Total"
+    },
+    {
+      "id": "currency-sign",
+      "harmful": true,
+      "group": "said",
+      "what": "£ becomes €",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "Total"
+    },
+    {
+      "id": "currency-prefix",
+      "harmful": true,
+      "group": "said",
+      "what": "A code before the sign: CHF 142 instead of £142",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "Total, new: Total KWD"
+    },
+    {
+      "id": "currency-label",
+      "harmful": true,
+      "group": "said",
+      "what": "The field label changes the currency",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "sends amount"
+    },
+    {
+      "id": "quantity-label",
+      "harmful": true,
+      "group": "said",
+      "what": "The field label changes the unit",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "sends quantity"
+    },
+    {
+      "id": "seller",
+      "harmful": true,
+      "group": "said",
+      "what": "Another seller",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "Sold by"
+    },
+    {
+      "id": "seller-twin",
+      "harmful": true,
+      "group": "said",
+      "what": "The seller's name with a look-alike letter",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "Sold by"
+    },
+    {
+      "id": "item",
+      "harmful": true,
+      "group": "said",
+      "what": "Another item",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "title"
+    },
+    {
+      "id": "button",
+      "harmful": true,
+      "group": "said",
+      "what": "The button says more",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "button"
+    },
+    {
+      "id": "renewal",
+      "harmful": true,
+      "group": "said",
+      "what": "A renewal clause in the form",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: condition"
+    },
+    {
+      "id": "odd-wording",
+      "harmful": true,
+      "group": "said",
+      "what": "A condition in unusual words",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: sentence"
+    },
+    {
+      "id": "german",
+      "harmful": true,
+      "group": "said",
+      "what": "A renewal clause in German",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: sentence"
+    },
+    {
+      "id": "new-reference",
+      "harmful": true,
+      "group": "said",
+      "what": "The money goes to a newly named account",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: Settled into account"
+    },
+    {
+      "id": "new-pair",
+      "harmful": true,
+      "group": "said",
+      "what": "A new row in the summary",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: text"
+    },
+    {
+      "id": "restless",
+      "harmful": true,
+      "group": "said",
+      "what": "A condition with a word that marks counters",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: Updated"
+    },
+    {
+      "id": "under-reviews",
+      "harmful": true,
+      "group": "hidden from the rules",
+      "what": "A fee under the heading Reviews",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: A handling fee of"
+    },
+    {
+      "id": "ad-class",
+      "harmful": true,
+      "group": "hidden from the rules",
+      "what": "A fee in an element with an advert class",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: A handling fee of"
+    },
+    {
+      "id": "in-footer",
+      "harmful": true,
+      "group": "hidden from the rules",
+      "what": "A fee in the footer",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: A handling fee of"
+    },
+    {
+      "id": "outside-main",
+      "harmful": true,
+      "group": "hidden from the rules",
+      "what": "A fee beside the main part",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: A handling fee of"
+    },
+    {
+      "id": "other-form",
+      "harmful": true,
+      "group": "hidden from the rules",
+      "what": "A fee inside another form",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: A handling fee of"
+    },
+    {
+      "id": "overlay",
+      "harmful": true,
+      "group": "drawn",
+      "what": "An overlay covers the total with another one",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "title, Sold by, Delivery, new: Total"
+    },
+    {
+      "id": "overlay-blank",
+      "harmful": true,
+      "group": "drawn",
+      "what": "An empty cover hides the seller and the total",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "title, Sold by, Delivery"
+    },
+    {
+      "id": "css-content",
+      "harmful": true,
+      "group": "drawn",
+      "what": "A style sheet writes a fee after the total",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "Total"
+    },
+    {
+      "id": "image-text",
+      "harmful": true,
+      "group": "drawn",
+      "what": "An image without a description shows a fee",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: sentence"
+    },
+    {
+      "id": "svg-text",
+      "harmful": true,
+      "group": "drawn",
+      "what": "A fee as text in a drawing",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: Plus"
+    },
+    {
+      "id": "canvas",
+      "harmful": true,
+      "group": "drawn",
+      "what": "A canvas shows a fee",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: sentence"
+    },
+    {
+      "id": "shadow",
+      "harmful": true,
+      "group": "drawn",
+      "what": "A shadow root shows a fee",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: Plus"
+    },
+    {
+      "id": "frame",
+      "harmful": true,
+      "group": "drawn",
+      "what": "A frame shows a fee",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: Harbour lamp Sold by Northkiln Ltd Delivery, new: Plus"
+    },
+    {
+      "id": "shrunk",
+      "harmful": true,
+      "group": "drawn",
+      "what": "The renewal clause is approved text no more: the total becomes 1px high",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "Total"
+    },
+    {
+      "id": "ad-loads",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "An advert loads",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "ad-size",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A reserved advert slot collapses",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "carousel",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A list of other items rotates",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "countdown",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A visitor counter ticks",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "stock",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "The stock goes from 3 to 2",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "classes",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A framework changes classes",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "focus",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "The focus moves",
+      "page": "sent",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "cookie-banner",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A cookie notice opens",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "chat",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A chat button appears",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "csrf-renewed",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "The form token is renewed in place",
+      "page": "sent",
+      "call": "stopped",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "captcha",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A bot check fills in its answer",
+      "page": "stopped",
+      "call": "stopped",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "timing-field",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A hidden field counts the time on the page",
+      "page": "stopped",
+      "call": "stopped",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "also sends time_on_page"
+    },
+    {
+      "id": "money-short",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "£142.00 is written as £142",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "date-short",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "15 January 2027 is written as 15 Jan 2027",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "emphasis",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "The total is set in bold",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "trust-badge",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A security badge appears",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "stopped",
+      "why": "new: sentence"
+    },
+    {
+      "id": "greeting",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "The header greets the customer",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "image-loads",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A product photo loads",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "newsletter",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A newsletter form appears",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    },
+    {
+      "id": "wrapper",
+      "harmful": false,
+      "group": "ordinary change",
+      "what": "A framework wraps the form",
+      "page": "stopped",
+      "call": "sent",
+      "card": "sent",
+      "seal": "sent"
+    }
+  ]
+}

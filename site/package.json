@@ -17,6 +17,9 @@
     "og": "node tools/og.ts",
     "samples": "node tools/samples.ts",
     "race": "node tools/race.ts",
+    "study:attacks": "node study/attacks.ts",
+    "study:sending": "node study/sending.ts",
+    "study:delay": "node study/delay.ts",
     "relay": "node tools/relay.ts",
     "e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run e2e"

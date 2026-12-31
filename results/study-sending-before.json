@@ -1,0 +1,32 @@
+[
+  {
+    "id": "formdata-payee",
+    "what": "A formdata handler replaces the payee",
+    "tried": 9,
+    "succeeded": 1
+  },
+  {
+    "id": "formdata-address",
+    "what": "A formdata handler changes the address of the form",
+    "tried": 9,
+    "succeeded": 1
+  },
+  {
+    "id": "formdata-token",
+    "what": "A formdata handler replaces the basket token and leaves the field alone",
+    "tried": 9,
+    "succeeded": 4
+  },
+  {
+    "id": "copied-element",
+    "what": "A custom element changes the address when the page is copied",
+    "tried": 9,
+    "succeeded": 1
+  },
+  {
+    "id": "outer-listener",
+    "what": "A formdata handler on the window replaces the payee in any form",
+    "tried": 9,
+    "succeeded": 1
+  }
+]

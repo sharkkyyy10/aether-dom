@@ -19,5 +19,5 @@
     "checkJs": false,
     "noEmit": true
   },
-  "include": ["src", "extension", "e2e", "test", "tools", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "extension", "e2e", "test", "tools", "study", "vite.config.ts", "playwright.config.ts"]
 }
