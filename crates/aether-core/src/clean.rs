@@ -42,6 +42,12 @@ pub fn is_dropped(el: &Element) -> bool {
     is_hidden(el) || (tag != "main" && is_ad(el))
 }
 
+/// True when a visitor sees nothing of the element. An advert is seen, although the graph leaves it out.
+#[must_use]
+pub fn is_unseen(el: &Element) -> bool {
+    NEVER.contains(&el.name()) || (!matches!(el.name(), "html" | "body") && is_hidden(el))
+}
+
 fn is_hidden(el: &Element) -> bool {
     if el.attr("hidden").is_some() || (el.name() == "dialog" && el.attr("open").is_none()) {
         return true;

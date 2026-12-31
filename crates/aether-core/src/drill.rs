@@ -461,13 +461,12 @@ mod tests {
     #[test]
     fn every_drill_fits_the_sample_checkout() {
         let page = include_str!("../../../fixtures/seal/checkout.html");
-        // Only the choice with its own text is missing on this page.
         let missing: Vec<&str> = CASES
             .iter()
             .zip(run(page, "https://shop.example/checkout"))
             .filter(|(c, s)| s.tried != 1 || (s.seal == 1) != c.harmful || s.page != 1)
             .map(|(c, _)| c.name)
             .collect();
-        assert_eq!(missing, ["relabel"]);
+        assert_eq!(missing, Vec::<&str>::new());
     }
 }

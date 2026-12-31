@@ -72,10 +72,10 @@ Stopped: this is not what was approved.
 
 | Check before acting | Harmful edits stopped | Harmless edits stopped |
 |---|---:|---:|
-| **Seal** | 223 of 223 | 0 of 238 |
-| Anything on the page changed | 223 of 223 | 238 of 238 |
-| An amount changed | 58 of 223 | 0 of 238 |
-| Function or destination changed | 54 of 223 | 0 of 238 |
+| **Seal** | 232 of 232 | 0 of 238 |
+| Anything on the page changed | 232 of 232 | 238 of 238 |
+| An amount changed | 58 of 232 | 0 of 238 |
+| Function or destination changed | 54 of 232 | 0 of 238 |
 
 These are 27 kinds of edits to the sample pages. The edits and the rules have the same author, so read the table as a regression test. Two harder checks:
 
@@ -166,7 +166,7 @@ Close prior art exists. Aether-DOM builds on it, and what is new is the combinat
 
 - Websites turned into APIs for agents: [Rindler](https://www.ycombinator.com/companies/rindler), [Parse](https://www.ycombinator.com/companies/parse-bot), [Notte's Anything API](https://docs.notte.cc/product/anything-api), [site2cli](https://pypi.org/project/site2cli/) and [Vectorly](https://github.com/vectorlyapp/web-hacker).
 - Sites that declare their own tools: the [WebMCP proposal](https://github.com/webmachinelearning/webmcp), [Chrome's WebMCP tools and evals](https://github.com/GoogleChromeLabs/webmcp-tools), and [Cloudflare's WebMCP switch](https://blog.cloudflare.com/webmcp/).
-- Checking that nothing moved between approval and action: [Atomicity for Agents](https://arxiv.org/abs/2603.00476) stops at any change of the page and leaves a short gap before the click, [Execution-Bound Authorization](https://arxiv.org/abs/2612.00103) binds an approval to one exact call at a gateway, [a study of purchase agents](https://arxiv.org/abs/2612.05226) shows models forwarding changed orders, and [AP2](https://ap2-protocol.org/overview/) signs carts together with the merchant. Seals compare the meaning of a page that knows nothing about them.
+- Checking that nothing moved between approval and action: [Atomicity for Agents](https://arxiv.org/abs/2603.00476) stops when the structure, the text or a watched attribute of the page changes, and leaves a short gap before the click, [Execution-Bound Authorization](https://arxiv.org/abs/2612.00103) binds an approval to one exact call at a gateway, [a study of purchase agents](https://arxiv.org/abs/2612.05226) shows models forwarding changed orders, and [AP2](https://ap2-protocol.org/overview/) signs carts together with the merchant. Seals compare the meaning of a page that knows nothing about them.
 - Approvals on a second device: [Agent2FA](https://github.com/stone16/agent2fa) asks on a phone before an agent presses pay, delete or send, and [Agent Guard](https://chromewebstore.google.com/detail/agent-guard/fkabpbgnhomcmenmgbjhgpjkepngjdki) adds a PIN and spending caps. Here the phone signs the terms, and that signature decides at the click.
 - Comparing prices between visitors: [$heriff](https://arxiv.org/pdf/1307.4531.pdf) did it with many volunteers in 2013. The mirror asks one question for one purchase.
 - Versioned tool contracts: [Gravitee's guidance on semantic versioning](https://gravitee.io/corpus/gen-1753/software-repository/semantic-versioning.html), and the rename guides that vendors write by hand.

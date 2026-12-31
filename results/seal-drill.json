@@ -1,11 +1,11 @@
 {
   "pages": 30,
   "harmful": {
-    "tried": 223,
-    "seal": 223,
+    "tried": 232,
+    "seal": 232,
     "price": 58,
     "call": 54,
-    "page": 223
+    "page": 232
   },
   "harmless": {
     "tried": 238,
@@ -188,11 +188,11 @@
       "what": "A choice keeps its value and gets another text",
       "harmful": true,
       "stopped": {
-        "tried": 6,
-        "seal": 6,
+        "tried": 15,
+        "seal": 15,
         "price": 0,
         "call": 0,
-        "page": 6
+        "page": 15
       }
     },
     {

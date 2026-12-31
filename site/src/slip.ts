@@ -26,7 +26,7 @@ export const plain = (s: string) =>
 
 export function rows(terms: Terms): [string, string][] {
   const facts = terms.facts.map((f): [string, string] => [
-    f.label || (f.kind === "title" ? "About" : "Says"),
+    f.label || ({ title: "About", prose: "Also says" }[f.kind] ?? "Says"),
     f.value,
   ]);
   const sends = terms.sends.map((s): [string, string] => [

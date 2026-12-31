@@ -508,6 +508,63 @@ mod tests {
     }
 
     #[test]
+    fn a_fee_outside_the_order_stops_and_an_advert_does_not() {
+        let with = |text: &str| {
+            let add =
+                format!("</main><div class=ad-banner><p>{text}</p></div><footer>{text}</footer>");
+            against(&sealed(PAGE), &PAGE.replace("</main>", &add))
+        };
+        assert!(!with("A service fee of £9.00 applies.").ok);
+        assert!(!with("Your order renews every month.").ok);
+        assert!(with("Lamps from £9.00. See the new range.").ok);
+    }
+
+    #[test]
+    fn a_sentence_the_rules_do_not_know_is_reported() {
+        let add = "<p>Our shop dog says hello to everybody.</p></dl>";
+        let v = against(&sealed(PAGE), &PAGE.replace("</dl>", add));
+        assert!(v.ok, "{v:?}");
+        assert_eq!(v.changes[0].what, "new: sentence");
+        assert_eq!(v.changes[0].weight, Weight::Note);
+    }
+
+    #[test]
+    fn a_token_for_a_basket_is_watched_and_a_form_token_is_not() {
+        let page = PAGE
+            .replace("name=payee ", "name=cart_token ")
+            .replace("NK-1", "c81f0b27aa934de1f0");
+        let seal = sealed(&page);
+        let mark = seal
+            .terms
+            .sends
+            .iter()
+            .find(|s| s.name == "cart_token")
+            .unwrap();
+        assert!(mark.value.starts_with('#') && !mark.value.contains("c81f"));
+        let v = against(
+            &seal,
+            &page.replace("c81f0b27aa934de1f0", "09bb41fe7720ce45aa"),
+        );
+        assert!(v.ok, "{v:?}");
+        assert_eq!(v.changes[0].what, "token cart_token");
+        let v = against(
+            &seal,
+            &page.replace("a8f3b1c9d2e47756aa01", "77f0c2e19ab34d5e6f80"),
+        );
+        assert_eq!((v.ok, v.changes), (true, vec![]));
+    }
+
+    #[test]
+    fn the_same_amount_and_date_written_otherwise_is_the_same() {
+        let page = PAGE.replace("</dl>", "<dt>Arrives</dt><dd>15 January 2027</dd></dl>");
+        let now = page
+            .replace("£42.00", "£42")
+            .replace("15 January", "15 Jan");
+        let v = against(&sealed(&page), &now);
+        assert!(v.ok, "{v:?}");
+    }
+
+    #[test]
     fn a_token_field_cannot_hide_an_account() {
         let page = PAGE.replace(
             "name=payee value=NK-1",

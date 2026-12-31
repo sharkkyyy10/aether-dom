@@ -128,6 +128,7 @@ pub fn slip(t: &Terms) -> String {
             FactKind::Party => "Party",
             FactKind::Date => "Date",
             FactKind::Reference | FactKind::Pair | FactKind::Text => "Says",
+            FactKind::Prose => "Also",
         };
         let label = if f.label.is_empty() {
             String::new()

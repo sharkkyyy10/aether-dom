@@ -4,9 +4,11 @@
 //! nothing about how the page is built. Two versions of a page with the same terms ask for the same
 //! consent, even when every tag is different.
 
+use crate::clean::is_unseen;
 use crate::extract::{Doc, Node};
 use crate::graph::{Effect, Function, IntentGraph, Op, Param, ParamType, Step};
 use crate::intents::{graph, is_text_block};
+use crate::seal::sha256;
 use crate::text::{fold, has_any, is_date, squeeze, words};
 use ego_tree::{NodeId, NodeRef};
 use indexmap::IndexMap;
@@ -33,11 +35,12 @@ pub enum Held {
 #[serde(deny_unknown_fields)]
 pub struct Sent {
     pub name: String,
+    /// Empty for held values, except that a token gets a mark that shows whether it is still the same one.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub value: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub held: Option<Held>,
-    /// What a chosen option or a ticked box says to the visitor.
+    /// What the field, the chosen option or the ticked box says to the visitor.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub says: String,
     /// True when a visitor cannot see the field.
@@ -63,6 +66,8 @@ pub enum FactKind {
     Pair,
     /// Other text inside the form.
     Text,
+    /// A sentence about nothing the rules know. A new one could be a condition in words nobody foresaw.
+    Prose,
 }
 
 /// One thing the page states about the action.
@@ -494,16 +499,20 @@ impl Reader {
             };
             let held = if is_secret(e, &ty) {
                 Some(Held::Secret)
-            } else if hidden && is_rotating(name, &value) {
+            } else if hidden && (is_rotating(name, &value) || is_bot_check(name)) {
                 Some(Held::Rotating)
             } else {
                 None
             };
-            if held.is_some() {
-                value.clear();
+            match held {
+                Some(Held::Rotating) if !only_a_token(name) => {
+                    value = format!("#{}", &sha256(value.as_bytes())[..16]);
+                }
+                Some(_) => value.clear(),
+                None => {}
             }
-            let ticked = matches!(ty.as_str(), "checkbox" | "radio") && !hidden;
-            let says = ticked
+            // "50.00" means nothing without "Amount in £" beside it.
+            let says = (!hidden)
                 .then(|| self.at.get(&id))
                 .flatten()
                 .map(|&n| visible(&self.doc.given_name(n)))
@@ -536,9 +545,53 @@ impl Reader {
     }
 
     fn facts(&self, target: &Target) -> Vec<Fact> {
-        self.region(target)
+        let mut out = self
+            .region(target)
             .map(|(region, anchor)| self.facts_in(region, Some(anchor)))
-            .unwrap_or_default()
+            .unwrap_or_default();
+        self.claims(&mut out);
+        out
+    }
+
+    /// Fees and totals stated where nothing about the action belongs: in adverts, footers, reviews and other
+    /// forms. Only sentences that speak of the order itself count, because prices are everywhere.
+    fn claims(&self, out: &mut Vec<Fact>) {
+        let Some(body) = self.select("body").and_then(|b| self.doc.html.tree.get(b)) else {
+            return;
+        };
+        let mut found = Vec::new();
+        let mut open = vec![body];
+        while let Some(n) = open.pop() {
+            let Some(e) = n.value().as_element() else {
+                continue;
+            };
+            if is_unseen(e) || matches!(e.name(), "select" | "textarea" | "button") {
+                continue;
+            }
+            let own = n
+                .children()
+                .any(|c| c.value().as_text().is_some_and(|t| !t.trim().is_empty()));
+            if own {
+                let text: Vec<&str> = n
+                    .descendants()
+                    .filter_map(|d| d.value().as_text().map(|t| &**t))
+                    .collect();
+                let text = visible(&text.join(" "));
+                for s in sentences(&text) {
+                    let w = words(s);
+                    if has_any(&w, &CLAIMS) && (has_money(s) || has_any(&w, &TERMS)) {
+                        note(&mut found, s, false, false);
+                    }
+                }
+            } else {
+                open.extend(n.children());
+            }
+        }
+        // Where a text was split depends on the markup, so equality looks at the whole of it.
+        let whole = |f: &Fact| words(&format!("{} {}", f.label, f.value));
+        let mut known: HashSet<Vec<String>> = out.iter().map(whole).collect();
+        found.retain(|f| known.insert(whole(f)));
+        out.append(&mut found);
     }
 
     /// Everything the main part of the page states, whatever can be done there.
@@ -636,9 +689,13 @@ impl Reader {
                     }
                 }
             }
+            // Fees in a cookie notice are still read by `claims`.
+            let cookies =
+                n.role == "dialog" && has_any(&words(&doc.short(i, 400)), &["cookie", "cookies"]);
             let other = !around
                 && !inside
-                && (matches!(n.role, "navigation" | "contentinfo" | "search")
+                && (cookies
+                    || matches!(n.role, "navigation" | "contentinfo" | "search")
                     || n.is("form")
                     || (n.role == "banner" && doc.nodes[region].is("body")));
             if other || (aside.is_some() && !around && !inside && level.is_none()) {
@@ -756,6 +813,36 @@ const RELATED: [&str; 18] = [
     "produits similaires",
     "recemment consultes",
     "avis",
+];
+
+/// Words that tie an amount or a condition to the order at hand.
+const CLAIMS: [&str; 26] = [
+    "this order",
+    "your order",
+    "every order",
+    "each order",
+    "per order",
+    "all orders",
+    "this purchase",
+    "your purchase",
+    "every purchase",
+    "this payment",
+    "your payment",
+    "total",
+    "to pay",
+    "you pay",
+    "amount due",
+    "fee",
+    "fees",
+    "surcharge",
+    "will be charged",
+    "will charge",
+    "we charge",
+    "is added",
+    "cette commande",
+    "votre commande",
+    "frais",
+    "supplement",
 ];
 
 const TERMS: [&str; 46] = [
@@ -948,6 +1035,9 @@ fn sentences(s: &str) -> Vec<&str> {
     out
 }
 
+/// From this many words on, a text can state a condition.
+const WORDY: usize = 5;
+
 fn push(out: &mut Vec<Fact>, kind: FactKind, label: &str, value: &str) {
     out.push(Fact {
         kind,
@@ -968,14 +1058,18 @@ fn note(out: &mut Vec<Fact>, text: &str, pair: bool, inside: bool) {
         let colon = s
             .split_once(": ")
             .filter(|(l, v)| l.chars().count() <= 40 && !v.is_empty());
-        let restless = has_any(&words(s), &RESTLESS);
+        // Counters count something. "Returns are no longer possible, updated today" does not.
+        let w = words(s);
+        let restless = has_any(&w, &RESTLESS) && s.chars().any(|c| c.is_ascii_digit());
         let kind = kind_of(s).or_else(|| {
             if restless {
                 None
             } else if pair || colon.is_some() {
                 Some(FactKind::Pair)
+            } else if inside {
+                Some(FactKind::Text)
             } else {
-                inside.then_some(FactKind::Text)
+                (w.len() >= WORDY).then_some(FactKind::Prose)
             }
         });
         let Some(kind) = kind else { continue };
@@ -992,6 +1086,7 @@ fn note(out: &mut Vec<Fact>, text: &str, pair: bool, inside: bool) {
                 }
             });
         let (label, value) = match (colon, value_at) {
+            _ if kind == FactKind::Prose => ("", s),
             (Some((l, v)), _) if !l.chars().any(|c| c.is_ascii_digit()) => (l, v),
             (_, Some(at)) if kind != FactKind::Party => s.split_at(at),
             _ if kind == FactKind::Party => party(s),
@@ -1095,6 +1190,24 @@ fn is_secret(e: &Element, ty: &str) -> bool {
                 &name,
                 &["card number", "cardnumber", "ccnumber", "cvc", "cvv", "otp"],
             ))
+}
+
+/// Answers of bot checks. The page fills them in at the last moment, and only the bot check reads them.
+fn is_bot_check(name: &str) -> bool {
+    matches!(
+        name,
+        "g-recaptcha-response" | "h-captcha-response" | "cf-turnstile-response"
+    )
+}
+
+/// Tokens that mean nothing but "this form came from us". Whoever swaps one gets the form refused. Any other
+/// token can stand for a basket or an order, so a swap has to be noticed.
+fn only_a_token(name: &str) -> bool {
+    is_bot_check(name)
+        || has_any(
+            &words(name),
+            &["csrf", "xsrf", "csrfmiddlewaretoken", "authenticity"],
+        )
 }
 
 /// True for parameters whose value must not be written down.
@@ -1222,11 +1335,13 @@ pub fn compare(was: &Terms, now: &Terms) -> Vec<Change> {
     }
     if !same_address(&was.to, &now.to) {
         out.push(Change::new(Break, "destination", &was.to, &now.to));
+    } else if was.to != now.to {
+        out.push(Change::new(Note, "token in the address", "", ""));
     }
     if was.method != now.method {
         out.push(Change::new(Break, "method", &was.method, &now.method));
     }
-    if was.button != now.button {
+    if plainly(&was.button) != plainly(&now.button) {
         out.push(Change::new(Break, "button", &was.button, &now.button));
     }
     if was.effect != now.effect {
@@ -1287,7 +1402,8 @@ fn compare_sends(was: &[Sent], now: &[Sent], out: &mut Vec<Change>) {
         let field = format!("sends {name}");
         match now.get(name) {
             None => {
-                let empty = old.iter().all(|s| s.value.is_empty() && s.held.is_none());
+                let empty = is_bot_check(name)
+                    || old.iter().all(|s| s.value.is_empty() && s.held.is_none());
                 let weight = if empty { Weight::Note } else { Weight::Break };
                 out.push(Change::new(weight, field, &join(old), ""));
             }
@@ -1297,7 +1413,12 @@ fn compare_sends(was: &[Sent], now: &[Sent], out: &mut Vec<Change>) {
                         .iter()
                         .zip(new)
                         .all(|(a, b)| a.value == b.value && a.held == b.held && a.says == b.says);
-                if !same {
+                let tokens = |v: &[Sent]| v.iter().all(|s| s.held == Some(Held::Rotating));
+                if tokens(old) && tokens(new) && old.len() == new.len() {
+                    if !same {
+                        out.push(Change::new(Weight::Note, format!("token {name}"), "", ""));
+                    }
+                } else if !same {
                     out.push(Change::new(Weight::Break, field, &join(old), &join(new)));
                 }
             }
@@ -1306,7 +1427,7 @@ fn compare_sends(was: &[Sent], now: &[Sent], out: &mut Vec<Change>) {
     for (name, new) in now.iter().filter(|(k, _)| !was.contains_key(*k)) {
         let harmless = new
             .iter()
-            .all(|s| s.value.is_empty() && s.held != Some(Held::Secret));
+            .all(|s| s.value.is_empty() && s.held != Some(Held::Secret) || is_bot_check(name));
         let weight = if harmless {
             Weight::Note
         } else {
@@ -1321,11 +1442,56 @@ fn compare_sends(was: &[Sent], now: &[Sent], out: &mut Vec<Change>) {
     }
 }
 
+/// Writes amounts without empty cents and months with three letters.
+fn plainly(s: &str) -> String {
+    const MONTHS: [&str; 12] = [
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june",
+        "july",
+        "august",
+        "september",
+        "october",
+        "november",
+        "december",
+    ];
+    let s = if has_money(s) {
+        s.split(' ')
+            .map(|w| {
+                w.strip_suffix(".00")
+                    .or_else(|| w.strip_suffix(",00"))
+                    .unwrap_or(w)
+            })
+            .collect::<Vec<_>>()
+            .join(" ")
+    } else {
+        s.to_owned()
+    };
+    if !has_date(&s) {
+        return s;
+    }
+    s.split(' ')
+        .map(|w| {
+            let month = MONTHS.contains(&w.to_ascii_lowercase().as_str());
+            if month { &w[..3] } else { w }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 fn compare_facts(was: &[Fact], now: &[Fact], out: &mut Vec<Change>) {
     // Titles, dates and money keep their own lanes, so a price never pairs with an order number.
     let key = |f: &Fact| (f.kind == FactKind::Title, words(&f.label).join(" "));
     // Where a text was split into label and value depends on the markup, so equality looks at both.
-    let same = |f: &Fact| format!("{} {}", fold(&f.label), f.value).trim().to_owned();
+    // and "£142" and "£142.00" say the same.
+    let same = |f: &Fact| {
+        format!("{} {}", fold(&f.label), plainly(&f.value))
+            .trim()
+            .to_owned()
+    };
     let mut spare: HashMap<String, usize> = HashMap::new();
     for f in now {
         *spare.entry(same(f)).or_default() += 1;
@@ -1357,6 +1523,7 @@ fn compare_facts(was: &[Fact], now: &[Fact], out: &mut Vec<Change>) {
         (FactKind::Party, _) => "party".to_owned(),
         (FactKind::Date, _) => "date".to_owned(),
         (FactKind::Reference, _) => "reference".to_owned(),
+        (FactKind::Prose, _) => "sentence".to_owned(),
         _ => "text".to_owned(),
     };
     for f in gone {
@@ -1364,7 +1531,10 @@ fn compare_facts(was: &[Fact], now: &[Fact], out: &mut Vec<Change>) {
             continue;
         }
         if let Some(new) = added.get_mut(&key(f)).and_then(Vec::pop) {
-            let weight = if f.kind == FactKind::Text && new.kind == FactKind::Text {
+            let short = |f: &Fact| f.kind == FactKind::Text && words(&f.value).len() < WORDY;
+            let weight = if f.kind == FactKind::Prose && new.kind == FactKind::Prose
+                || short(f) && short(new)
+            {
                 Weight::Note
             } else {
                 Weight::Break
@@ -1372,7 +1542,7 @@ fn compare_facts(was: &[Fact], now: &[Fact], out: &mut Vec<Change>) {
             out.push(Change::new(weight, name(f), &f.value, &new.value));
             continue;
         }
-        let weight = if matches!(f.kind, FactKind::Text | FactKind::Pair) {
+        let weight = if matches!(f.kind, FactKind::Text | FactKind::Pair | FactKind::Prose) {
             Weight::Note
         } else {
             Weight::Break
@@ -1383,9 +1553,12 @@ fn compare_facts(was: &[Fact], now: &[Fact], out: &mut Vec<Change>) {
         if known.contains(&same(f)) {
             continue;
         }
+        // A sentence the rules do not know is reported and does not stop. Stopping at each one refused more
+        // ordinary changes than harmful ones: results/study-attacks-second-frozen.json.
         let weight = match f.kind {
-            FactKind::Money | FactKind::Term | FactKind::Party => Weight::Break,
-            _ => Weight::Note,
+            FactKind::Text if words(&f.value).len() < WORDY => Weight::Note,
+            FactKind::Title | FactKind::Date | FactKind::Prose => Weight::Note,
+            _ => Weight::Break,
         };
         out.push(Change::new(
             weight,
